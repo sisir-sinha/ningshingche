@@ -1,5 +1,6 @@
 package com.ningshingche.app.ui.screens
 
+import android.widget.Toast
 import android.media.MediaPlayer
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -261,7 +262,7 @@ fun NewMusicScreen(
                         viewModel.submitMusic(title, artist, album, MusicGenres.join(genres), audio, cover, context)
                     }
                 },
-                enabled = !saving && termsState != TermsAcceptanceState.ACCEPTING,
+                enabled = !saving && termsState != TermsAcceptanceState.ACCEPTING && termsState != TermsAcceptanceState.CHECKING,
                 modifier = Modifier.fillMaxWidth().height(48.dp).testTag("music_submit")
             ) {
                 if (saving) {
@@ -283,7 +284,7 @@ fun NewMusicScreen(
                     if (currentConsentKey != requestedFor) return@launch
                     if (accepted) {
                         showTerms = false
-                        viewModel.submitMusic(title, artist, album, MusicGenres.join(genres), audio, cover, context)
+                        Toast.makeText(context, tNow("সম্মতি সংরক্ষিত। জমা দিতে আবার চাপুন।"), Toast.LENGTH_LONG).show()
                     }
                 }
             },

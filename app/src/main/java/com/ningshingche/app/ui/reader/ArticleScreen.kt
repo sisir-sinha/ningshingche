@@ -475,9 +475,9 @@ fun ArticleScreen(
                         if (accepted) {
                             termsOk = true
                             termsPrompt = false
-                            viewModel.postComment()
+                            Toast.makeText(context, tNow("সম্মতি সংরক্ষিত। জমা দিতে আবার চাপুন।"), Toast.LENGTH_LONG).show()
                         } else {
-                            termsError = tNow("শর্তাবলিতে সম্মতি সংরক্ষণ করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।")
+                            termsError = tNow("শর্তাবলিতে সম্মতি সংরক্ষণ করা যায়নি।")
                         }
                     }
                 }

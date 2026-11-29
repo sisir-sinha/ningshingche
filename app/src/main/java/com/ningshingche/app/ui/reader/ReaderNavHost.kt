@@ -276,6 +276,14 @@ fun EditorialReaderApp(
     }
     val currentUser by app.googleAuthRepository.currentUser.collectAsState()
     val isSignedIn = currentUser != null
+    val consentOwner = currentUser?.id
+    // A different account starts with false while its own preference is loaded.
+    val localTermsAccepted = key(consentOwner) {
+        val acceptance = remember(consentOwner) {
+            app.preferencesRepository.termsAcceptedFor(consentOwner, TERMS_VERSION)
+        }
+        acceptance.collectAsState(initial = false).value
+    }
     val unreadCount by workspaceViewModel.unreadCount.collectAsState()
     LaunchedEffect(isSignedIn, currentUser?.id) {
         if (isSignedIn) workspaceViewModel.refreshInbox()
@@ -566,8 +574,6 @@ fun EditorialReaderApp(
                 )
             ) { entry ->
                 val articleId = entry.arguments?.getString("articleId").orEmpty()
-                val articlePrefs by app.preferencesRepository.readerPreferences
-                    .collectAsStateWithLifecycle(initialValue = ReaderPreferences())
                 val articleViewModel: ArticleViewModel = viewModel(factory = portalFactory)
                 LaunchedEffect(articleId) { articleViewModel.load(articleId) }
                 ArticleScreen(
@@ -578,8 +584,7 @@ fun EditorialReaderApp(
                     onSignInClick = { navController.navigate(ReaderRoute.Login) },
                     scrollToComments = entry.arguments?.getString("focus") == "comments",
                     // A comment is UGC too: the same acceptance the forum asks for.
-                    termsAccepted = !isSignedIn && articlePrefs.termsAccepted &&
-                        articlePrefs.termsAcceptedVersion == TERMS_VERSION,
+                    termsAccepted = localTermsAccepted,
                     consentKey = currentUser?.id.orEmpty(),
                     onAcceptTerms = {
                         if (isSignedIn) workspaceViewModel.acceptCurrentTerms()
@@ -616,8 +621,6 @@ fun EditorialReaderApp(
                 )
             ) { entry ->
                 val articleId = entry.arguments?.getString("articleId").orEmpty()
-                val articlePrefs by app.preferencesRepository.readerPreferences
-                    .collectAsStateWithLifecycle(initialValue = ReaderPreferences())
                 val articleViewModel: ArticleViewModel = viewModel(factory = portalFactory)
                 LaunchedEffect(articleId) { articleViewModel.load(articleId) }
                 ArticleScreen(
@@ -628,8 +631,7 @@ fun EditorialReaderApp(
                     onSignInClick = { navController.navigate(ReaderRoute.Login) },
                     scrollToComments = entry.arguments?.getString("focus") == "comments",
                     // A comment is UGC too: the same acceptance the forum asks for.
-                    termsAccepted = !isSignedIn && articlePrefs.termsAccepted &&
-                        articlePrefs.termsAcceptedVersion == TERMS_VERSION,
+                    termsAccepted = localTermsAccepted,
                     consentKey = currentUser?.id.orEmpty(),
                     onAcceptTerms = {
                         if (isSignedIn) workspaceViewModel.acceptCurrentTerms()
@@ -1187,8 +1189,6 @@ fun EditorialReaderApp(
                 route = ReaderRoute.ForumThread,
                 arguments = listOf(navArgument("discussionId") { type = NavType.StringType })
             ) { entry ->
-                val forumPrefs by app.preferencesRepository.readerPreferences
-                    .collectAsStateWithLifecycle(initialValue = ReaderPreferences())
                 ForumThreadScreen(
                     discussionId = entry.arguments?.getString("discussionId").orEmpty(),
                     isSignedIn = isSignedIn,
@@ -1218,11 +1218,8 @@ fun EditorialReaderApp(
                     // Play's UGC policy: the terms are accepted before the first
                     // post, and the acceptance is stored with the version read so a
                     // rewritten terms page can ask again.
-                    // Read here rather than passed down from the activity: the
-                    // forum is the only destination that needs it, and the flow is
-                    // cheap to collect.
-                    termsAccepted = !isSignedIn && forumPrefs.termsAccepted &&
-                        forumPrefs.termsAcceptedVersion == TERMS_VERSION,
+                    // Shared local acceptance is scoped to this account and device.
+                    termsAccepted = localTermsAccepted,
                     consentKey = currentUser?.id.orEmpty(),
                     onAcceptTerms = {
                         if (isSignedIn) workspaceViewModel.acceptCurrentTerms()
@@ -1247,6 +1244,7 @@ fun EditorialReaderApp(
             ) { entry ->
                 NewDiscussionScreen(
                     preselectSlug = entry.arguments?.getString("room").orEmpty(),
+                    termsAccepted = localTermsAccepted,
                     consentKey = currentUser?.id.orEmpty(),
                     onAcceptTerms = { workspaceViewModel.acceptCurrentTerms() },
                     // Asked for when the composer opens, not at app start.

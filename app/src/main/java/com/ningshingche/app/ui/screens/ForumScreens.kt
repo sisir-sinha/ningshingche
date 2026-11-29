@@ -1578,7 +1578,7 @@ fun ForumThreadScreen(
                             pendingParent = ""
                             openComposer(parent)
                         } else {
-                            termsError = tNow("শর্তাবলিতে সম্মতি সংরক্ষণ করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।")
+                            termsError = tNow("শর্তাবলিতে সম্মতি সংরক্ষণ করা যায়নি।")
                         }
                     }
                 }
@@ -2428,6 +2428,7 @@ private fun HomeForumRow(
 fun NewDiscussionScreen(
     preselectSlug: String,
     isSignedIn: Boolean,
+    termsAccepted: Boolean = false,
     consentKey: String = "",
     onAcceptTerms: suspend () -> Boolean,
     loadCategories: suspend (String) -> Result<List<ForumCategory>>,
@@ -2458,7 +2459,7 @@ fun NewDiscussionScreen(
     var posting by remember { mutableStateOf(false) }
     var postError by remember { mutableStateOf<String?>(null) }
     val currentConsentKey by rememberUpdatedState(consentKey)
-    var termsOk by remember(consentKey) { mutableStateOf(false) }
+    var termsOk by remember(termsAccepted, consentKey) { mutableStateOf(termsAccepted) }
     var termsPrompt by remember(consentKey) { mutableStateOf(false) }
     var termsBusy by remember(consentKey) { mutableStateOf(false) }
     var termsError by remember(consentKey) { mutableStateOf<String?>(null) }
@@ -2801,8 +2802,9 @@ fun NewDiscussionScreen(
                         if (accepted) {
                             termsOk = true
                             termsPrompt = false
+                            Toast.makeText(context, tNow("সম্মতি সংরক্ষিত। জমা দিতে আবার চাপুন।"), Toast.LENGTH_LONG).show()
                         } else {
-                            termsError = tNow("শর্তাবলিতে সম্মতি সংরক্ষণ করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।")
+                            termsError = tNow("শর্তাবলিতে সম্মতি সংরক্ষণ করা যায়নি।")
                         }
                     }
                 }

@@ -228,16 +228,30 @@ class UserPreferencesRepository(private val context: Context) {
         }
     }
 
-    /**
-     * Records that the reader accepted the terms, and which version they read.
-     *
-     * The version is what makes a rewrite askable: bumping TERMS_VERSION in the app
-     * re-opens the question for everybody, without a second flag per revision.
-     */
-    suspend fun acceptTerms(version: String) {
+    // Consent is stored in settings, never in the public-content cache. Scope it
+    // to this installation and account so another user cannot inherit it.
+    fun termsAcceptedFor(accountId: String?, version: String): Flow<Boolean> =
+        context.dataStore.data.catch { exception ->
+            if (exception is IOException) emit(emptyPreferences()) else throw exception
+        }.map { preferences ->
+            if (accountId.isNullOrBlank()) {
+                preferences[Keys.TERMS_ACCEPTED] == true &&
+                    localTermsVersionAccepted(preferences[Keys.TERMS_VERSION], version)
+            } else {
+                localTermsVersionAccepted(preferences[stringPreferencesKey(localTermsAccountKey(accountId))], version)
+            }
+        }
+
+    /** Only called after the reader explicitly checks and accepts the dialog. */
+    suspend fun acceptTerms(version: String, accountId: String? = null) {
+        require(version.isNotBlank())
         context.dataStore.edit { preferences ->
-            preferences[Keys.TERMS_ACCEPTED] = true
-            preferences[Keys.TERMS_VERSION] = version
+            if (accountId.isNullOrBlank()) {
+                preferences[Keys.TERMS_ACCEPTED] = true
+                preferences[Keys.TERMS_VERSION] = version
+            } else {
+                preferences[stringPreferencesKey(localTermsAccountKey(accountId))] = version
+            }
         }
     }
 

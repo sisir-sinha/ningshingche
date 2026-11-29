@@ -26,9 +26,11 @@ import com.ningshingche.app.data.remote.UserProfile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.UUID
 import com.ningshingche.app.ui.i18n.tNow
+import com.ningshingche.app.ui.components.TERMS_VERSION
 
 data class ReaderMetrics(
     val articlesAvailable: Boolean = false,
@@ -195,14 +197,13 @@ class ReaderWorkspaceViewModel(
     val termsAcceptance: StateFlow<TermsAcceptanceState> = _termsAcceptance.asStateFlow()
     private var termsOwnerId: String? = null
 
-    /**
-     * Synchronizes the local UI cache with the account-level database record.
-     * A failed check never turns into permission to submit: the submission RPC
-     * performs the same check again and is the final authority.
-     */
+    private var termsRevision = 0L
+
+    /** Read this account's acceptance from this device; never call the network. */
     fun refreshTermsAcceptance() {
         val requestedFor = currentUser.value?.id
         if (requestedFor == null) {
+            termsRevision++
             termsOwnerId = null
             _termsAcceptance.value = TermsAcceptanceState.ERROR
             return
@@ -210,51 +211,46 @@ class ReaderWorkspaceViewModel(
         if (termsOwnerId == requestedFor &&
             (_termsAcceptance.value == TermsAcceptanceState.CHECKING ||
              _termsAcceptance.value == TermsAcceptanceState.ACCEPTING)) return
+        val revision = ++termsRevision
         termsOwnerId = requestedFor
         _termsAcceptance.value = TermsAcceptanceState.CHECKING
         viewModelScope.launch {
-            val result = supabaseClient.hasAcceptedCurrentTerms()
-            if (termsOwnerId != requestedFor || currentUser.value?.id != requestedFor) return@launch
-            result.onSuccess { accepted ->
+            try {
+                val accepted = preferencesRepository.termsAcceptedFor(requestedFor, TERMS_VERSION).first()
+                if (termsRevision != revision || currentUser.value?.id != requestedFor) return@launch
                 _termsAcceptance.value = if (accepted) TermsAcceptanceState.ACCEPTED else TermsAcceptanceState.REQUIRED
-            }.onFailure { _termsAcceptance.value = TermsAcceptanceState.ERROR }
+            } catch (cancel: kotlinx.coroutines.CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                if (termsRevision == revision && currentUser.value?.id == requestedFor) {
+                    _termsAcceptance.value = TermsAcceptanceState.ERROR
+                }
+            }
         }
     }
 
-    /** Records explicit server-side acceptance, then updates DataStore as a cache. */
+    /** Explicit consent persists locally, without an API call. */
     suspend fun acceptCurrentTerms(): Boolean {
         val requestedFor = currentUser.value?.id ?: return false
         if (termsOwnerId == requestedFor && _termsAcceptance.value == TermsAcceptanceState.ACCEPTING) return false
+        val revision = ++termsRevision
         termsOwnerId = requestedFor
         _termsAcceptance.value = TermsAcceptanceState.ACCEPTING
         _message.value = null
-        val result = supabaseClient.acceptCurrentTerms()
-        if (termsOwnerId != requestedFor || currentUser.value?.id != requestedFor) return false
-        return result.fold(
-            onSuccess = { accepted ->
-                // The server acceptance is authoritative. A local cache failure must
-                // not turn a successful consent into a duplicate request or a stuck UI.
-                try {
-                    preferencesRepository.acceptTerms(accepted.termsVersion)
-                } catch (cancel: kotlinx.coroutines.CancellationException) {
-                    throw cancel
-                } catch (_: java.io.IOException) {
-                    // The next server check restores this UI state.
-                }
-                if (termsOwnerId != requestedFor || currentUser.value?.id != requestedFor) return@fold false
-                _termsAcceptance.value = TermsAcceptanceState.ACCEPTED
-                true
-            },
-            onFailure = { failure ->
+        return try {
+            preferencesRepository.acceptTerms(TERMS_VERSION, requestedFor)
+            if (termsRevision != revision || currentUser.value?.id != requestedFor) return false
+            _termsAcceptance.value = TermsAcceptanceState.ACCEPTED
+            true
+        } catch (cancel: kotlinx.coroutines.CancellationException) {
+            throw cancel
+        } catch (_: Exception) {
+            if (termsRevision == revision && currentUser.value?.id == requestedFor) {
                 _termsAcceptance.value = TermsAcceptanceState.ERROR
-                _message.value = if (failure is ReaderSessionRequiredException) {
-                    tNow("সেশন শেষ হয়েছে। আবার সাইন ইন করুন।")
-                } else {
-                    tNow("শর্তাবলিতে সম্মতি সংরক্ষণ করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।")
-                }
-                false
+                _message.value = tNow("শর্তাবলিতে সম্মতি সংরক্ষণ করা যায়নি।")
             }
-        )
+            false
+        }
     }
 
     private var metricsOwnerId: String? = null
@@ -612,6 +608,10 @@ class ReaderWorkspaceViewModel(
             _message.value = tNow("শিরোনাম ও লেখা আবশ্যক।")
             return
         }
+        if (termsOwnerId != user.id || _termsAcceptance.value != TermsAcceptanceState.ACCEPTED) {
+            _message.value = tNow("জমা দেওয়ার আগে বর্তমান ব্যবহারের শর্তাবলিতে সম্মতি দিন।")
+            return
+        }
         val requestKey = listOf(user.id, title.trim(), content.trim(), thumbnailUri?.toString().orEmpty()).joinToString("\u0000")
         if (pendingArticleKey != requestKey) {
             pendingArticleKey = requestKey
@@ -765,8 +765,20 @@ class ReaderWorkspaceViewModel(
         }
     }
 
-    suspend fun bookSubmissionReady(): Result<Unit> = supabaseClient.bookSubmissionReady()
-    suspend fun submitReaderBook(payload: org.json.JSONObject): Result<Unit> = supabaseClient.submitReaderBook(payload)
+    suspend fun bookSubmissionReady(): Result<Unit> {
+        val user = currentUser.value ?: return Result.failure(ReaderSessionRequiredException())
+        if (termsOwnerId != user.id || _termsAcceptance.value != TermsAcceptanceState.ACCEPTED) {
+            return Result.failure(TermsAcceptanceRequiredException())
+        }
+        return supabaseClient.bookSubmissionReady()
+    }
+    suspend fun submitReaderBook(payload: org.json.JSONObject): Result<Unit> {
+        val user = currentUser.value ?: return Result.failure(ReaderSessionRequiredException())
+        if (termsOwnerId != user.id || _termsAcceptance.value != TermsAcceptanceState.ACCEPTED) {
+            return Result.failure(TermsAcceptanceRequiredException())
+        }
+        return supabaseClient.submitReaderBook(payload)
+    }
     suspend fun myReaderBooks() = supabaseClient.myReaderBooks()
 
     /**
@@ -800,6 +812,7 @@ class ReaderWorkspaceViewModel(
     fun signOut() {
         viewModelScope.launch {
             googleAuthRepository.signOut()
+            termsRevision++
             termsOwnerId = null
             _termsAcceptance.value = TermsAcceptanceState.UNKNOWN
             _articles.value = emptyList()

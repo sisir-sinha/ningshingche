@@ -49,7 +49,12 @@ for file in \
   "$HERE/ugc-050-checks.sql" \
   "$MIG/051_profile_identity_requirement.sql" \
   "$MIG/051_profile_identity_requirement.sql" \
-  "$HERE/ugc-051-checks.sql"; do
+  "$HERE/ugc-051-checks.sql" \
+  "$HERE/ugc-053-setup.sql" \
+  "$MIG/052_reader_book_submissions.sql" \
+  "$MIG/053_local_only_terms.sql" \
+  "$MIG/053_local_only_terms.sql" \
+  "$HERE/ugc-053-checks.sql"; do
   printf 'Testing %s\n' "$(basename "$file")"
   psql -X -q -v ON_ERROR_STOP=1 -f "$file" > /dev/null
 done

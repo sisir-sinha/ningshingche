@@ -1,5 +1,6 @@
 package com.ningshingche.app.ui.screens
 
+import android.widget.Toast
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -213,7 +214,7 @@ fun NewArticleScreen(
                         else -> showTerms = true
                     }
                 },
-                enabled = !saving && termsState != TermsAcceptanceState.ACCEPTING,
+                enabled = !saving && termsState != TermsAcceptanceState.ACCEPTING && termsState != TermsAcceptanceState.CHECKING,
                 modifier = Modifier.fillMaxWidth().height(48.dp).testTag("article_submit")
             ) {
                 if (saving) {
@@ -233,7 +234,7 @@ fun NewArticleScreen(
                 scope.launch {
                     if (viewModel.acceptCurrentTerms()) {
                         showTerms = false
-                        viewModel.submitArticle(title, content, thumbnail, context)
+                        Toast.makeText(context, tNow("সম্মতি সংরক্ষিত। জমা দিতে আবার চাপুন।"), Toast.LENGTH_LONG).show()
                     }
                 }
             },

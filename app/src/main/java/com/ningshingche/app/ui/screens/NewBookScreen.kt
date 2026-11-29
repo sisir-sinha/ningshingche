@@ -1,5 +1,6 @@
 package com.ningshingche.app.ui.screens
 
+import android.widget.Toast
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -55,6 +56,7 @@ fun NewBookScreen(viewModel: ReaderWorkspaceViewModel, onBackClick: () -> Unit, 
     var sending by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var showTerms by remember(user?.id) { mutableStateOf(false) }
+    var termsError by remember(user?.id) { mutableStateOf<String?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { pdf = it }
     LaunchedEffect(user?.id) { if (user != null) viewModel.refreshTermsAcceptance() }
 
@@ -119,19 +121,25 @@ fun NewBookScreen(viewModel: ReaderWorkspaceViewModel, onBackClick: () -> Unit, 
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontFamily = Kalpurush) }
                 Button(onClick = {
                     if (title.isNotBlank() && pdf != null && terms != TermsAcceptanceState.ACCEPTED) showTerms = true else submit()
-                }, enabled = !sending && terms != TermsAcceptanceState.ACCEPTING, modifier = Modifier.fillMaxWidth().testTag("book_submit")) {
+                }, enabled = !sending && terms != TermsAcceptanceState.ACCEPTING && terms != TermsAcceptanceState.CHECKING, modifier = Modifier.fillMaxWidth().testTag("book_submit")) {
                     if (sending) CircularProgressIndicator(modifier = Modifier.height(18.dp), strokeWidth = 2.dp)
                     else Text(t("জমা দিন"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold)
                 }
             }
         }
     }
-    if (showTerms) TermsConsentDialog(accepting = terms == TermsAcceptanceState.ACCEPTING,
+    if (showTerms) TermsConsentDialog(accepting = terms == TermsAcceptanceState.ACCEPTING, error = termsError,
         onAccept = {
             val requestedFor = user?.id
             scope.launch {
+                termsError = null
                 val accepted = viewModel.acceptCurrentTerms()
-                if (consentOwner == requestedFor && accepted) { showTerms = false; submit() }
+                if (consentOwner == requestedFor) {
+                    if (accepted) {
+                        showTerms = false
+                        Toast.makeText(context, tNow("সম্মতি সংরক্ষিত। জমা দিতে আবার চাপুন।"), Toast.LENGTH_LONG).show()
+                    } else termsError = tNow("শর্তাবলিতে সম্মতি সংরক্ষণ করা যায়নি।")
+                }
             }
         }, onDismiss = { showTerms = false })
 }
