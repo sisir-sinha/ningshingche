@@ -466,6 +466,8 @@ data class TermsAcceptanceRecord(
 
 /** Raised when PostgreSQL refuses a UGC write until the current Terms are accepted. */
 class TermsAcceptanceRequiredException : Exception()
+class ArticleSubmissionUnavailableException : Exception()
+class ArticleSubmissionRejectedException : Exception()
 
 /** Raised when a user-specific operation has no valid Supabase Auth session. */
 class ReaderSessionRequiredException : Exception()

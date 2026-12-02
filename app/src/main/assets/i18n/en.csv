@@ -278,6 +278,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 কম দেখান,Show less
 কমা বা ট্যাব চাপলে চিপ হবে,Press comma or Tab to make a chip
 কাউকে ব্লক করা নেই।,No blocked users.
+কাটা লেখা,Strikethrough
 কার্যক্রম,Activity
 কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।,Something went wrong. Try again.
 কিছু তথ্য লোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।,Some information could not be loaded. Check your connection and try again.
@@ -515,6 +516,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 পয়েন্টের হিসাব এখনো পাওয়া যায়নি।,The points total could not be fetched yet.
 পরবর্তী,Next
 পরে সেটিংস থেকে ভাষা বদলাতে পারবেন।,You can change the language later in the settings.
+পরের কাজ,Redo
 পরের গান,Next song
 পরের ছবি,Next photo
 পরের পৃষ্ঠা,Next page
@@ -578,6 +580,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 প্রবন্ধ {1} ·,Article {1} ·
 প্রবন্ধ ও গান খুঁজুন...,Search articles and songs...
 প্রবন্ধ জমা দেওয়ার আগে বর্তমান ব্যবহারের শর্তাবলিতে সম্মতি দিন।,Accept the current Terms of Use before submitting an article.
+প্রবন্ধ জমা দেওয়ার সার্ভার সেবা চালু নেই। প্রশাসকের সঙ্গে যোগাযোগ করুন।,The article submission service is not available. Contact the administrator.
 প্রবন্ধ প্রকাশিত হয়েছে,The article is published
 প্রবন্ধ বিশ্লেষণ,Article analysis
 প্রবন্ধ ভিউ,Article views
@@ -808,10 +811,10 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 লেখকের রচনাবলী,The author's works
 লেখা জমা না হওয়া পর্যন্ত এখানে সংরক্ষিত থাকে — ফিরে এলে যা লিখেছিলেন তাই পাবেন।,It stays saved here until the writing is submitted — come back and you get back what you wrote.
 লেখা জমা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।,The article could not be submitted. Check your internet connection and try again.
+লেখা জমা যায়নি। প্রশাসকের সঙ্গে যোগাযোগ করুন।,The article could not be submitted. Contact the administrator.
 লেখা জমা হয়েছে,Writing submitted
 লেখা জমা হয়েছে। সম্পাদকীয় পর্যালোচনার পর প্রকাশিত হবে।,The writing is submitted. It is published after editorial review.
 লেখা জমাদান,Submit writing
-"লেখা নির্বাচন করলে মোটা, বাঁকা, নিচে দাগ, কপি, কাট ও পেস্ট দেখাবে। ছবি ImgBB-তে আপলোড হয়।","Selecting text shows bold, italic, underline, copy, cut and paste. Photos upload to ImgBB."
 লেখা বন্ধ করুন,Close the editor
 "লেখা লিখুন… নির্বাচন করলে মোটা, বাঁকা, নিচে দাগ, কপি, কাট ও পেস্ট আসবে।","Write here… selecting text brings up bold, italic, underline, copy, cut and paste."
 লেখা সম্পাদকীয় পর্যালোচনার পর প্রকাশিত হবে। শিরোনাম ও মূল লেখা জমা দেওয়া পর্যন্ত সংরক্ষিত থাকবে।,The writing is published after editorial review. The title and the body stay saved until they are submitted.
@@ -844,6 +847,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 শেষ ৬ মাসে মোট {1}টি,{1} in all in the last 6 months
 শোনা {1} মিনিট,{1} minutes listened
 শোনা মিনিট,Minutes listened
+সংখ্যাযুক্ত তালিকা,Numbered list
 সংযুক্তি,Attachment
 সংযুক্তি সরান,Remove the attachment
 সংযুক্তি ২০০ এমবি-র বেশি হতে পারে না।,The attachment cannot be larger than 200 MB.
@@ -911,6 +915,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 সাম্প্রতিক পঠিত তালিকা মুছে ফেলুন,Clear the recently read list
 সার্ভার জবাব: {1},Server reply: {1}
 সার্ভার ত্রুটি ({1}),Server error ({1})
+সার্ভার প্রবন্ধটি গ্রহণ করেনি। প্রশাসকের সঙ্গে যোগাযোগ করুন।,The server did not accept the article. Contact the administrator.
 সাহিত্য,Literature
 সিঙ্ক সম্পন্ন: অফলাইন আর্কাইভ প্রস্তুত।,Sync complete: the offline archive is ready.
 সিস্টেম,System

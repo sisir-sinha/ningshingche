@@ -21,6 +21,8 @@ import com.ningshingche.app.data.preferences.UserPreferencesRepository
 import com.ningshingche.app.data.remote.ReaderSessionRequiredException
 import com.ningshingche.app.data.remote.SupabaseClient
 import com.ningshingche.app.data.remote.TermsAcceptanceRequiredException
+import com.ningshingche.app.data.remote.ArticleSubmissionUnavailableException
+import com.ningshingche.app.data.remote.ArticleSubmissionRejectedException
 import com.ningshingche.app.data.remote.UserNotificationRecord
 import com.ningshingche.app.data.remote.UserProfile
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -676,7 +678,12 @@ class ReaderWorkspaceViewModel(
                         tNow("সেশন শেষ হয়েছে। আবার সাইন ইন করুন।")
                     is IllegalStateException ->
                         tNow("নতুন প্রবন্ধ জমা দিতে আগে প্রোফাইল সম্পূর্ণ করুন।")
-                    else -> tNow("লেখা জমা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।")
+                    is ArticleSubmissionUnavailableException ->
+                        tNow("প্রবন্ধ জমা দেওয়ার সার্ভার সেবা চালু নেই। প্রশাসকের সঙ্গে যোগাযোগ করুন।")
+                    is ArticleSubmissionRejectedException ->
+                        tNow("সার্ভার প্রবন্ধটি গ্রহণ করেনি। প্রশাসকের সঙ্গে যোগাযোগ করুন।")
+                    is java.io.IOException -> tNow("লেখা জমা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।")
+                    else -> tNow("লেখা জমা যায়নি। প্রশাসকের সঙ্গে যোগাযোগ করুন।")
                 }
             }
             } finally {

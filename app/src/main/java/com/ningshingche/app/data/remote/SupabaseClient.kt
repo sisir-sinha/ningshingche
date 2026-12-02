@@ -831,11 +831,12 @@ class SupabaseClient(
                             body.contains("terms_acceptance_required", ignoreCase = true) ||
                                 body.contains("Accept the current Terms", ignoreCase = true) ->
                                 TermsAcceptanceRequiredException()
-                            response.code == 401 || response.code == 403 ->
-                                ReaderSessionRequiredException()
                             body.contains("profile_required", ignoreCase = true) ->
                                 IllegalStateException("profile_required")
-                            else -> IOException("article_submission_failed")
+                            response.code == 401 -> ReaderSessionRequiredException()
+                            response.code == 404 || body.contains("PGRST202", ignoreCase = true) ->
+                                ArticleSubmissionUnavailableException()
+                            else -> ArticleSubmissionRejectedException()
                         }
                         return@withContext Result.failure(failure)
                     }
@@ -847,7 +848,7 @@ class SupabaseClient(
                             )
                         }
                     }
-                    Result.failure(IOException("article_submission_empty_response"))
+                    Result.failure(ArticleSubmissionRejectedException())
                 }
             } catch (e: Exception) {
                 Result.failure(e)

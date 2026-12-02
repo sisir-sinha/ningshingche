@@ -233,7 +233,7 @@ test('the compact toolbar is four buttons and no picture button', async (t) => {
     const editor = editorSource();
     assert.ok(!/onAttachImage/.test(editor), 'the compact editor does not offer a picker');
     assert.ok(!/ছবি সংযুক্ত করুন/.test(editor), 'and the button is gone, not hidden');
-    assert.match(editor, /if \(!compact\) \{\s*ToolIcon\("ছবি যোগ", Icons\.Default\.Image\)/,
+    assert.match(editor, /if \(!compact && !htmlMode\) \{[\s\S]*?ToolIcon\("ছবি যোগ", Icons\.Default\.Image\)/,
       'the article composer still inserts one, because an article is not a post');
   });
 });

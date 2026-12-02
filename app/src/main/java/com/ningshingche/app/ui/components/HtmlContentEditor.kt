@@ -36,6 +36,9 @@ import androidx.compose.material.icons.filled.FormatItalic
 import androidx.compose.material.icons.filled.FormatUnderlined
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.Undo
+import androidx.compose.material.icons.filled.Redo
+import androidx.compose.material.icons.filled.FormatListNumbered
+import androidx.compose.material.icons.filled.FormatStrikethrough
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.FilterChip
@@ -272,6 +275,11 @@ fun HtmlContentEditor(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (!htmlMode) {
+                    if (!compact) {
+                        ToolIcon(tNow("আগের কাজ"), Icons.Default.Undo) { run("undo") }
+                        ToolIcon(tNow("পরের কাজ"), Icons.Default.Redo) { run("redo") }
+                        ToolIcon(tNow("পেস্ট"), Icons.Default.ContentPaste) { pasteClipboard() }
+                    }
                     ToolIcon(tNow("মোটা"), Icons.Default.FormatBold, compact, "bold" in activeFormats) {
                         run("bold")
                     }
@@ -284,25 +292,9 @@ fun HtmlContentEditor(
                         compact,
                         "underline" in activeFormats
                     ) { run("underline") }
-                    ToolIcon(
-                        tNow("তালিকা"),
-                        Icons.AutoMirrored.Filled.FormatListBulleted,
-                        compact,
-                        "insertUnorderedList" in activeFormats
-                    ) { run("insertUnorderedList") }
-                    if (!compact) {
-                        ToolIcon(tNow("পেস্ট"), Icons.Default.ContentPaste) { pasteClipboard() }
-                    }
-                    // The picture button is the article composer's. A forum post
-                    // attaches its files on the row under the box — a picture and a
-                    // PDF alike — so the four the owner listed are the four here.
-                    if (!compact) {
-                        ToolIcon(tNow("ছবি যোগ"), Icons.Default.Image) {
-                            if (!uploading) imagePicker.launch("image/*")
-                        }
-                    }
-                    if (!compact) {
-                        ToolIcon(tNow("আগের কাজ"), Icons.Default.Undo) { run("undo") }
+                    if (compact) {
+                        ToolIcon(tNow("তালিকা"), Icons.AutoMirrored.Filled.FormatListBulleted, compact,
+                            "insertUnorderedList" in activeFormats) { run("insertUnorderedList") }
                     }
                 }
                 // The HTML switch belongs to the article composer: a forum reply
@@ -311,13 +303,25 @@ fun HtmlContentEditor(
                     FilterChip(
                         selected = htmlMode,
                         onClick = {
-                            if (!htmlMode) {
-                                webView?.evaluateJavascript("(document.getElementById('e')||{}).innerHTML||''") { raw ->
-                                    val html = unescapeJsString(raw)
-                                    if (html.isNotBlank()) onValueChange(html)
+                            if (htmlMode) {
+                                htmlMode = false
+                            } else {
+                                val web = webView
+                                if (web == null) {
+                                    htmlMode = true
+                                } else {
+                                    // evaluateJavascript returns a JSON string, including Unicode
+                                    // escapes. Decode it as JSON before showing the source.
+                                    web.evaluateJavascript("(document.getElementById('e')||{}).innerHTML||''") { raw ->
+                                        val html = unescapeJsString(raw)
+                                        if (html != null) {
+                                            lastEmitted = html
+                                            onValueChange(html)
+                                            htmlMode = true
+                                        }
+                                    }
                                 }
                             }
-                            htmlMode = !htmlMode
                         },
                         label = { Text("HTML", fontFamily = Kalpurush, fontWeight = FontWeight.Bold) },
                         leadingIcon = { Icon(Icons.Default.Code, contentDescription = null, modifier = Modifier.size(16.dp)) }
@@ -326,13 +330,17 @@ fun HtmlContentEditor(
             }
         }
 
-        if (!compact) {
-            Text(
-                tNow("লেখা নির্বাচন করলে মোটা, বাঁকা, নিচে দাগ, কপি, কাট ও পেস্ট দেখাবে। ছবি ImgBB-তে আপলোড হয়।"),
-            fontFamily = Kalpurush,
-            style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+        if (!compact && !htmlMode) {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ToolIcon(tNow("তালিকা"), Icons.AutoMirrored.Filled.FormatListBulleted, active = "insertUnorderedList" in activeFormats) { run("insertUnorderedList") }
+                ToolIcon(tNow("সংখ্যাযুক্ত তালিকা"), Icons.Default.FormatListNumbered) { run("insertOrderedList") }
+                ToolIcon(tNow("কাটা লেখা"), Icons.Default.FormatStrikethrough) { run("strikeThrough") }
+                ToolIcon(tNow("ছবি যোগ"), Icons.Default.Image) { if (!uploading) imagePicker.launch("image/*") }
+            }
         }
 
         if (htmlMode) {
@@ -960,15 +968,3 @@ private fun editorHtml(
 }
 
 private fun hexColor(argb: Int): String = String.format("#%06X", 0xFFFFFF and argb)
-
-private fun unescapeJsString(raw: String): String {
-    if (raw.length >= 2 && raw.startsWith("\"") && raw.endsWith("\"")) {
-        return raw.substring(1, raw.lastIndex)
-            .replace("\\n", "\n")
-            .replace("\\\"", "\"")
-            .replace("\\/", "/")
-            .replace("\\\\", "\\")
-    }
-    if (raw == "null") return ""
-    return raw
-}

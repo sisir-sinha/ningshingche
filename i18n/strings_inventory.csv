@@ -45,6 +45,7 @@ bengali,bishnupriya,kind,uses,slots,screens
 ছবি আপলোড যায়নি।,,ui,4,0,"ReaderWorkspaceViewModel.kt, RegisterForm.kt"
 ড. প্রদীপ সিংহ,,content,4,0,NinghsingCheContentData.kt
 ডাউনলোড,,ui,4,0,"AttachmentViewer.kt, MusicPlayer.kt, PdfArchiveScreen.kt, PdfViewerScreen.kt"
+তালিকা,,ui,4,0,"HtmlContentEditor.kt, MusicPlayer.kt"
 নতুন PDF বই,,ui,4,0,"AppNotificationManager.kt, ContentNotice.kt, SettingsScreen.kt, WelcomeOnboardingScreen.kt"
 নতুন ভিডিও,,ui,4,0,"AppNotificationManager.kt, ContentNotice.kt, SettingsScreen.kt, WelcomeOnboardingScreen.kt"
 নিংশিং চে পাঠক,,ui,4,0,PortalModels.kt
@@ -75,7 +76,6 @@ Google সাইন-ইন সময় শেষ হয়েছে। আব�
 জমা দিন,,ui,3,0,"NewArticleScreen.kt, NewBookScreen.kt, NewMusicScreen.kt"
 জুন,,ui,3,0,"ContributorScreen.kt, LocalizedFormatting.kt, UserDashboardCharts.kt"
 জুলাই,,ui,3,0,"ContributorScreen.kt, LocalizedFormatting.kt, UserDashboardCharts.kt"
-তালিকা,,ui,3,0,"HtmlContentEditor.kt, MusicPlayer.kt"
 তালিকা আনা যায়নি।,,ui,3,0,"ContributorScreen.kt, HomeScreen.kt"
 ধরন,,ui,3,0,"MusicBrowseScreens.kt, MusicPlayer.kt, MusicScreen.kt"
 ধর্ম,,ui,3,0,"EditorialComponents.kt, NingshingCheWebsiteClient.kt"
@@ -500,6 +500,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 কাউকে ব্লক করা নেই।,,ui,1,0,BlockedUsersScreen.kt
 কাজল,,content,1,0,AuthorProfiles.kt
 কাঞ্চন,,content,1,0,AuthorProfiles.kt
+কাটা লেখা,,ui,1,0,HtmlContentEditor.kt
 কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।,,ui,1,0,EmailAuth.kt
 কী সমস্যা?,,ui,1,0,ContentSafetySheet.kt
 কুঙ্গ,,content,1,0,AuthorProfiles.kt
@@ -739,6 +740,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 পরবর্তী,,ui,1,0,FirstRunFlow.kt
 পরিবেশ,,content,1,0,NinghsingCheContentData.kt
 পরে সেটিংস থেকে ভাষা বদলাতে পারবেন।,,ui,1,0,LanguageSetupScreen.kt
+পরের কাজ,,ui,1,0,HtmlContentEditor.kt
 পরের ছবি,,ui,1,0,EditorialComponents.kt
 পরের পৃষ্ঠা,,ui,1,0,PdfViewerScreen.kt
 পর্যালোচনায়,,ui,1,0,UserDashboardScreen.kt
@@ -793,6 +795,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 প্রধান প্রশাসক,,ui,1,0,SupabaseModels.kt
 প্রবন্ধ ও গান খুঁজুন...,,ui,1,0,ListScreens.kt
 প্রবন্ধ জমা দেওয়ার আগে বর্তমান ব্যবহারের শর্তাবলিতে সম্মতি দিন।,,ui,1,0,ReaderWorkspaceViewModel.kt
+প্রবন্ধ জমা দেওয়ার সার্ভার সেবা চালু নেই। প্রশাসকের সঙ্গে যোগাযোগ করুন।,,ui,1,0,ReaderWorkspaceViewModel.kt
 প্রবন্ধ বিশ্লেষণ,,ui,1,0,UserDashboardScreen.kt
 প্রবন্ধ যোগ,,ui,1,0,UserDashboardScreen.kt
 প্রবন্ধ সংরক্ষণ হয়েছে,,ui,1,0,MainViewModels.kt
@@ -1015,9 +1018,9 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 লেখকের রচনাবলী,,ui,1,0,ListScreens.kt
 লেখা জমা না হওয়া পর্যন্ত এখানে সংরক্ষিত থাকে — ফিরে এলে যা লিখেছিলেন তাই পাবেন।,,ui,1,0,ForumScreens.kt
 লেখা জমা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।,,ui,1,0,ReaderWorkspaceViewModel.kt
+লেখা জমা যায়নি। প্রশাসকের সঙ্গে যোগাযোগ করুন।,,ui,1,0,ReaderWorkspaceViewModel.kt
 লেখা জমা হয়েছে,,ui,1,0,NewArticleScreen.kt
 লেখা জমাদান,,ui,1,0,SiteFooter.kt
-"লেখা নির্বাচন করলে মোটা, বাঁকা, নিচে দাগ, কপি, কাট ও পেস্ট দেখাবে। ছবি ImgBB-তে আপলোড হয়।",,ui,1,0,HtmlContentEditor.kt
 লেখা বন্ধ করুন,,ui,1,0,ForumScreens.kt
 লেখা সম্পাদকীয় পর্যালোচনার পর প্রকাশিত হবে। শিরোনাম ও মূল লেখা জমা দেওয়া পর্যন্ত সংরক্ষিত থাকবে।,,ui,1,0,NewArticleScreen.kt
 লোকউৎসব,,content,1,0,NinghsingCheContentData.kt
@@ -1053,6 +1056,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 শেষ ৬ মাসে মোট {1}টি,,ui,1,0,UserDashboardCharts.kt
 শ্রী,,content,1,0,AuthorProfiles.kt
 সংকলন,,content,1,0,NinghsingCheContentData.kt
+সংখ্যাযুক্ত তালিকা,,ui,1,0,HtmlContentEditor.kt
 সংযুক্তি সরান,,ui,1,0,ForumScreens.kt
 সংযুক্তি ২০০ এমবি-র বেশি হতে পারে না।,,ui,1,0,SatoruUploadClient.kt
 সংযুক্তি.pdf,,ui,1,0,PortalModels.kt
@@ -1103,6 +1107,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 সাম্প্রতিক পঠিত তালিকা মুছে ফেলুন,,ui,1,0,SettingsScreen.kt
 সার্ভার জবাব: {1},,ui,1,1,NingshingCheWebsiteClient.kt
 সার্ভার ত্রুটি ({1}),,ui,1,1,PortalRepository.kt
+সার্ভার প্রবন্ধটি গ্রহণ করেনি। প্রশাসকের সঙ্গে যোগাযোগ করুন।,,ui,1,0,ReaderWorkspaceViewModel.kt
 সিঙ্ক সম্পন্ন: অফলাইন আর্কাইভ প্রস্তুত।,,ui,1,0,ArticleRepository.kt
 "সিলেট, বাংলাদেশ",,content,1,0,NinghsingCheContentData.kt
 সিস্টেম,,ui,1,0,SettingsScreen.kt
