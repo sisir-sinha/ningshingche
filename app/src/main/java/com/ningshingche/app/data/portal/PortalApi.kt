@@ -383,7 +383,8 @@ interface PortalApi {
     suspend fun videos(
         @Query("select") select: String = VIDEO_COLUMNS,
         @Query("order") order: String = "created_at.desc",
-        @Query("limit") limit: Int? = null
+        @Query("limit") limit: Int? = null,
+        @Header("Cache-Control") cacheControl: String? = null
     ): Response<List<VideoDto>>
 
     // ------------------------------------------------------------------ music
@@ -391,8 +392,10 @@ interface PortalApi {
     @GET("music_tracks")
     suspend fun musicTracks(
         @Query("select") select: String = MUSIC_COLUMNS,
-        @Query("order") order: String = "sort_order.asc,created_at.desc",
-        @Query("limit") limit: Int? = null
+        @Query("order") order: String = "sort_order.asc,created_at.desc,id.asc",
+        @Query("limit") limit: Int? = null,
+        @Query("offset") offset: Int? = null,
+        @Header("Cache-Control") cacheControl: String? = null
     ): Response<List<MusicDto>>
 
     // --------------------------------------------------------------- comments

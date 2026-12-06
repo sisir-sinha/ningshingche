@@ -41,6 +41,10 @@ import java.util.concurrent.TimeUnit
 private fun Map<String, String>.withoutBlanks(): Map<String, String> =
     filterValues { it.isNotBlank() }
 
+const val MUSIC_PAGE_SIZE = 10
+
+data class MusicPage(val tracks: List<MusicTrack>, val rawCount: Int)
+
 class PortalRepository(
     private val api: PortalApi
 ) {
@@ -738,7 +742,7 @@ class PortalRepository(
     suspend fun videos(limit: Int = 20, forceRefresh: Boolean = false): Result<List<VideoItem>> =
         withContext(Dispatchers.IO) {
             cached("videos-$limit", videoCache, TTL_REFERENCE, forceRefresh) {
-                callList { api.videos(limit = limit) }.getOrThrow().map { it.toItem() }
+                callList { api.videos(limit = limit, cacheControl = if (forceRefresh) "no-cache" else null) }.getOrThrow().map { it.toItem() }
             }
         }
 
@@ -756,7 +760,8 @@ class PortalRepository(
                 var rows: List<MusicDto>? = null
                 var lastError: Throwable? = null
                 for (select in selects) {
-                    val attempt = callList { api.musicTracks(select = select, limit = limit) }
+                    val attempt = callList { api.musicTracks(select = select, limit = limit,
+                        cacheControl = if (forceRefresh) "no-cache" else null) }
                     if (attempt.isSuccess) {
                         rows = attempt.getOrThrow()
                         break
@@ -768,6 +773,35 @@ class PortalRepository(
                     .map { it.toItem() }
                     .filter { it.hasPlayableSource() }
             }
+        }
+
+    /** One raw PostgREST page. Advance using raw rows, even when some tracks
+     * have no playable URL and are filtered out of the visible list. */
+    suspend fun musicTrackPage(offset: Int, forceNetwork: Boolean): Result<MusicPage> =
+        withContext(Dispatchers.IO) {
+            val selects = listOf(
+                PortalApi.MUSIC_COLUMNS_WITH_VIEWS, PortalApi.MUSIC_COLUMNS_WITH_LOVE,
+                PortalApi.MUSIC_COLUMNS_WITH_META, PortalApi.MUSIC_COLUMNS_WITH_VIDEO,
+                PortalApi.MUSIC_COLUMNS_WITH_LYRICS, PortalApi.MUSIC_COLUMNS
+            )
+            var failure: Throwable? = null
+            for (select in selects) {
+                val result = callList {
+                    api.musicTracks(select = select, limit = MUSIC_PAGE_SIZE,
+                        offset = offset.coerceAtLeast(0),
+                        cacheControl = if (forceNetwork) "no-cache" else null)
+                }
+                if (result.isSuccess) {
+                    val rows = result.getOrThrow()
+                    return@withContext Result.success(MusicPage(
+                        rows.map { it.toItem() }.filter { it.hasPlayableSource() },
+                        rows.size
+                    ))
+                }
+                failure = result.exceptionOrNull()
+                if (failure !is PortalError.SchemaMissing) break
+            }
+            Result.failure(failure ?: PortalError.Unknown())
         }
 
     suspend fun settings(forceRefresh: Boolean = false): Result<SiteSettings> =

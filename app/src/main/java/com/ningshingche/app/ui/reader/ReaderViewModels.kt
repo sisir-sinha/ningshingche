@@ -14,6 +14,7 @@ import com.ningshingche.app.data.portal.CommentItem
 import com.ningshingche.app.data.portal.HomeFeed
 import com.ningshingche.app.data.music.MusicCatalogIndex
 import com.ningshingche.app.data.portal.MusicTrack
+import com.ningshingche.app.data.portal.MUSIC_PAGE_SIZE
 import com.ningshingche.app.data.portal.VideoItem
 import com.ningshingche.app.data.portal.Page
 import com.ningshingche.app.data.portal.PortalError
@@ -139,6 +140,82 @@ class HomeViewModel(private val repository: PortalRepository) : ViewModel() {
     private val _musicError = MutableStateFlow<String?>(null)
     val musicError: StateFlow<String?> = _musicError.asStateFlow()
 
+    // The All tab is separate from the complete catalogue used by shelves,
+    // playlist resolution and search; opening it requests only ten rows.
+    private val _musicPageTracks = MutableStateFlow<List<MusicTrack>>(emptyList())
+    val musicPageTracks: StateFlow<List<MusicTrack>> = _musicPageTracks.asStateFlow()
+    private val _musicPageLoading = MutableStateFlow(false)
+    val musicPageLoading: StateFlow<Boolean> = _musicPageLoading.asStateFlow()
+    private val _musicPageMoreLoading = MutableStateFlow(false)
+    val musicPageMoreLoading: StateFlow<Boolean> = _musicPageMoreLoading.asStateFlow()
+    private val _musicPageError = MutableStateFlow<String?>(null)
+    val musicPageError: StateFlow<String?> = _musicPageError.asStateFlow()
+    private val _musicPageRefreshFailed = MutableStateFlow(false)
+    val musicPageRefreshFailed: StateFlow<Boolean> = _musicPageRefreshFailed.asStateFlow()
+    private val _musicPageHasMore = MutableStateFlow(false)
+    val musicPageHasMore: StateFlow<Boolean> = _musicPageHasMore.asStateFlow()
+    private var musicOffset = 0
+    private var musicPageJob: Job? = null
+    private var musicPageGeneration = 0L
+
+    fun refreshMusicPage() {
+        val generation = ++musicPageGeneration
+        musicPageJob?.cancel()
+        _musicPageMoreLoading.value = false
+        _musicPageLoading.value = true
+        _musicPageError.value = null
+        _musicPageRefreshFailed.value = false
+        musicPageJob = viewModelScope.launch {
+            try {
+                // Last-good cached page is shown immediately while a forced API
+                // request follows; never clear existing rows on failure.
+                if (_musicPageTracks.value.isEmpty()) {
+                    repository.musicTrackPage(0, forceNetwork = false).onSuccess { cached ->
+                        if (musicPageGeneration == generation) {
+                            _musicPageTracks.value = cached.tracks
+                            musicOffset = cached.rawCount
+                            _musicPageHasMore.value = cached.rawCount == MUSIC_PAGE_SIZE
+                        }
+                    }
+                }
+                val result = repository.musicTrackPage(0, forceNetwork = true)
+                if (musicPageGeneration != generation) return@launch
+                result.onSuccess { page ->
+                    _musicPageTracks.value = page.tracks
+                    musicOffset = page.rawCount
+                    _musicPageHasMore.value = page.rawCount == MUSIC_PAGE_SIZE
+                    _musicPageError.value = null
+                }.onFailure { error ->
+                    _musicPageRefreshFailed.value = true
+                    _musicPageError.value = (error as? PortalError).message()
+                }
+            } finally {
+                if (musicPageGeneration == generation) _musicPageLoading.value = false
+            }
+        }
+    }
+
+    fun loadMoreMusic() {
+        if (_musicPageLoading.value || _musicPageMoreLoading.value || !_musicPageHasMore.value) return
+        _musicPageMoreLoading.value = true
+        _musicPageError.value = null
+        val generation = musicPageGeneration
+        val offset = musicOffset
+        musicPageJob = viewModelScope.launch {
+            try {
+                val result = repository.musicTrackPage(offset, forceNetwork = true)
+                if (musicPageGeneration != generation) return@launch
+                result.onSuccess { page ->
+                    _musicPageTracks.value = (_musicPageTracks.value + page.tracks).distinctBy { it.id }
+                    musicOffset = offset + page.rawCount
+                    _musicPageHasMore.value = page.rawCount == MUSIC_PAGE_SIZE
+                }.onFailure { error -> _musicPageError.value = (error as? PortalError).message() }
+            } finally {
+                if (musicPageGeneration == generation) _musicPageMoreLoading.value = false
+            }
+        }
+    }
+
     init {
         load()
         viewModelScope.launch {
@@ -156,7 +233,7 @@ class HomeViewModel(private val repository: PortalRepository) : ViewModel() {
 
     fun loadVideoCatalog(force: Boolean = false) {
         viewModelScope.launch {
-            _videosLoading.value = _videoCatalog.value.isEmpty()
+            _videosLoading.value = true
             repository.videos(limit = 200, forceRefresh = force)
                 .onSuccess { _videoCatalog.value = it }
                 .onFailure {
@@ -241,7 +318,7 @@ class HomeViewModel(private val repository: PortalRepository) : ViewModel() {
 
     fun loadMusicCatalog(force: Boolean = false) {
         viewModelScope.launch {
-            _musicLoading.value = _musicCatalog.value.isEmpty()
+            _musicLoading.value = true
             _musicError.value = null
             repository.musicTracks(limit = 500, forceRefresh = force)
                 .onSuccess {

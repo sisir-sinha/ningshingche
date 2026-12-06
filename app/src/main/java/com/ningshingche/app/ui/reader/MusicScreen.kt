@@ -38,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -80,9 +81,14 @@ fun MusicScreen(
     onUploaderClick: (String) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    val tracks by viewModel.musicCatalog.collectAsState()
-    val loading by viewModel.musicLoading.collectAsState()
-    val error by viewModel.musicError.collectAsState()
+    val catalog by viewModel.musicCatalog.collectAsState()
+    val catalogLoading by viewModel.musicLoading.collectAsState()
+    val tracks by viewModel.musicPageTracks.collectAsState()
+    val loading by viewModel.musicPageLoading.collectAsState()
+    val loadingMore by viewModel.musicPageMoreLoading.collectAsState()
+    val hasMore by viewModel.musicPageHasMore.collectAsState()
+    val refreshFailed by viewModel.musicPageRefreshFailed.collectAsState()
+    val error by viewModel.musicPageError.collectAsState()
     val player = LocalMusicController.current
     val playlists by player.library.playlists().collectAsState(initial = emptyList())
     val lovedIds by player.library.lovedIds().collectAsState(initial = emptySet())
@@ -97,29 +103,35 @@ fun MusicScreen(
         scope.launch { pagerState.animateScrollToPage(target.ordinal) }
     }
 
-    LaunchedEffect(Unit) { viewModel.loadMusicCatalog(force = true) }
+    LaunchedEffect(Unit) { viewModel.refreshMusicPage() }
+    // Search, shelves and personal playlists use the existing reference index;
+    // load it only when requested, not on entering the paged All tab.
+    val needsCatalog = tab != MusicTab.All && tab != MusicTab.Offline || query.isNotBlank()
+    LaunchedEffect(needsCatalog, tab) {
+        if (needsCatalog) viewModel.loadMusicCatalog(force = true)
+    }
     LaunchedEffect(tracks) {
         if (tracks.isNotEmpty()) player.prefetchCatalog(tracks)
     }
 
-    val byId = remember(tracks, offline) {
-        (tracks + offline).associateBy { it.id }
+    val byId = remember(tracks, catalog, offline) {
+        (tracks + catalog + offline).associateBy { it.id }
     }
-    val filtered = remember(tracks, query) {
-        tracks.filter { MusicCatalogIndex.matches(it, query) }
+    val filtered = remember(tracks, catalog, query) {
+        (if (query.isBlank()) tracks else catalog).filter { MusicCatalogIndex.matches(it, query) }
     }
-    val genreShelves = remember(tracks, query) {
-        MusicCatalogIndex.genres(tracks).filter {
+    val genreShelves = remember(catalog, query) {
+        MusicCatalogIndex.genres(catalog).filter {
             query.isBlank() || it.name.contains(query, ignoreCase = true)
         }
     }
-    val artistShelves = remember(tracks, query) {
-        MusicCatalogIndex.artists(tracks).filter {
+    val artistShelves = remember(catalog, query) {
+        MusicCatalogIndex.artists(catalog).filter {
             query.isBlank() || it.name.contains(query, ignoreCase = true)
         }
     }
-    val albumShelves = remember(tracks, query) {
-        MusicCatalogIndex.albums(tracks).filter {
+    val albumShelves = remember(catalog, query) {
+        MusicCatalogIndex.albums(catalog).filter {
             query.isBlank() || it.name.contains(query, ignoreCase = true)
         }
     }
@@ -189,6 +201,14 @@ fun MusicScreen(
             // pager anywhere to hold the page — so tapping a tab animated a
             // scroll that had nowhere to go and nothing on screen ever changed.
             // One pager, one page per tab, and both ways of moving work now.
+            PullToRefreshBox(
+                isRefreshing = loading || (needsCatalog && catalogLoading),
+                onRefresh = {
+                    viewModel.refreshMusicPage()
+                    if (needsCatalog) viewModel.loadMusicCatalog(force = true)
+                },
+                modifier = Modifier.fillMaxSize()
+            ) {
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier.fillMaxSize(),
@@ -196,6 +216,9 @@ fun MusicScreen(
             ) { page ->
                 when (MusicTab.entries[page]) {
                     MusicTab.All -> when {
+                        query.isNotBlank() && catalogLoading && catalog.isEmpty() -> Box(
+                            modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
+                        ) { CircularProgressIndicator() }
                         loading && tracks.isEmpty() -> Box(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center
@@ -207,9 +230,9 @@ fun MusicScreen(
                         }
                         tracks.isEmpty() && !error.isNullOrBlank() -> ErrorState(
                             message = error.orEmpty(),
-                            onRetry = { viewModel.loadMusicCatalog(force = true) }
+                            onRetry = { viewModel.refreshMusicPage() }
                         )
-                        tracks.isEmpty() -> EmptyState(message = tNow("এখনো কোনো গান যোগ করা হয়নি।"))
+                        tracks.isEmpty() && !hasMore -> EmptyState(message = tNow("এখনো কোনো গান যোগ করা হয়নি।"))
                         else -> MusicTrackList(
                             onUploaderClick = onUploaderClick,
                             title = if (query.isBlank()) tNow("সব গান") else tNow("খোঁজার ফলাফল"),
@@ -225,7 +248,12 @@ fun MusicScreen(
                             onPlay = { track -> player.play(track, filtered, expand = true) },
                             onArtistClick = onArtistClick,
                             onAlbumClick = onAlbumClick,
-                            onGenreClick = onGenreClick
+                            onGenreClick = onGenreClick,
+                            onLoadMore = if (query.isBlank()) viewModel::loadMoreMusic else null,
+                            hasMore = hasMore,
+                            loadingMore = loadingMore,
+                            pageError = error,
+                            onRetryRefresh = if (refreshFailed) viewModel::refreshMusicPage else null
                         )
                     }
                     MusicTab.Genres -> MusicShelfGrid(
@@ -279,6 +307,7 @@ fun MusicScreen(
                         onGenreClick = onGenreClick
                     )
                 }
+            }
             }
         }
     }

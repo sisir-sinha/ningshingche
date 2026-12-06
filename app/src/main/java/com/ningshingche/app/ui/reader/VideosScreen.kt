@@ -30,6 +30,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -106,11 +107,15 @@ fun VideosScreen(
             )
         }
     ) { padding ->
+        PullToRefreshBox(
+            isRefreshing = loading,
+            onRefresh = { viewModel.loadVideoCatalog(force = true) },
+            modifier = Modifier.fillMaxSize().padding(padding)
+        ) {
         when {
             loading && videos.isEmpty() -> Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
+                    .fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator(
@@ -120,12 +125,11 @@ fun VideosScreen(
             }
             videos.isEmpty() -> EmptyState(
                 message = t("এখনো কোনো ভিডিও প্রকাশিত হয়নি।"),
-                modifier = Modifier.padding(padding)
+                modifier = Modifier.fillMaxSize()
             )
             else -> LazyColumn(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
+                    .fillMaxSize(),
                 contentPadding = PaddingValues(bottom = EditorialSpace.xxl)
             ) {
                 item {
@@ -153,6 +157,7 @@ fun VideosScreen(
                     )
                 }
             }
+        }
         }
     }
 }

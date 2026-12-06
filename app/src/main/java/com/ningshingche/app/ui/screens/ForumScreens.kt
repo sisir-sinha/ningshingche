@@ -70,6 +70,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButtonDefaults
@@ -434,7 +435,7 @@ fun ForumHomeScreen(
     // Nothing is asked of the database for a single character — two is where a
     // word has begun — and the pause after the last keystroke is what keeps
     // typing from firing one request per letter.
-    LaunchedEffect(query) {
+    LaunchedEffect(query, reloadToken) {
         val term = query.trim()
         if (term.length < FORUM_SEARCH_MIN_CHARS) {
             results = null
@@ -455,6 +456,7 @@ fun ForumHomeScreen(
             tNow("আলোচনা {1} · উত্তর {2}", toBengaliNumeral(it.totalDiscussions), toBengaliNumeral(it.totalReplies))
         } ?: tNow("নিংশিং চে পাঠকদের আলোচনা"),
         onBackClick = onBackClick,
+        refreshing = loading && overview != null,
         onRefreshClick = { reloadToken += 1 },
         onSearchClick = { searchFocus.requestFocus() },
         searchField = {
@@ -834,7 +836,8 @@ fun ForumCategoryScreen(
     onAuthorClick: (String) -> Unit,
     onNewDiscussion: (String) -> Unit,
     onSignInClick: () -> Unit,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    refreshCategory: suspend (String) -> Result<ForumCategoryPage> = loadCategory
 ) {
     val tokens = LocalEditorialTokens.current
     var page by remember { mutableStateOf<ForumCategoryPage?>(null) }
@@ -845,7 +848,7 @@ fun ForumCategoryScreen(
     LaunchedEffect(slug, reloadToken) {
         loading = true
         error = null
-        loadCategory(slug)
+        (if (reloadToken == 0) loadCategory(slug) else refreshCategory(slug))
             .onSuccess { page = it }
             .onFailure { error = it.message ?: tNow("আলোচনা লোড হয়নি।") }
         loading = false
@@ -856,6 +859,7 @@ fun ForumCategoryScreen(
         subtitle = page?.category?.description?.takeIf { it.isNotBlank() }
             ?: tNow("এই বিভাগের আলোচনাগুলো"),
         onBackClick = onBackClick,
+        refreshing = loading && page != null,
         onRefreshClick = { reloadToken += 1 }
     ) { padding ->
         when {
@@ -2997,7 +3001,17 @@ private fun ForumScaffold(
             }
         },
         bottomBar = { bottomBar?.invoke() },
-        content = content
+        content = { padding ->
+            if (onRefreshClick != null) {
+                PullToRefreshBox(
+                    isRefreshing = refreshing,
+                    onRefresh = onRefreshClick,
+                    modifier = Modifier.fillMaxSize()
+                ) { content(padding) }
+            } else {
+                content(padding)
+            }
+        }
     )
 }
 

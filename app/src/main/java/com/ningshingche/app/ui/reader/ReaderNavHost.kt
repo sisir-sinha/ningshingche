@@ -1172,6 +1172,7 @@ fun EditorialReaderApp(
                     slug = slug,
                     isSignedIn = isSignedIn,
                     loadCategory = { room -> app.portalRepository.forumCategory(room) },
+                    refreshCategory = { room -> app.portalRepository.forumCategory(room, forceRefresh = true) },
                     onBackClick = { navController.popBackStack() },
                     onDiscussionClick = { id -> navController.navigate(ReaderRoute.forumThread(id)) },
                     onAuthorClick = { id -> navController.navigate(ReaderRoute.publicProfile(id)) },

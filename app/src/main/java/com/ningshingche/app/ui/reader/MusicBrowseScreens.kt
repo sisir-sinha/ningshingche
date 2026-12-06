@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -43,11 +44,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -73,6 +76,7 @@ import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.theme.Kalpurush
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.i18n.tNow
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 @Composable
 internal fun MusicSearchField(
@@ -108,13 +112,24 @@ internal fun MusicTrackList(
     onArtistClick: (String) -> Unit = {},
     onAlbumClick: (String) -> Unit = {},
     onGenreClick: (String) -> Unit = {},
-    onUploaderClick: (String) -> Unit = {}
+    onUploaderClick: (String) -> Unit = {},
+    onLoadMore: (() -> Unit)? = null,
+    hasMore: Boolean = false,
+    loadingMore: Boolean = false,
+    pageError: String? = null,
+    onRetryRefresh: (() -> Unit)? = null
 ) {
-    if (tracks.isEmpty()) {
-        EmptyState(message = empty)
-        return
+    val listState = rememberLazyListState()
+    LaunchedEffect(listState, onLoadMore, hasMore, loadingMore, pageError) {
+        if (onLoadMore == null || !hasMore || loadingMore || pageError != null) return@LaunchedEffect
+        snapshotFlow {
+            val info = listState.layoutInfo
+            listState.isScrollInProgress && info.totalItemsCount > 0 &&
+                (info.visibleItemsInfo.lastOrNull()?.index ?: -1) >= info.totalItemsCount - 2
+        }.distinctUntilChanged().collect { atEnd -> if (atEnd) onLoadMore() }
     }
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
@@ -140,6 +155,7 @@ internal fun MusicTrackList(
                 Hairline()
             }
         }
+        if (tracks.isEmpty()) item { EmptyState(message = empty) }
         items(tracks, key = { it.id }) { track ->
             MusicCatalogCard(
                 track = track,
@@ -149,6 +165,19 @@ internal fun MusicTrackList(
                 onGenreClick = onGenreClick,
                 onUploaderClick = onUploaderClick
             )
+        }
+        if (loadingMore) item {
+            Box(Modifier.fillMaxWidth().padding(EditorialSpace.md), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+            }
+        }
+        if (onLoadMore != null && !loadingMore && (hasMore || pageError != null)) item {
+            Column(Modifier.fillMaxWidth().padding(EditorialSpace.md), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (pageError != null) Text(pageError, color = MaterialTheme.colorScheme.error)
+                Button(onClick = onRetryRefresh ?: onLoadMore) {
+                    Text(if (pageError != null) tNow("আবার চেষ্টা করুন") else tNow("আরও দেখুন"))
+                }
+            }
         }
     }
 }
@@ -443,9 +472,14 @@ fun MusicEntityScreen(
             )
         }
     ) { padding ->
+        PullToRefreshBox(
+            isRefreshing = loading,
+            onRefresh = { viewModel.loadMusicCatalog(force = true) },
+            modifier = Modifier.fillMaxSize().padding(padding)
+        ) {
         when {
             loading && tracks.isEmpty() -> Box(
-                modifier = Modifier.fillMaxSize().padding(padding),
+                modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 CircularProgressIndicator(
@@ -456,16 +490,16 @@ fun MusicEntityScreen(
             tracks.isEmpty() && !error.isNullOrBlank() -> ErrorState(
                 message = error.orEmpty(),
                 onRetry = { viewModel.loadMusicCatalog(force = true) },
-                modifier = Modifier.padding(padding)
+                modifier = Modifier.fillMaxSize()
             )
             matched.isEmpty() -> EmptyState(
                 message = t("এই {1}-এ কোনো গান নেই।", heading),
-                modifier = Modifier.padding(padding)
+                modifier = Modifier.fillMaxSize()
             )
             else -> {
                 val round = kind == MusicShelfKind.Artist
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize().padding(padding),
+                    modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = 24.dp)
                 ) {
                     item {
@@ -528,6 +562,7 @@ fun MusicEntityScreen(
                     }
                 }
             }
+        }
         }
     }
 }
