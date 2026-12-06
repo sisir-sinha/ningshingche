@@ -199,6 +199,9 @@ fun SearchScreen(
     val query by viewModel.query.collectAsState()
     val categories by viewModel.categories.collectAsState()
     val songs by viewModel.songs.collectAsState()
+    val songsHasMore by viewModel.songsHasMore.collectAsState()
+    val songsLoading by viewModel.songsLoading.collectAsState()
+    val songsError by viewModel.songsError.collectAsState()
     val player = com.ningshingche.app.ui.components.LocalMusicController.current
     var field by remember { mutableStateOf(TextFieldValue(query)) }
 
@@ -253,13 +256,24 @@ fun SearchScreen(
                 message = tNow("অন্তত দুই অক্ষর লিখুন। শিরোনাম, উপশিরোনাম, লেখক, ট্যাগ ও লেখার ভেতরে খোঁজা হয়।"),
                 modifier = Modifier.padding(padding)
             )
-        } else if (songs.isNotEmpty() && state is ListUiState.Loading) {
+        } else if ((songs.isNotEmpty() || songsHasMore || songsLoading || songsError != null) && state !is ListUiState.Ready) {
             LazyColumn(
                 modifier = Modifier.padding(padding).fillMaxSize(),
                 contentPadding = PaddingValues(bottom = EditorialSpace.xxl)
             ) {
                 item {
-                    SectionHeader(title = tNow("গান"), subtitle = tNow("{1}টি মিল", songs.size))
+                    SectionHeader(title = tNow("গান"),
+                        subtitle = if (!songsHasMore && !songsLoading && songs.isNotEmpty()) tNow("{1}টি মিল", songs.size) else null,
+                        actionLabel = when {
+                            songsLoading -> null
+                            songsError != null -> tNow("আবার চেষ্টা করুন")
+                            songsHasMore -> tNow("আরও দেখুন")
+                            else -> null
+                        },
+                        onAction = if (songsError != null && !songsHasMore) viewModel::retrySongs else viewModel::loadMoreSongs)
+                    if (songsError != null) Text(songsError.orEmpty(), color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(horizontal = EditorialSpace.gutter))
+                    if (songsLoading) CircularProgressIndicator(modifier = Modifier.padding(horizontal = EditorialSpace.gutter).size(20.dp), strokeWidth = 2.dp)
                 }
                 items(songs, key = { "song-${it.id}" }) { track ->
                     MusicCatalogCard(
@@ -272,7 +286,10 @@ fun SearchScreen(
                     )
                 }
                 item {
-                    Box(
+                    if (state is ListUiState.Error) {
+                        ErrorState(message = (state as ListUiState.Error).message,
+                            onRetry = { viewModel.submit(field.text) })
+                    } else Box(
                         modifier = Modifier.fillMaxWidth().padding(EditorialSpace.lg),
                         contentAlignment = Alignment.Center
                     ) {
@@ -292,10 +309,31 @@ fun SearchScreen(
                 onRetry = { viewModel.submit(field.text) },
                 modifier = Modifier.padding(padding)
             ) {
+                if (songs.isNotEmpty() || songsHasMore || songsLoading || songsError != null) {
+                    SectionHeader(title = tNow("গান"),
+                        subtitle = if (!songsHasMore && !songsLoading && songs.isNotEmpty()) tNow("{1}টি মিল", songs.size) else null,
+                        actionLabel = when {
+                            songsLoading -> null
+                            songsError != null -> tNow("আবার চেষ্টা করুন")
+                            songsHasMore -> tNow("আরও দেখুন")
+                            else -> null
+                        },
+                        onAction = if (songsError != null && !songsHasMore) viewModel::retrySongs else viewModel::loadMoreSongs)
+                    if (songsError != null) Text(songsError.orEmpty(), color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(horizontal = EditorialSpace.gutter))
+                    if (songsLoading) CircularProgressIndicator(modifier = Modifier.padding(horizontal = EditorialSpace.gutter).size(20.dp), strokeWidth = 2.dp)
+                    songs.forEach { track ->
+                        MusicCatalogCard(
+                            track = track, onClick = { player.play(track, songs, expand = true) },
+                            onUploaderClick = onUploaderClick, onArtistClick = onMusicArtistClick,
+                            onAlbumClick = onMusicAlbumClick, onGenreClick = onMusicGenreClick
+                        )
+                    }
+                }
                 if (state is ListUiState.Ready) {
                     val ready = state as ListUiState.Ready
                     SectionHeader(
-                        title = if (ready.articles.isEmpty()) tNow("কোনো ফলাফল নেই") else tNow("ফলাফল"),
+                        title = if (ready.articles.isEmpty() && songs.isEmpty() && !songsLoading) tNow("কোনো ফলাফল নেই") else tNow("ফলাফল"),
                         subtitle = when {
                             ready.total != null -> tNow("{1} টি প্রবন্ধ", ready.total)
                             // Plain text on purpose: a key with the query spliced into

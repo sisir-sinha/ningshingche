@@ -132,7 +132,8 @@ data class MusicDto(
     /** The registered reader who uploaded the song, when there is one. */
     @Json(name = "user_id") val userId: String? = null,
     @Json(name = "uploader_name") val uploaderName: String? = null,
-    @Json(name = "created_at") val createdAt: String? = null
+    @Json(name = "created_at") val createdAt: String? = null,
+    @Json(name = "ranking_snapshot") val rankingSnapshot: String? = null
 )
 
 @JsonClass(generateAdapter = true)

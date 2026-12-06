@@ -43,7 +43,10 @@ private fun Map<String, String>.withoutBlanks(): Map<String, String> =
 
 const val MUSIC_PAGE_SIZE = 10
 
-data class MusicPage(val tracks: List<MusicTrack>, val rawCount: Int)
+data class MusicPage(
+    val tracks: List<MusicTrack>, val rawCount: Int,
+    val ranked: Boolean = false, val rankingSnapshot: String? = null
+)
 
 class PortalRepository(
     private val api: PortalApi
@@ -777,32 +780,58 @@ class PortalRepository(
 
     /** One raw PostgREST page. Advance using raw rows, even when some tracks
      * have no playable URL and are filtered out of the visible list. */
-    suspend fun musicTrackPage(offset: Int, forceNetwork: Boolean): Result<MusicPage> =
-        withContext(Dispatchers.IO) {
-            val selects = listOf(
-                PortalApi.MUSIC_COLUMNS_WITH_VIEWS, PortalApi.MUSIC_COLUMNS_WITH_LOVE,
-                PortalApi.MUSIC_COLUMNS_WITH_META, PortalApi.MUSIC_COLUMNS_WITH_VIDEO,
-                PortalApi.MUSIC_COLUMNS_WITH_LYRICS, PortalApi.MUSIC_COLUMNS
+    suspend fun musicTrackPage(
+        offset: Int, forceNetwork: Boolean,
+        seed: String? = null, snapshot: String? = null, query: String = ""
+    ): Result<MusicPage> = withContext(Dispatchers.IO) {
+        // New servers return one weighted, seeded order. Until migration 054 is
+        // deployed, the old direct endpoint remains available and searchable.
+        if (seed != null) {
+            val body = mutableMapOf<String, Any>(
+                "p_seed" to seed, "p_limit" to MUSIC_PAGE_SIZE,
+                "p_offset" to offset.coerceAtLeast(0), "p_query" to query.trim()
             )
-            var failure: Throwable? = null
-            for (select in selects) {
-                val result = callList {
-                    api.musicTracks(select = select, limit = MUSIC_PAGE_SIZE,
-                        offset = offset.coerceAtLeast(0),
-                        cacheControl = if (forceNetwork) "no-cache" else null)
-                }
-                if (result.isSuccess) {
-                    val rows = result.getOrThrow()
-                    return@withContext Result.success(MusicPage(
-                        rows.map { it.toItem() }.filter { it.hasPlayableSource() },
-                        rows.size
-                    ))
-                }
-                failure = result.exceptionOrNull()
-                if (failure !is PortalError.SchemaMissing) break
+            if (snapshot != null) body["p_snapshot"] = snapshot
+            val ranked = callList { api.musicDiscovery(body) }
+            if (ranked.isSuccess) {
+                val rows = ranked.getOrThrow()
+                return@withContext Result.success(MusicPage(
+                    rows.map { it.toItem() }.filter { it.hasPlayableSource() }, rows.size,
+                    ranked = true, rankingSnapshot = rows.firstOrNull()?.rankingSnapshot
+                ))
             }
-            Result.failure(failure ?: PortalError.Unknown())
+            // Never silently switch order halfway through a ranked result set.
+            if (ranked.exceptionOrNull() !is PortalError.SchemaMissing || offset > 0) {
+                return@withContext Result.failure(ranked.exceptionOrNull() ?: PortalError.Unknown())
+            }
         }
+        val selects = listOf(
+            PortalApi.MUSIC_COLUMNS_WITH_VIEWS, PortalApi.MUSIC_COLUMNS_WITH_LOVE,
+            PortalApi.MUSIC_COLUMNS_WITH_META, PortalApi.MUSIC_COLUMNS_WITH_VIDEO,
+            PortalApi.MUSIC_COLUMNS_WITH_LYRICS, PortalApi.MUSIC_COLUMNS
+        )
+        var failure: Throwable? = null
+        for (select in selects) {
+            val filter = SearchQuery.music(query, includeLyrics = select != PortalApi.MUSIC_COLUMNS)
+            val encoded = filter?.value?.let(SearchQuery::encode)
+            val result = callList {
+                api.musicTracks(select = select, limit = MUSIC_PAGE_SIZE,
+                    offset = offset.coerceAtLeast(0),
+                    or = encoded.takeIf { filter?.parameter == "or" },
+                    and = encoded.takeIf { filter?.parameter == "and" },
+                    cacheControl = if (forceNetwork) "no-cache" else null)
+            }
+            if (result.isSuccess) {
+                val rows = result.getOrThrow()
+                return@withContext Result.success(MusicPage(
+                    rows.map { it.toItem() }.filter { it.hasPlayableSource() }, rows.size
+                ))
+            }
+            failure = result.exceptionOrNull()
+            if (failure !is PortalError.SchemaMissing) break
+        }
+        Result.failure(failure ?: PortalError.Unknown())
+    }
 
     suspend fun settings(forceRefresh: Boolean = false): Result<SiteSettings> =
         withContext(Dispatchers.IO) {

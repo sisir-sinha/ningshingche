@@ -54,6 +54,53 @@ class MusicPageTest {
         }
     }
 
+    @Test fun `song search sends a paged server filter instead of filtering a catalogue`() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(json("[]"))
+            repository(server).musicTrackPage(20, true, query = "বাংলা গান").getOrThrow()
+            val request = server.takeRequest()
+            assertEquals("10", request.requestUrl!!.queryParameter("limit"))
+            assertEquals("20", request.requestUrl!!.queryParameter("offset"))
+            val filter = request.requestUrl!!.queryParameter("and")!!
+            assertTrue(filter.contains("title.ilike"))
+            assertTrue(filter.contains("lyrics.ilike"))
+            assertTrue(filter.contains("বাংলা"))
+            assertEquals("no-cache", request.getHeader("Cache-Control"))
+        }
+    }
+
+    @Test fun `ranked pages carry seed and server snapshot`() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(json("""[{"id":"a","title":"song","audio_url":"https://example.com/a.mp3","ranking_snapshot":"2026-01-01T00:00:00Z"}]"""))
+            val page = repository(server).musicTrackPage(10, true, seed = "seed", snapshot = "2026-01-01T00:00:00Z", query = "song").getOrThrow()
+            assertTrue(page.ranked)
+            assertEquals("2026-01-01T00:00:00Z", page.rankingSnapshot)
+            val request = server.takeRequest()
+            assertEquals("POST", request.method)
+            assertTrue(request.path!!.endsWith("/rpc/music_discovery"))
+            val body = request.body.readUtf8()
+            assertTrue(body.contains("\"p_seed\":\"seed\""))
+            assertTrue(body.contains("\"p_offset\":10"))
+            assertTrue(body.contains("\"p_snapshot\":\"2026-01-01T00:00:00Z\""))
+        }
+    }
+
+    @Test fun `missing ranking endpoint falls back only for the first page`() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(json("""{"code":"PGRST202","message":"missing function"}""", 404))
+            server.enqueue(json("[]"))
+            val page = repository(server).musicTrackPage(0, true, seed = "seed", query = "song").getOrThrow()
+            assertFalse(page.ranked)
+            assertTrue(server.takeRequest().path!!.contains("rpc/music_discovery"))
+            assertNotNull(server.takeRequest().requestUrl!!.queryParameter("or"))
+        }
+        MockWebServer().use { server ->
+            server.enqueue(json("""{"code":"PGRST202","message":"missing function"}""", 404))
+            assertTrue(repository(server).musicTrackPage(10, true, seed = "seed").isFailure)
+            assertEquals(1, server.requestCount)
+        }
+    }
+
     @Test fun `server failures do not masquerade as an empty page`() = runBlocking {
         MockWebServer().use { server ->
             server.enqueue(json("""{"message":"temporary failure"}""", 503))

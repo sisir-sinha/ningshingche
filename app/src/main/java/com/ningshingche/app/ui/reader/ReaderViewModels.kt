@@ -12,7 +12,6 @@ import com.ningshingche.app.data.portal.AuthorRef
 import com.ningshingche.app.data.portal.CategoryRef
 import com.ningshingche.app.data.portal.CommentItem
 import com.ningshingche.app.data.portal.HomeFeed
-import com.ningshingche.app.data.music.MusicCatalogIndex
 import com.ningshingche.app.data.portal.MusicTrack
 import com.ningshingche.app.data.portal.MUSIC_PAGE_SIZE
 import com.ningshingche.app.data.portal.VideoItem
@@ -67,6 +66,12 @@ private const val HOME_CONTRIBUTOR_COUNT = 5
 
 /** How many threads the home page's forum strip shows. */
 private const val HOME_FORUM_COUNT = 5
+
+data class MusicSearchState(
+    val query: String = "", val tracks: List<MusicTrack> = emptyList(),
+    val loading: Boolean = false, val loadingMore: Boolean = false,
+    val hasMore: Boolean = false, val error: String? = null
+)
 
 class HomeViewModel(private val repository: PortalRepository) : ViewModel() {
 
@@ -157,9 +162,16 @@ class HomeViewModel(private val repository: PortalRepository) : ViewModel() {
     private var musicOffset = 0
     private var musicPageJob: Job? = null
     private var musicPageGeneration = 0L
+    private var musicSeed = ""
+    private var musicSnapshot: String? = null
+    private var musicRanked = false
 
     fun refreshMusicPage() {
         val generation = ++musicPageGeneration
+        musicSeed = java.util.UUID.randomUUID().toString()
+        musicSnapshot = null
+        musicRanked = false
+        val seed = musicSeed
         musicPageJob?.cancel()
         _musicPageMoreLoading.value = false
         _musicPageLoading.value = true
@@ -178,11 +190,13 @@ class HomeViewModel(private val repository: PortalRepository) : ViewModel() {
                         }
                     }
                 }
-                val result = repository.musicTrackPage(0, forceNetwork = true)
+                val result = repository.musicTrackPage(0, forceNetwork = true, seed = seed)
                 if (musicPageGeneration != generation) return@launch
                 result.onSuccess { page ->
                     _musicPageTracks.value = page.tracks
                     musicOffset = page.rawCount
+                    musicRanked = page.ranked
+                    musicSnapshot = page.rankingSnapshot
                     _musicPageHasMore.value = page.rawCount == MUSIC_PAGE_SIZE
                     _musicPageError.value = null
                 }.onFailure { error ->
@@ -203,7 +217,8 @@ class HomeViewModel(private val repository: PortalRepository) : ViewModel() {
         val offset = musicOffset
         musicPageJob = viewModelScope.launch {
             try {
-                val result = repository.musicTrackPage(offset, forceNetwork = true)
+                val result = repository.musicTrackPage(offset, forceNetwork = true,
+                    seed = musicSeed.takeIf { musicRanked }, snapshot = musicSnapshot)
                 if (musicPageGeneration != generation) return@launch
                 result.onSuccess { page ->
                     _musicPageTracks.value = (_musicPageTracks.value + page.tracks).distinctBy { it.id }
@@ -213,6 +228,59 @@ class HomeViewModel(private val repository: PortalRepository) : ViewModel() {
             } finally {
                 if (musicPageGeneration == generation) _musicPageMoreLoading.value = false
             }
+        }
+    }
+
+    private val _musicSearch = MutableStateFlow(MusicSearchState())
+    val musicSearch: StateFlow<MusicSearchState> = _musicSearch.asStateFlow()
+    private var musicSearchJob: Job? = null
+    private var musicSearchGeneration = 0L
+    private var musicSearchOffset = 0
+    private var musicSearchSeed = ""
+    private var musicSearchSnapshot: String? = null
+    private var musicSearchRanked = false
+
+    fun searchMusic(query: String, immediate: Boolean = false) {
+        val term = query.trim()
+        val generation = ++musicSearchGeneration
+        musicSearchJob?.cancel()
+        musicSearchOffset = 0
+        musicSearchSnapshot = null
+        musicSearchRanked = false
+        musicSearchSeed = java.util.UUID.randomUUID().toString()
+        val seed = musicSearchSeed
+        _musicSearch.value = MusicSearchState(query = term, loading = term.isNotEmpty())
+        if (term.isEmpty()) return
+        musicSearchJob = viewModelScope.launch {
+            if (!immediate) delay(320)
+            val result = repository.musicTrackPage(0, forceNetwork = true, seed = seed, query = term)
+            if (generation != musicSearchGeneration) return@launch
+            result.onSuccess { page ->
+                musicSearchOffset = page.rawCount
+                musicSearchSnapshot = page.rankingSnapshot
+                musicSearchRanked = page.ranked
+                _musicSearch.value = MusicSearchState(query = term, tracks = page.tracks,
+                    hasMore = page.rawCount == MUSIC_PAGE_SIZE)
+            }.onFailure { _musicSearch.value = MusicSearchState(query = term, error = (it as? PortalError).message()) }
+        }
+    }
+
+    fun loadMoreMusicSearch() {
+        val current = _musicSearch.value
+        if (current.loading || current.loadingMore || !current.hasMore || current.query.isBlank()) return
+        _musicSearch.value = current.copy(loadingMore = true, error = null)
+        val generation = musicSearchGeneration
+        val offset = musicSearchOffset
+        musicSearchJob = viewModelScope.launch {
+            val result = repository.musicTrackPage(offset, forceNetwork = true,
+                seed = musicSearchSeed.takeIf { musicSearchRanked }, snapshot = musicSearchSnapshot,
+                query = current.query)
+            if (generation != musicSearchGeneration) return@launch
+            result.onSuccess { page ->
+                musicSearchOffset = offset + page.rawCount
+                _musicSearch.value = current.copy(tracks = (current.tracks + page.tracks).distinctBy { it.id },
+                    loadingMore = false, hasMore = page.rawCount == MUSIC_PAGE_SIZE)
+            }.onFailure { _musicSearch.value = current.copy(loadingMore = false, error = (it as? PortalError).message()) }
         }
     }
 
@@ -986,9 +1054,20 @@ class SearchViewModel(private val repository: PortalRepository) : ViewModel() {
 
     private val _songs = MutableStateFlow<List<MusicTrack>>(emptyList())
     val songs: StateFlow<List<MusicTrack>> = _songs.asStateFlow()
+    private val _songsHasMore = MutableStateFlow(false)
+    val songsHasMore: StateFlow<Boolean> = _songsHasMore.asStateFlow()
+    private val _songsLoading = MutableStateFlow(false)
+    val songsLoading: StateFlow<Boolean> = _songsLoading.asStateFlow()
+    private val _songsError = MutableStateFlow<String?>(null)
+    val songsError: StateFlow<String?> = _songsError.asStateFlow()
+    private var songsOffset = 0
+    private var songsSeed = ""
+    private var songsSnapshot: String? = null
+    private var songsRanked = false
 
-    private var musicCatalog: List<MusicTrack> = emptyList()
     private var debounceJob: Job? = null
+    private var songSearchJob: Job? = null
+    private var songSearchGeneration = 0L
 
     init {
         viewModelScope.launch {
@@ -999,15 +1078,17 @@ class SearchViewModel(private val repository: PortalRepository) : ViewModel() {
                 ?.take(8)?.map { it.title }
                 .orEmpty()
         }
-        viewModelScope.launch {
-            musicCatalog = repository.musicTracks(limit = 500).getOrNull().orEmpty()
-            filterSongs()
-        }
     }
 
     fun onQueryChange(value: String) {
         _query.value = value
-        filterSongs()
+        songSearchJob?.cancel()
+        songSearchGeneration++
+        _songs.value = emptyList()
+        _songsHasMore.value = false
+        _songsLoading.value = false
+        _songsError.value = null
+        songsOffset = 0
         debounceJob?.cancel()
         if (value.trim().length < 2) {
             _state_reset()
@@ -1016,25 +1097,71 @@ class SearchViewModel(private val repository: PortalRepository) : ViewModel() {
         debounceJob = viewModelScope.launch {
             delay(320) // debounce so we do not fire a request per keystroke
             paginator.loadFirst()
+            searchSongs(value.trim())
         }
     }
 
     fun submit(query: String) {
         debounceJob?.cancel()
         _query.value = query
-        filterSongs()
+        songSearchJob?.cancel()
+        songSearchGeneration++
+        _songs.value = emptyList()
+        _songsHasMore.value = false
+        _songsLoading.value = false
+        _songsError.value = null
+        songsOffset = 0
         paginator.loadFirst()
+        if (query.trim().length >= 2) searchSongs(query.trim())
     }
 
     fun loadMore() = paginator.loadMore()
 
-    private fun filterSongs() {
+    private fun searchSongs(term: String) {
+        val generation = ++songSearchGeneration
+        songSearchJob?.cancel()
+        _songsLoading.value = true
+        _songsError.value = null
+        songsSeed = java.util.UUID.randomUUID().toString()
+        songsSnapshot = null
+        songsRanked = false
+        val seed = songsSeed
+        songSearchJob = viewModelScope.launch {
+            val result = repository.musicTrackPage(0, forceNetwork = true, seed = seed, query = term)
+            if (generation != songSearchGeneration || _query.value.trim() != term) return@launch
+            result.onSuccess { page ->
+                songsOffset = page.rawCount
+                songsSnapshot = page.rankingSnapshot
+                songsRanked = page.ranked
+                _songs.value = page.tracks
+                _songsHasMore.value = page.rawCount == MUSIC_PAGE_SIZE
+            }.onFailure { _songsError.value = (it as? PortalError).message() }
+            _songsLoading.value = false
+        }
+    }
+
+    fun retrySongs() {
         val term = _query.value.trim()
-        _songs.value = if (term.length < 2) {
-            emptyList()
-        } else {
-            musicCatalog.filter { MusicCatalogIndex.matches(it, term) }
-                .take(12)
+        if (term.length >= 2 && !_songsLoading.value) searchSongs(term)
+    }
+
+    fun loadMoreSongs() {
+        val term = _query.value.trim()
+        if (_songsLoading.value || !_songsHasMore.value || term.isBlank()) return
+        _songsLoading.value = true
+        _songsError.value = null
+        val generation = songSearchGeneration
+        val offset = songsOffset
+        songSearchJob = viewModelScope.launch {
+            val result = repository.musicTrackPage(offset, forceNetwork = true,
+                seed = songsSeed.takeIf { songsRanked }, snapshot = songsSnapshot, query = term)
+            if (generation != songSearchGeneration || _query.value.trim() != term) return@launch
+            result.onSuccess { page ->
+                songsOffset = offset + page.rawCount
+                _songs.value = (_songs.value + page.tracks).distinctBy { it.id }
+                _songsHasMore.value = page.rawCount == MUSIC_PAGE_SIZE
+            }.onFailure { _songsError.value = (it as? PortalError).message() }
+            _songsLoading.value = false
         }
     }
 

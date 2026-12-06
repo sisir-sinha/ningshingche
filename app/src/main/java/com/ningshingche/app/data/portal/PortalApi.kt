@@ -395,8 +395,14 @@ interface PortalApi {
         @Query("order") order: String = "sort_order.asc,created_at.desc,id.asc",
         @Query("limit") limit: Int? = null,
         @Query("offset") offset: Int? = null,
+        @Query("or", encoded = true) or: String? = null,
+        @Query("and", encoded = true) and: String? = null,
         @Header("Cache-Control") cacheControl: String? = null
     ): Response<List<MusicDto>>
+
+    /** Ranked discovery (migration 054); the same seed and snapshot page one shuffle. */
+    @POST("rpc/music_discovery")
+    suspend fun musicDiscovery(@Body body: Map<String, Any>): Response<List<MusicDto>>
 
     // --------------------------------------------------------------- comments
 

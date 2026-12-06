@@ -78,6 +78,17 @@ object SearchQuery {
         }
     }
 
+    /** Song search uses PostgREST, not a locally truncated catalogue. */
+    fun music(raw: String, includeLyrics: Boolean = true): Filter? {
+        val words = terms(raw)
+        if (words.isEmpty()) return null
+        val columns = listOf("title", "artist", "album", "genre", "description") +
+            if (includeLyrics) listOf("lyrics") else emptyList()
+        fun condition(word: String) = "(" + columns.joinToString(",") { "$it.ilike.${likeValue(word)}" } + ")"
+        return if (words.size == 1) Filter("or", condition(words[0]))
+        else Filter("and", "(" + words.joinToString(",") { "or${condition(it)}" } + ")")
+    }
+
     /** Percent-encodes a filter value for transport (`+` is not a space here). */
     fun encode(value: String): String =
         URLEncoder.encode(value, "UTF-8").replace("+", "%20")
