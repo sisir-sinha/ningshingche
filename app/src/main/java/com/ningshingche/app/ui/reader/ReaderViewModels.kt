@@ -168,10 +168,9 @@ class HomeViewModel(private val repository: PortalRepository) : ViewModel() {
 
     fun refreshMusicPage() {
         val generation = ++musicPageGeneration
-        musicSeed = java.util.UUID.randomUUID().toString()
-        musicSnapshot = null
-        musicRanked = false
-        val seed = musicSeed
+        // Commit the new paging session only after its first page succeeds.
+        // A failed refresh must leave the previous seed/order usable.
+        val seed = java.util.UUID.randomUUID().toString()
         musicPageJob?.cancel()
         _musicPageMoreLoading.value = false
         _musicPageLoading.value = true
@@ -186,6 +185,8 @@ class HomeViewModel(private val repository: PortalRepository) : ViewModel() {
                         if (musicPageGeneration == generation) {
                             _musicPageTracks.value = cached.tracks
                             musicOffset = cached.rawCount
+                            musicRanked = false
+                            musicSnapshot = null
                             _musicPageHasMore.value = cached.rawCount == MUSIC_PAGE_SIZE
                         }
                     }
@@ -195,13 +196,17 @@ class HomeViewModel(private val repository: PortalRepository) : ViewModel() {
                 result.onSuccess { page ->
                     _musicPageTracks.value = page.tracks
                     musicOffset = page.rawCount
+                    musicSeed = seed
                     musicRanked = page.ranked
                     musicSnapshot = page.rankingSnapshot
                     _musicPageHasMore.value = page.rawCount == MUSIC_PAGE_SIZE
                     _musicPageError.value = null
                 }.onFailure { error ->
                     _musicPageRefreshFailed.value = true
-                    _musicPageError.value = (error as? PortalError).message()
+                    // A failed refresh must not block paging of an existing
+                    // last-good direct page; keep refresh and paging errors separate.
+                    _musicPageError.value = if (_musicPageTracks.value.isEmpty())
+                        (error as? PortalError).message() else null
                 }
             } finally {
                 if (musicPageGeneration == generation) _musicPageLoading.value = false

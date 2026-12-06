@@ -28,7 +28,8 @@ test('music and global search request paged song results from the API', () => {
 });
 
 test('a refresh gets a new seed and later pages keep it and the snapshot', () => {
-  assert.match(vm, /musicSeed = java\.util\.UUID\.randomUUID\(\)\.toString\(\)/);
+  assert.match(vm, /val seed = java\.util\.UUID\.randomUUID\(\)\.toString\(\)/);
+  assert.match(vm, /musicSeed = seed/);
   assert.match(vm, /musicSnapshot = page\.rankingSnapshot/);
   assert.match(vm, /seed = musicSeed\.takeIf \{ musicRanked \}, snapshot = musicSnapshot/);
   assert.match(repo, /ranked\.exceptionOrNull\(\) !is PortalError\.SchemaMissing \|\| offset > 0/);
@@ -42,4 +43,16 @@ test('staged ranking prioritizes new tracks and protects raw listener data', () 
   assert.match(sql, /c\.love_count/);
   assert.doesNotMatch(sql, /viewer_key/);
   assert.match(sql, /md5\(r\.seed \|\| t\.id::text\)/);
+});
+
+test('ranking body has no Retrofit wildcard and a refresh failure does not block paging', () => {
+  assert.match(api, /musicDiscovery\(@Body body: Map<String, @JvmSuppressWildcards Any>/);
+  const refresh = vm.slice(vm.indexOf('fun refreshMusicPage()'), vm.indexOf('fun loadMoreMusic()'));
+  assert.match(refresh, /_musicPageError\.value = if \(_musicPageTracks\.value\.isEmpty\(\)\)/);
+  assert.match(refresh, /else null/);
+  assert.ok(refresh.indexOf('musicSeed = seed') > refresh.indexOf('result.onSuccess'));
+  const browse = read(app + 'ui/reader/MusicBrowseScreens.kt');
+  assert.match(browse, /Button\(onClick = onRetryRefresh\)/);
+  assert.match(browse, /Button\(onClick = onLoadMore\)/);
+  assert.doesNotMatch(browse, /onRetryRefresh \?: onLoadMore/);
 });

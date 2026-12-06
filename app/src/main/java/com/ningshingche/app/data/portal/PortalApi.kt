@@ -400,9 +400,12 @@ interface PortalApi {
         @Header("Cache-Control") cacheControl: String? = null
     ): Response<List<MusicDto>>
 
-    /** Ranked discovery (migration 054); the same seed and snapshot page one shuffle. */
+    /** Ranked discovery (migration 054); the same seed and snapshot page one shuffle.
+     * Retrofit rejects a JVM wildcard in a @Body type, so suppress Kotlin's
+     * default Map value wildcard or the call fails before it reaches the server.
+     */
     @POST("rpc/music_discovery")
-    suspend fun musicDiscovery(@Body body: Map<String, Any>): Response<List<MusicDto>>
+    suspend fun musicDiscovery(@Body body: Map<String, @JvmSuppressWildcards Any>): Response<List<MusicDto>>
 
     // --------------------------------------------------------------- comments
 

@@ -69,6 +69,13 @@ class MusicPageTest {
         }
     }
 
+    @Test fun `ranking request body does not expose an unresolvable JVM wildcard`() {
+        val method = PortalApi::class.java.declaredMethods.single { it.name == "musicDiscovery" }
+        val body = method.genericParameterTypes.first() as java.lang.reflect.ParameterizedType
+        assertEquals(String::class.java, body.actualTypeArguments[0])
+        assertEquals(Any::class.java, body.actualTypeArguments[1])
+    }
+
     @Test fun `ranked pages carry seed and server snapshot`() = runBlocking {
         MockWebServer().use { server ->
             server.enqueue(json("""[{"id":"a","title":"song","audio_url":"https://example.com/a.mp3","ranking_snapshot":"2026-01-01T00:00:00Z"}]"""))

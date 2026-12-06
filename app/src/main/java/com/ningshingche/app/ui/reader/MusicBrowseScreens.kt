@@ -155,6 +155,12 @@ internal fun MusicTrackList(
                 Hairline()
             }
         }
+        if (onRetryRefresh != null) item {
+            Column(Modifier.fillMaxWidth().padding(EditorialSpace.md), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(tNow("তালিকা হালনাগাদ করা যায়নি।"), color = MaterialTheme.colorScheme.error)
+                Button(onClick = onRetryRefresh) { Text(tNow("আবার চেষ্টা করুন")) }
+            }
+        }
         if (tracks.isEmpty()) item { EmptyState(message = empty) }
         items(tracks, key = { it.id }) { track ->
             MusicCatalogCard(
@@ -174,7 +180,7 @@ internal fun MusicTrackList(
         if (onLoadMore != null && !loadingMore && (hasMore || pageError != null)) item {
             Column(Modifier.fillMaxWidth().padding(EditorialSpace.md), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (pageError != null) Text(pageError, color = MaterialTheme.colorScheme.error)
-                Button(onClick = onRetryRefresh ?: onLoadMore) {
+                Button(onClick = onLoadMore) {
                     Text(if (pageError != null) tNow("আবার চেষ্টা করুন") else tNow("আরও দেখুন"))
                 }
             }
