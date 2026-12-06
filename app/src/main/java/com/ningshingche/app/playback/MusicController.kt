@@ -413,6 +413,9 @@ class MusicController(
     }
 
     fun collapse() {
+        // Collapsing disposes the foreground-only WebView. Do not leave the
+        // mini player pointing at a video that no longer exists.
+        if (_state.value.showVideo) hideVideo(resumeAudio = true)
         _state.update { it.copy(expanded = false) }
     }
 

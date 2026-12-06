@@ -2,7 +2,9 @@ package com.ningshingche.app.ui.editorial
 
 import android.annotation.SuppressLint
 import android.graphics.Color as AndroidColor
+import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
@@ -132,8 +134,10 @@ private const val PLAYER_UA =
 fun SocialEmbedPlayer(
     url: String,
     modifier: Modifier = Modifier,
-    autoplay: Boolean = true
+    autoplay: Boolean = true,
+    retryKey: Int = 0
 ) {
+    val fullscreen = remember { FullscreenVideoHost() }
     val html = remember(url, autoplay) { playerHtml(embedUrlFor(url, autoplay)) }
     val lifecycleOwner = LocalLifecycleOwner.current
     var webView: WebView? by remember { mutableStateOf(null) }
@@ -146,6 +150,9 @@ fun SocialEmbedPlayer(
                     ViewGroup.LayoutParams.MATCH_PARENT
                 )
                 setBackgroundColor(AndroidColor.BLACK)
+                // Embedded video is foreground-only. Keep the display awake while
+                // it is visible so the screen timeout does not stop playback.
+                keepScreenOn = true
                 settings.apply {
                     javaScriptEnabled = true
                     domStorageEnabled = true
@@ -158,13 +165,29 @@ fun SocialEmbedPlayer(
                     userAgentString = PLAYER_UA
                 }
                 webViewClient = WebViewClient()
-                webChromeClient = WebChromeClient()
-                loadDataWithBaseURL("https://ningshingche.com/", html, "text/html", "utf-8", null)
+                webChromeClient = object : WebChromeClient() {
+                    override fun onShowCustomView(view: View?, callback: WebChromeClient.CustomViewCallback?) {
+                        fullscreen.show(view, callback)
+                    }
+                    override fun onHideCustomView() { fullscreen.hide() }
+                }
                 webView = this
             }
         },
         modifier = modifier,
+        update = { view ->
+            // Position ticks recompose the music UI; only a new URL or an
+            // explicit retry reloads the iframe, never an ordinary recompose.
+            val request = html to retryKey
+            if (view.tag != request) {
+                fullscreen.hide()
+                view.tag = request
+                view.loadDataWithBaseURL("https://ningshingche.com/", html, "text/html", "utf-8", null)
+            }
+        },
         onRelease = { view ->
+            fullscreen.hide()
+            view.keepScreenOn = false
             view.stopLoading()
             view.loadUrl("about:blank")
             view.webChromeClient = null
@@ -172,6 +195,30 @@ fun SocialEmbedPlayer(
             webView = null
         }
     )
+
+    if (fullscreen.view != null) {
+        Dialog(
+            onDismissRequest = fullscreen::hide,
+            properties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                dismissOnBackPress = true,
+                dismissOnClickOutside = false,
+                decorFitsSystemWindows = false
+            )
+        ) {
+            AndroidView(
+                factory = { context ->
+                    FrameLayout(context).apply {
+                        setBackgroundColor(AndroidColor.BLACK)
+                        keepScreenOn = true
+                        fullscreen.attach(this)
+                    }
+                },
+                modifier = Modifier.fillMaxSize(),
+                onRelease = { it.removeAllViews() }
+            )
+        }
+    }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->

@@ -56,6 +56,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.RepeatOne
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
@@ -80,6 +81,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -377,8 +379,10 @@ private fun FullMusicPlayer(
                     listOf(PanelDeep, BrandIndigo, PanelDeep)
                 )
             )
-            .pointerInput(showQueue, minimizePx) {
-                if (showQueue) return@pointerInput
+            .pointerInput(showQueue, state.showVideo, minimizePx) {
+                // The embedded player owns vertical touches while video is up:
+                // seeking must not accidentally minimize and destroy WebView.
+                if (showQueue || state.showVideo) return@pointerInput
                 detectVerticalDragGestures(
                     onDragEnd = {
                         // A drag this long is a minimize, and the offset is
@@ -1132,6 +1136,7 @@ private fun TrackCoverCanvas(
     val coverVolumePx = with(LocalDensity.current) { CoverVolumeDrag.toPx() }
     val coverMinimizePx = with(LocalDensity.current) { CoverMinimizeDrag.toPx() }
     var keepVideo by remember(pageTrack.id) { mutableStateOf(false) }
+    var videoRetry by remember(pageTrack.id) { mutableIntStateOf(0) }
     LaunchedEffect(showVideo) {
         if (showVideo) keepVideo = true
     }
@@ -1265,7 +1270,8 @@ private fun TrackCoverCanvas(
                     SocialEmbedPlayer(
                         url = pageTrack.videoLink,
                         modifier = Modifier.fillMaxSize(),
-                        autoplay = true
+                        autoplay = true,
+                        retryKey = videoRetry
                     )
                 }
             }
@@ -1297,13 +1303,28 @@ private fun TrackCoverCanvas(
                 )
             }
         }
+        if (showVideo) {
+            // Manual recovery for network/provider stalls. This reloads the
+            // embed (and may restart it), without changing the audio queue.
+            Surface(
+                onClick = { videoRetry += 1 },
+                shape = CircleShape,
+                color = Color.Black.copy(alpha = 0.55f),
+                modifier = Modifier.align(Alignment.TopStart).padding(12.dp).size(44.dp)
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.Refresh, contentDescription = t("আবার চেষ্টা করুন"),
+                        tint = BrandGoldLight, modifier = Modifier.size(22.dp))
+                }
+            }
+        }
         if (pageTrack.hasVideo() && isCurrent) {
             Surface(
                 onClick = controller::toggleVideo,
                 shape = CircleShape,
                 color = Color.Black.copy(alpha = 0.55f),
                 modifier = Modifier
-                    .align(Alignment.BottomEnd)
+                    .align(if (showVideo) Alignment.TopEnd else Alignment.BottomEnd)
                     .padding(12.dp)
                     .size(44.dp)
             ) {
