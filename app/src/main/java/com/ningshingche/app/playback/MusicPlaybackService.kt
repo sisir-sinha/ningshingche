@@ -26,6 +26,7 @@ import com.ningshingche.app.MainActivity
 class MusicPlaybackService : MediaSessionService() {
 
     private var mediaSession: MediaSession? = null
+    private var resumeCoordinator: MusicResumeCoordinator? = null
 
     @androidx.annotation.OptIn(UnstableApi::class)
     override fun onCreate() {
@@ -70,6 +71,7 @@ class MusicPlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build()
+        resumeCoordinator = MusicResumeCoordinator(this, player)
         player.setPreloadConfiguration(
             ExoPlayer.PreloadConfiguration(/* targetPreloadDurationUs = */ 15_000_000L)
         )
@@ -101,6 +103,8 @@ class MusicPlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        resumeCoordinator?.release()
+        resumeCoordinator = null
         mediaSession?.run {
             player.release()
             release()
