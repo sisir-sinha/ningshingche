@@ -30,6 +30,15 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      # The Languages page builds its grid from backend/assets/lang/{bn,en,bpy}.csv,
+      # and those are generated from the Bengali strings compiled into the app. A
+      # string added to the app without regenerating them is a string the dashboard
+      # cannot show, so nobody can translate it — the page simply never lists it.
+      # Failing here keeps that stale key list off the live site.
+      - name: Ensure the language templates match the app's strings
+        run: |
+          python3 i18n/refresh_inventory.py --check
+          python3 i18n/build_language_templates.py --check
       - name: Build backend dashboard with Jekyll
         uses: actions/jekyll-build-pages@v1
         with:

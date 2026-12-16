@@ -1,13 +1,14 @@
 bengali,bishnupriya,kind,uses,slots,screens
 নিংশিং চে,,ui,22,0,"ContentUpdateNotifier.kt, HomeScreen.kt, IssueTags.kt, LibrarySections.kt, LoginScreen.kt, MusicController.kt, MusicPlayer.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt, PortalDrawer.kt, PortalModels.kt, SplashScreen.kt, SupabaseModels.kt, WelcomeOnboardingScreen.kt"
 পেছনে,,ui,19,0,"ArticleScreen.kt, BlockedUsersScreen.kt, BookmarksScreen.kt, ContributorScreen.kt, ForumScreens.kt, ListScreens.kt, MusicBrowseScreens.kt, MusicScreen.kt, PdfArchiveScreen.kt, PdfViewerScreen.kt, PortalPages.kt, PublicProfileScreen.kt, SettingsScreen.kt, VideosScreen.kt"
+আরও দেখুন,,ui,16,0,"ForumScreens.kt, ListScreens.kt, MusicBrowseScreens.kt, PdfArchiveScreen.kt, PortalModels.kt, PortalRepository.kt, UserDashboardScreen.kt"
 সব,,ui,16,0,"BookmarksScreen.kt, EditorialComponents.kt, HomeScreen.kt, MusicScreen.kt, PortalPages.kt, Type.kt, UserDashboardScreen.kt"
-আরও দেখুন,,ui,13,0,"ForumScreens.kt, PdfArchiveScreen.kt, PortalModels.kt, PortalRepository.kt, UserDashboardScreen.kt"
 আলোচনা,,ui,12,0,"ForumScreens.kt, PortalModels.kt, PublicProfileScreen.kt, UserDashboardScreen.kt"
 পাঠক,,ui,11,0,"ArticleCommentForm.kt, ArticleRepository.kt, GoogleAuthMapper.kt, NingshingCheWebsiteClient.kt, PublicProfileScreen.kt, ReaderViewModels.kt, SettingsScreen.kt, SupabaseClient.kt, UserDashboardScreen.kt"
 সাহিত্য,,ui,11,0,"EditorialComponents.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
+আবার চেষ্টা করুন,,ui,10,0,"AttachmentViewer.kt, BlockedUsersScreen.kt, EditorialComponents.kt, HomeScreen.kt, ListScreens.kt, MusicBrowseScreens.kt, MusicPlayer.kt, PdfViewerScreen.kt"
 ইতিহাস,,ui,10,0,"EditorialComponents.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
-গান,,ui,8,0,"ListScreens.kt, NewMusicScreen.kt, PublicProfileScreen.kt, UserDashboardCharts.kt, UserDashboardScreen.kt"
+গান,,ui,9,0,"ListScreens.kt, NewMusicScreen.kt, PublicProfileScreen.kt, UserDashboardCharts.kt, UserDashboardScreen.kt"
 বাতিল,,ui,8,0,"BlockedUsersScreen.kt, ContentSafetySheet.kt, ForumScreens.kt, MusicScreen.kt, ReaderNavHost.kt, SettingsScreen.kt, TermsConsentDialog.kt"
 লেখক,,ui,8,0,"EditorialComponents.kt, ListScreens.kt, NinghsingCheContentData.kt, PortalDrawer.kt, PortalPages.kt, SupabaseModels.kt"
 জীবনী,,ui,7,0,"EditorialComponents.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
@@ -20,7 +21,6 @@ bengali,bishnupriya,kind,uses,slots,screens
 সংস্কৃতি,,ui,6,0,"EditorialComponents.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
 সমাজ ও সংস্কৃতি,,ui,6,0,"NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
 অধ্যাপক বারীন্দ্র কুমার সিংহ,,content,5,0,NinghsingCheContentData.kt
-আবার চেষ্টা করুন,,ui,5,0,"AttachmentViewer.kt, BlockedUsersScreen.kt, EditorialComponents.kt, HomeScreen.kt, PdfViewerScreen.kt"
 উত্তর,,ui,5,0,"ForumScreens.kt, PublicProfileScreen.kt, UserDashboardScreen.kt"
 কবিতা,,ui,5,0,"EditorialComponents.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
 চালান,,ui,5,0,"EditorialComponents.kt, MusicBrowseScreens.kt, MusicPlayer.kt, VideosScreen.kt"
@@ -61,7 +61,6 @@ bengali,bishnupriya,kind,uses,slots,screens
 স্মৃতিচারণ,,ui,4,0,"EditorialComponents.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
 Google সাইন-ইন সময় শেষ হয়েছে। আবার চেষ্টা করুন।,,ui,3,0,"GoogleAuthMapper.kt, GoogleAuthRepository.kt"
 {1} টি প্রবন্ধ,,ui,3,0,ListScreens.kt
-{1}টি গান,,ui,3,0,"MusicBrowseScreens.kt, MusicScreen.kt"
 {1}টি প্রবন্ধ,,ui,3,0,"ExploreScreen.kt, PortalPages.kt"
 অপেক্ষমাণ,,ui,3,0,"UserDashboardCharts.kt, UserDashboardScreen.kt"
 অ্যাকাউন্ট,,ui,3,0,"AccountHeaderButton.kt, SettingsScreen.kt"
@@ -122,6 +121,8 @@ Google সাইন-ইন সময় শেষ হয়েছে। আব�
 Google দিয়ে প্রবেশ করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।,,ui,2,0,GoogleAuthMapper.kt
 Google সাইন-ইন খোলার জন্য অ্যাপ স্ক্রিন প্রয়োজন। আবার চেষ্টা করুন।,,ui,2,0,GoogleIdentityClient.kt
 {1} বিষয়ে নিংশিং চে-তে প্রকাশিত প্রবন্ধসমূহ।,,ui,2,1,NingshingCheWebsiteClient.kt
+{1}টি গান,,ui,2,0,"MusicBrowseScreens.kt, MusicScreen.kt"
+{1}টি মিল,,ui,2,0,ListScreens.kt
 অক্টোবর,,ui,2,0,"ContributorScreen.kt, LocalizedFormatting.kt"
 অক্ষরের আকার,,ui,2,0,ArticleScreen.kt
 অতিথি ভিউ,,ui,2,0,UserDashboardScreen.kt
@@ -287,7 +288,6 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 {1}টি নতুন ভিডিও,,ui,1,0,ContentNotice.kt
 {1}টি নির্বাচিত প্রবন্ধ,,ui,1,0,ContentNotice.kt
 {1}টি মন্তব্য,,ui,1,0,ArticleScreen.kt
-{1}টি মিল,,ui,1,0,ListScreens.kt
 {1}টি লেখা সংরক্ষিত,,ui,1,0,BookmarksScreen.kt
 © ২০২৬ {1} | সাইট উন্নয়ন,,ui,1,0,SiteFooter.kt
 «{1}» — এই শব্দে কোনো আলোচনা নেই।,,ui,1,0,ForumScreens.kt
@@ -623,6 +623,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 তারিখ YYYY-MM-DD আকারে লিখুন।,,ui,1,0,NewBookScreen.kt
 তালিকা পড়তে ডেটাবেস আপডেট দরকার — 033_profile_paging.sql চালান।,,ui,1,0,PublicProfileScreen.kt
 তালিকা লোড হয়নি। আবার চেষ্টা করুন।,,ui,1,0,BlockedUsersScreen.kt
+তালিকা হালনাগাদ করা যায়নি।,,ui,1,0,MusicBrowseScreens.kt
 তালিকাটি লোড হয়নি।,,ui,1,0,PublicProfileScreen.kt
 "তিলকপুর, কমলগঞ্জ, মৌলভীবাজার, সিলেট",,ui,1,0,SiteFooter.kt
 তৈরি,,ui,1,0,MusicScreen.kt
