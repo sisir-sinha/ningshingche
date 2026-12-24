@@ -344,7 +344,6 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 অ্যাপ ও সাইট হালনাগাদ,,ui,1,0,AppNotificationManager.kt
 অ্যাপ ছাড়া অনুরোধ করুন (ওয়েব পেজ),,ui,1,0,SettingsScreen.kt
 অ্যাপ থিম নির্বাচন,,ui,1,0,SettingsScreen.kt
-অ্যাপ শেয়ার করুন,,ui,1,0,PortalDrawer.kt
 অ্যাপ সংস্করণ ও সাইট হালনাগাদ,,ui,1,0,SettingsScreen.kt
 অ্যাপে MP3 সংরক্ষণ,,ui,1,0,MusicPlayer.kt
 অ্যাপের ভাষা — বদলাতে টিপুন,,ui,1,0,SettingsScreen.kt
@@ -672,7 +671,6 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 নামের শেষ অংশ,,ui,1,0,UserProfileScreen.kt
 নিংশিং চে PDF {1},,ui,1,1,NingshingCheWebsiteClient.kt
 নিংশিং চে {1},,ui,1,1,NingshingCheWebsiteClient.kt
-নিংশিং চে অ্যাপ শেয়ার করুন,,ui,1,0,ReaderNavHost.kt
 "নিংশিং চে তথ্যকোষে প্রকাশিত লেখক। {1} এর রচনাসমূহ ইতিহাস, সাহিত্য ও সংস্কৃতি বিষয়ে পাওয়া যায়।",,ui,1,1,NingshingCheWebsiteClient.kt
 নিংশিং চে তথ্যকোষের জন্মলগ্নের ঐতিহাসিক প্রথম প্রকাশনা ও প্রতিষ্ঠাতা রূপরেখা।,,content,1,0,NinghsingCheContentData.kt
 নিংশিং চে তথ্যকোষের লেখক ও গবেষকবৃন্দ,,ui,1,0,PortalPages.kt
@@ -690,7 +688,6 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 নিংশিং চে — পঞ্চম বর্ষ (২০১৮),,content,1,0,NinghsingCheContentData.kt
 নিংশিং চে — প্রারম্ভিক মুদ্রণ সংখ্যা (২০১৪),,content,1,0,NinghsingCheContentData.kt
 নিংশিং চে — প্রারম্ভিক সংখ্যা (২০১৪),,content,1,0,NinghsingCheContentData.kt
-নিংশিং চে — বিষ্ণুপ্রিয়া মণিপুরি সাহিত্য ও সংস্কৃতি পোর্টাল https://ningshingche.com,,ui,1,0,ReaderNavHost.kt
 নিংশিং চে — ষষ্ঠ বর্ষ (২০১৯),,content,1,0,NinghsingCheContentData.kt
 নিংশিং চে — সপ্তম বর্ষ (২০২০),,content,1,0,NinghsingCheContentData.kt
 নিংশিং চে — সুবর্ণ জয়ন্তী বিশেষ সংকলন,,content,1,0,NinghsingCheContentData.kt
@@ -921,6 +918,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 বিষ্ণুপ্রিয়া মণিপুরী / Bishnupriya Manipuri,,ui,1,0,LanguageSetupScreen.kt
 বিষ্ণুপ্রিয়া মণিপুরি ডিজিটাল কমিউনিটি,,ui,1,0,SplashScreen.kt
 বিস্তারিত (ঐচ্ছিক),,ui,1,0,ContentSafetySheet.kt
+বের হতে আবার চাপুন,,ui,1,0,ReaderNavHost.kt
 বৈষ্ণব পদাবলী,,content,1,0,NinghsingCheContentData.kt
 ব্যবহারকারীর পাতা,,ui,1,0,PublicProfileScreen.kt
 ব্যবহারের শর্তাবলি,,ui,1,0,TermsConsentDialog.kt

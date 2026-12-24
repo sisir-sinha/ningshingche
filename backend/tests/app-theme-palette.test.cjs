@@ -592,11 +592,17 @@ test('the screens that still name the brand family import it from the theme', ()
       `${file} should import its colours`);
   }
   // These screens now use the reader's palette rather than a fixed brand background.
-  for (const file of ['ui/screens/SplashScreen.kt', 'ui/components/PortalDrawer.kt', 'ui/screens/PdfArchiveScreen.kt']) {
+  for (const file of ['ui/screens/SplashScreen.kt', 'ui/screens/PdfArchiveScreen.kt']) {
     const source = read(...file.split('/'));
     assert.match(source, /LocalEditorialTokens\.current/, `${file} reads the palette`);
     assert.ok(!/import com\.ningshingche\.app\.ui\.theme\.(Brand|Panel)/.test(source), `${file} no longer needs the brand family`);
   }
+  // The drawer reads the palette for its chrome, but the best-contributor trophy
+  // icon is golden (BrandGold), so it imports just the gold tokens from the theme.
+  const drawer = read('ui', 'components', 'PortalDrawer.kt');
+  assert.match(drawer, /LocalEditorialTokens\.current/, 'the drawer reads the palette');
+  assert.match(drawer, /import com\.ningshingche\.app\.ui\.theme\.BrandGold\b/, 'the drawer imports BrandGold for the trophy');
+  assert.match(drawer, /import com\.ningshingche\.app\.ui\.theme\.BrandGoldLight\b/, 'the drawer imports BrandGoldLight for the trophy');
   // The footer keeps its dark band, in the app's own dark family.
   const footer = read('ui', 'editorial', 'SiteFooter.kt');
   assert.match(footer, /private val FooterBg = PanelDeep/);

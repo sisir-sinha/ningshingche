@@ -163,6 +163,15 @@ fun HomeScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
     val listState = rememberLazyListState()
+    // Android Back while scrolled down first returns to the top of Home.
+    RegisterScrollToTop {
+        if (listState.canScrollBackward) {
+            coroutineScope.launch { listState.animateScrollToItem(0) }
+            true
+        } else {
+            false
+        }
+    }
     val isRefreshing = (state as? HomeUiState.Ready)?.isRefreshing == true
     val pullToRefreshState = rememberPullToRefreshState()
 

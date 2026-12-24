@@ -1,7 +1,9 @@
 package com.ningshingche.app.ui.reader
 
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -31,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
@@ -403,6 +406,8 @@ fun EditorialReaderApp(
         currentRoute == ReaderRoute.Explore)
 
     // Do not silently discard work if a bottom/drawer destination is chosen from an editor.
+    val scrollTopRegistry = remember { ScrollTopRegistry() }
+    var lastBackExitMillis by remember { mutableLongStateOf(0L) }
     var pendingNavigation by remember { mutableStateOf<(() -> Unit)?>(null) }
     fun requestNavigation(action: () -> Unit) {
         if (currentRoute in setOf(ReaderRoute.NewArticle, ReaderRoute.NewMusic, ReaderRoute.NewBook,
@@ -430,7 +435,30 @@ fun EditorialReaderApp(
     // sheet arrives.
     val drawerPanelReady = navBackStackEntry != null && currentRoute != ReaderRoute.Splash
 
+    // System Back, app-wide: a scrolled screen first scrolls to its top; on
+    // Home, a second press within the window exits (occasionally asking for a
+    // Play Store review on the way out). Screens with their own handlers —
+    // the full player, editors, sign-in — compose later and win over this.
+    BackHandler(enabled = currentRoute != ReaderRoute.Splash && currentRoute != ReaderRoute.FirstRun) {
+        val scrolledToTop = scrollTopRegistry.action?.invoke() == true
+        if (scrolledToTop) {
+            lastBackExitMillis = 0L
+        } else if (currentRoute == ReaderRoute.Home) {
+            val now = System.currentTimeMillis()
+            if (now - lastBackExitMillis < DOUBLE_BACK_EXIT_WINDOW_MS) {
+                ExitReviewPrompt.maybeOpenPlayStore(context)
+                (context as? Activity)?.finishAffinity()
+            } else {
+                lastBackExitMillis = now
+                AppToasts.show(tNow("বের হতে আবার চাপুন"))
+            }
+        } else {
+            navController.popBackStack()
+        }
+    }
+
     CompositionLocalProvider(
+        LocalScrollToTopRegistry provides scrollTopRegistry,
         LocalBookmarkController provides bookmarkController,
         LocalMusicController provides app.musicController
     ) {
@@ -461,20 +489,6 @@ fun EditorialReaderApp(
                     }
                 },
                 onCycleTheme = onCycleTheme,
-                onShareApp = {
-                    coroutineScope.launch {
-                        drawerState.close()
-                        val sendIntent = Intent().apply {
-                            action = Intent.ACTION_SEND
-                            putExtra(
-                                Intent.EXTRA_TEXT,
-                                "নিংশিং চে — বিষ্ণুপ্রিয়া মণিপুরি সাহিত্য ও সংস্কৃতি পোর্টাল\nhttps://ningshingche.com"
-                            )
-                            type = "text/plain"
-                        }
-                        context.startActivity(Intent.createChooser(sendIntent, tNow("নিংশিং চে অ্যাপ শেয়ার করুন")))
-                    }
-                },
                 onCloseDrawer = {
                     coroutineScope.launch { drawerState.close() }
                 },

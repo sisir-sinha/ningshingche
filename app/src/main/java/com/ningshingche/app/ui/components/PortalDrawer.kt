@@ -38,7 +38,6 @@ import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.ViewModule
 import androidx.compose.material3.HorizontalDivider
@@ -104,7 +103,6 @@ fun PortalDrawerContent(
     onNavigate: (String) -> Unit,
     onExploreTab: (ExploreTab) -> Unit,
     onCycleTheme: () -> Unit,
-    onShareApp: () -> Unit,
     onCloseDrawer: () -> Unit,
     isSignedIn: Boolean = false,
     dashboardUnreadCount: Int = 0
@@ -196,9 +194,6 @@ fun PortalDrawerContent(
 
             DrawerRow(tNow("সেটিংস"), Icons.Default.Settings, currentRoute == Screen.Settings.route) {
                 onCloseDrawer(); onNavigate(Screen.Settings.route)
-            }
-            DrawerRow(tNow("অ্যাপ শেয়ার করুন"), Icons.Default.Share, false) {
-                onCloseDrawer(); onShareApp()
             }
 
             Spacer(Modifier.navigationBarsPadding().height(8.dp))

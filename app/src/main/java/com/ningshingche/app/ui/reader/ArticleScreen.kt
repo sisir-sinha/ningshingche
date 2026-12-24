@@ -217,6 +217,15 @@ fun ArticleScreen(
     }
 
     val listState = rememberLazyListState()
+    // Android Back while scrolled down first returns to the top of the article.
+    RegisterScrollToTop {
+        if (listState.canScrollBackward) {
+            scope.launch { listState.animateScrollToItem(0) }
+            true
+        } else {
+            false
+        }
+    }
     val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val readingProgress by remember {
         derivedStateOf {
