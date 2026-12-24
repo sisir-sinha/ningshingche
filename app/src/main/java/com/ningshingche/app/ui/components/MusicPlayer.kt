@@ -324,8 +324,7 @@ private fun MiniPlayerButton(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 private fun FullMusicPlayer(
     controller: MusicController,
