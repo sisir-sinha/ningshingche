@@ -22,9 +22,12 @@ test('top and bottom actions use the article list, remain outside the keyboard, 
   assert.match(screen, /article_jump_toggle/);
   assert.doesNotMatch(screen, /article_jump_(top|bottom)/);
   assert.match(screen, /val jumpUp = listState.canScrollBackward/);
-  assert.match(screen, /listState\.scrollToItem\(0\)/);
+  assert.match(screen, /listState\.animateScrollToItem\(0\)/);
   assert.match(screen, /listState\.layoutInfo\.totalItemsCount - 1/);
-  assert.match(screen, /listState\.canScrollForward && listState\.scrollBy/);
+  assert.match(screen, /if \(listState\.canScrollForward\)/);
+  assert.match(screen, /listState\.animateScrollBy\(16_384f\)/);
+  assert.match(screen, /visible = scrollable/);
+  assert.match(screen, /label = "article_jump_direction"/);
   assert.match(screen, /state is ArticleUiState\.Ready && !keyboardVisible/);
   assert.match(screen, /scrollToComments = scrollToComments/);
 });

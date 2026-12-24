@@ -3,12 +3,20 @@ package com.ningshingche.app.ui.reader
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -421,27 +429,58 @@ fun ArticleScreen(
             }
             if (state is ArticleUiState.Ready && !keyboardVisible) {
                 val jumpUp = listState.canScrollBackward
-                FilledTonalIconButton(
-                    onClick = {
-                        scope.launch {
-                            if (jumpUp) {
-                                listState.scrollToItem(0)
-                            } else {
-                                val last = listState.layoutInfo.totalItemsCount - 1
-                                if (last >= 0) {
-                                    listState.scrollToItem(last)
-                                    // The final item can itself exceed the viewport.
-                                    while (listState.canScrollForward && listState.scrollBy(16_384f) > 0f) { }
+                val scrollable = listState.canScrollBackward || listState.canScrollForward
+                // The top/bottom jump button eases in and out with the scroll
+                // state instead of popping: it scales/fades in once the article
+                // can scroll (and away when it fits on screen), and its arrow
+                // cross-slides as the direction flips — the up arrow rises from
+                // below, the down arrow sinks from above. Tapping it now
+                // animates the scroll instead of jumping instantly.
+                AnimatedVisibility(
+                    visible = scrollable,
+                    enter = fadeIn() + scaleIn(initialScale = 0.7f),
+                    exit = fadeOut() + scaleOut(targetScale = 0.7f),
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 16.dp)
+                ) {
+                    FilledTonalIconButton(
+                        onClick = {
+                            scope.launch {
+                                if (jumpUp) {
+                                    listState.animateScrollToItem(0)
+                                } else {
+                                    val last = listState.layoutInfo.totalItemsCount - 1
+                                    if (last >= 0) {
+                                        listState.animateScrollToItem(last)
+                                        // The final item can itself exceed the viewport.
+                                        if (listState.canScrollForward) {
+                                            listState.animateScrollBy(16_384f)
+                                        }
+                                    }
                                 }
                             }
+                        },
+                        enabled = scrollable,
+                        modifier = Modifier.size(48.dp).testTag("article_jump_toggle")
+                    ) {
+                        AnimatedContent(
+                            targetState = jumpUp,
+                            transitionSpec = {
+                                if (targetState) {
+                                    (slideInVertically(initialOffsetY = { it / 2 }) + fadeIn()) togetherWith
+                                        (slideOutVertically(targetOffsetY = { -it / 2 }) + fadeOut())
+                                } else {
+                                    (slideInVertically(initialOffsetY = { -it / 2 }) + fadeIn()) togetherWith
+                                        (slideOutVertically(targetOffsetY = { it / 2 }) + fadeOut())
+                                }
+                            },
+                            label = "article_jump_direction"
+                        ) { up ->
+                            Icon(
+                                if (up) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                                contentDescription = if (up) t("উপরে যান") else t("নিচে যান")
+                            )
                         }
-                    },
-                    enabled = listState.canScrollBackward || listState.canScrollForward,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 12.dp, bottom = 16.dp)
-                        .size(48.dp).testTag("article_jump_toggle")
-                ) {
-                    Icon(if (jumpUp) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                        contentDescription = if (jumpUp) t("উপরে যান") else t("নিচে যান"))
+                    }
                 }
             }
         }
