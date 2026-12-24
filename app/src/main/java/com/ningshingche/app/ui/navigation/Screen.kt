@@ -29,6 +29,7 @@ sealed class Screen(val route: String) {
     data object NewMusic : Screen("new_music")
     data object PdfArchive : Screen("pdf_archive")
     data object Music : Screen("music")
+    data object Videos : Screen("videos")
     data object MusicGenre : Screen("music_genre/{name}") {
     }
     data object MusicArtist : Screen("music_artist/{name}") {

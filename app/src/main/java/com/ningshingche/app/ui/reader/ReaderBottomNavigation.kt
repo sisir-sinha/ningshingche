@@ -5,7 +5,6 @@ import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -18,7 +17,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.theme.Kalpurush
 
-internal enum class ReaderBottomTab { Menu, Home, Music, Video, Forum }
+internal enum class ReaderBottomTab { Menu, Home, Music, Forum }
 
 /** A detail page keeps its section selected; unrelated destinations select none. */
 internal fun selectedReaderBottomTab(route: String, drawerOpen: Boolean): ReaderBottomTab? {
@@ -27,7 +26,6 @@ internal fun selectedReaderBottomTab(route: String, drawerOpen: Boolean): Reader
         ReaderRoute.Home -> ReaderBottomTab.Home
         ReaderRoute.Music, ReaderRoute.MusicGenre, ReaderRoute.MusicArtist,
         ReaderRoute.MusicAlbum -> ReaderBottomTab.Music
-        ReaderRoute.Videos -> ReaderBottomTab.Video
         ReaderRoute.Forum, ReaderRoute.ForumRoom, ReaderRoute.ForumThread,
         ReaderRoute.ForumNew, ReaderRoute.ForumNewPattern -> ReaderBottomTab.Forum
         else -> null
@@ -42,7 +40,6 @@ internal fun ReaderBottomNavigation(
     onMenu: () -> Unit,
     onHome: () -> Unit,
     onMusic: () -> Unit,
-    onVideo: () -> Unit,
     onForum: () -> Unit
 ) {
     val selected = selectedReaderBottomTab(currentRoute, drawerOpen)
@@ -67,12 +64,6 @@ internal fun ReaderBottomNavigation(
             icon = { Icon(Icons.Default.MusicNote, contentDescription = null) },
             label = { Text(t("মিউজিক"), fontFamily = Kalpurush, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             modifier = Modifier.testTag("bottom_music")
-        )
-        NavigationBarItem(
-            selected = selected == ReaderBottomTab.Video, onClick = onVideo,
-            icon = { Icon(Icons.Default.Videocam, contentDescription = null) },
-            label = { Text(t("ভিডিও"), fontFamily = Kalpurush, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-            modifier = Modifier.testTag("bottom_video")
         )
         NavigationBarItem(
             selected = selected == ReaderBottomTab.Forum, onClick = onForum,

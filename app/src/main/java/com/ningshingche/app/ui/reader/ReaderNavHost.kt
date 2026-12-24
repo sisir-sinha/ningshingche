@@ -1298,7 +1298,6 @@ fun EditorialReaderApp(
                 onMenu = { coroutineScope.launch { drawerState.open() } },
                 onHome = { requestBottomRoot(ReaderRoute.Home) },
                 onMusic = { requestBottomRoot(ReaderRoute.Music) },
-                onVideo = { requestBottomRoot(ReaderRoute.Videos) },
                 onForum = { requestBottomRoot(ReaderRoute.Forum) }
             )
         }

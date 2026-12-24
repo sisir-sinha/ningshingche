@@ -13,22 +13,22 @@ import org.junit.Test
 class ReaderBottomNavigationUiTest {
     @get:Rule val compose = createComposeRule()
 
-    @Test fun fiveActionsAndDefaultHomeSelection() {
+    @Test fun fourActionsAndDefaultHomeSelection() {
         val clicks = mutableListOf<String>()
         compose.setContent {
             MaterialTheme {
                 ReaderBottomNavigation(
                     currentRoute = ReaderRoute.Home, drawerOpen = false,
                     onMenu = { clicks += "menu" }, onHome = { clicks += "home" },
-                    onMusic = { clicks += "music" }, onVideo = { clicks += "video" },
+                    onMusic = { clicks += "music" },
                     onForum = { clicks += "forum" }
                 )
             }
         }
         compose.onNodeWithTag("bottom_home").assertIsSelected()
-        listOf("menu", "home", "music", "video", "forum").forEach { item ->
+        listOf("menu", "home", "music", "forum").forEach { item ->
             compose.onNodeWithTag("bottom_$item").assertIsDisplayed().performClick()
         }
-        assertEquals(listOf("menu", "home", "music", "video", "forum"), clicks)
+        assertEquals(listOf("menu", "home", "music", "forum"), clicks)
     }
 }

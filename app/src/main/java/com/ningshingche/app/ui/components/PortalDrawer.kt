@@ -39,6 +39,7 @@ import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.ViewModule
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -148,6 +149,9 @@ fun PortalDrawerContent(
             }
             DrawerRow(tNow("সঙ্গীত"), Icons.Default.LibraryMusic, currentRoute == Screen.Music.route) {
                 onCloseDrawer(); onNavigate(Screen.Music.route)
+            }
+            DrawerRow(tNow("ভিডিও"), Icons.Default.Videocam, currentRoute == Screen.Videos.route) {
+                onCloseDrawer(); onNavigate(Screen.Videos.route)
             }
             DrawerRow(tNow("অনুসন্ধান"), Icons.Default.Search, currentRoute == Screen.Search.route) {
                 onCloseDrawer(); onNavigate(Screen.Search.route)

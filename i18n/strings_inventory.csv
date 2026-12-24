@@ -31,7 +31,7 @@ bengali,bishnupriya,kind,uses,slots,screens
 বার্ষিক ও উৎসব সংখ্যা,,ui,5,0,"NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
 বিজ্ঞান ও প্রযুক্তি,,ui,5,0,"NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
 ভিউ,,ui,5,0,"PublicProfileScreen.kt, SupabaseClient.kt, UserDashboardScreen.kt"
-ভিডিও,,ui,5,0,"EditorialComponents.kt, MusicPlayer.kt, ReaderBottomNavigation.kt, VideosScreen.kt"
+ভিডিও,,ui,5,0,"EditorialComponents.kt, MusicPlayer.kt, PortalDrawer.kt, VideosScreen.kt"
 শর্তাবলিতে সম্মতি সংরক্ষণ করা যায়নি।,,ui,5,0,"ArticleScreen.kt, ForumScreens.kt, NewBookScreen.kt, ReaderWorkspaceViewModel.kt"
 শিল্পী,,ui,5,0,"MusicBrowseScreens.kt, MusicPlayer.kt, MusicScreen.kt, NewMusicScreen.kt"
 সম্মতি সংরক্ষিত। জমা দিতে আবার চাপুন।,,ui,5,0,"ArticleScreen.kt, ForumScreens.kt, NewArticleScreen.kt, NewBookScreen.kt, NewMusicScreen.kt"
