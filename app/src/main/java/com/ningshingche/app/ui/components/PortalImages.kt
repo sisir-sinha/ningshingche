@@ -11,11 +11,15 @@ import com.ningshingche.app.R
 import com.ningshingche.app.data.repository.NinghsingCheContentData
 
 /**
- * Artwork for a song that has no thumbnail of its own: the orange note hosted
- * at upload.satoru.click. A bundled copy (`ic_music_placeholder`) is the
- * error/fallback painter so the tile still shows the note offline.
+ * Artwork for a song that has no thumbnail of its own: the orange note.
+ *
+ * Loaded **locally** from the bundled asset
+ * `app/src/main/assets/music_placeholder.svg` (downloaded from
+ * https://upload.satoru.click/files/5b02b1.svg) — no network request, works
+ * offline. The vector drawable `ic_music_placeholder` (the same artwork) is
+ * the error/fallback painter if the asset somehow cannot be decoded.
  */
-const val MUSIC_PLACEHOLDER_URL = "https://upload.satoru.click/files/5b02b1.svg"
+const val MUSIC_PLACEHOLDER_URL = "file:///android_asset/music_placeholder.svg"
 
 @Composable
 fun PortalAsyncImage(

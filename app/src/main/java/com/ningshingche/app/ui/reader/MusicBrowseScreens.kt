@@ -335,8 +335,9 @@ internal fun MusicCatalogCard(
                     .border(1.dp, tokens.rule, thumbShape)
             ) {
                 if (track.thumbnailUrl.isBlank()) {
-                    // No artwork of its own: the hosted orange-note placeholder,
-                    // padded inside the tile, on the sunken surface behind it.
+                    // No artwork of its own: the locally bundled orange-note
+                    // placeholder asset, padded inside the tile, on the
+                    // sunken surface behind it.
                     EditorialImage(
                         url = MUSIC_PLACEHOLDER_URL,
                         contentDescription = track.title,
