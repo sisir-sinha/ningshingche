@@ -4,6 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,7 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -86,6 +87,8 @@ import com.ningshingche.app.ui.editorial.Hairline
 import com.ningshingche.app.ui.editorial.LocalEditorialTokens
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.textSize
+import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.i18n.tNow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -378,41 +381,85 @@ internal fun MusicCatalogCard(
             }
             Spacer(Modifier.width(EditorialSpace.md))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                // The title stands alone on its own line at the top of the
+                // right column, at a smaller size than before so the artist
+                // line has room to carry the love reaction.
                 Text(
                     text = track.title,
-                    style = EditorialType.Title,
+                    style = EditorialType.Title.copy(
+                        fontSize = textSize(15),
+                        lineHeight = leading(15)
+                    ),
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                if (track.artist.isNotBlank()) {
+                // Singer and love reaction share one line: the artist on the
+                // left, the heart and its counter paired on the right.
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    if (track.artist.isNotBlank()) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .weight(1f, fill = false)
+                                .clickable { onArtistClick(track.artist) }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Mic,
+                                contentDescription = null,
+                                tint = tokens.accent,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = track.artist,
+                                style = EditorialType.BodySmall,
+                                color = tokens.accent,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    } else {
+                        Spacer(Modifier.weight(1f))
+                    }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.clickable { onArtistClick(track.artist) }
+                        modifier = Modifier.padding(start = 8.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Mic,
-                            contentDescription = null,
-                            tint = tokens.accent,
-                            modifier = Modifier.size(16.dp)
-                        )
-                        Spacer(Modifier.width(6.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .clickable { player.toggleLikeFor(track) },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = if (loved) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                                contentDescription = t("পছন্দ"),
+                                tint = loveTint,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                         Text(
-                            text = track.artist,
-                            style = EditorialType.BodySmall,
-                            color = tokens.accent,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            text = toBengaliNumeral(loveCount),
+                            style = EditorialType.Subtitle,
+                            color = if (loved) loveTint else tokens.inkSoft,
+                            maxLines = 1
                         )
                     }
                 }
+                // Genres on one line, scrollable sideways when they overflow
+                // instead of wrapping onto a second row.
                 val genres = MusicGenres.parse(track.genre)
                 if (genres.isNotEmpty()) {
-                    FlowRow(
+                    Row(
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        modifier = Modifier.horizontalScroll(rememberScrollState())
                     ) {
-                        genres.take(3).forEach { genre ->
+                        genres.forEach { genre ->
                             Surface(
                                 shape = RoundedCornerShape(999.dp),
                                 color = Color.Transparent,
@@ -456,24 +503,6 @@ internal fun MusicCatalogCard(
                         )
                     }
                 }
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(start = 4.dp)
-            ) {
-                IconButton(onClick = { player.toggleLikeFor(track) }) {
-                    Icon(
-                        imageVector = if (loved) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                        contentDescription = t("পছন্দ"),
-                        tint = loveTint
-                    )
-                }
-                Text(
-                    text = toBengaliNumeral(loveCount),
-                    style = EditorialType.Subtitle,
-                    color = if (loved) loveTint else tokens.inkSoft,
-                    maxLines = 1
-                )
             }
         }
         Hairline()
