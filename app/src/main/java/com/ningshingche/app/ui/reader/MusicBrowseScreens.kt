@@ -354,7 +354,10 @@ internal fun MusicCatalogCard(
                         contentDescription = track.title,
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop,
-                        shape = thumbShape
+                        shape = thumbShape,
+                        // A thumbnail that fails to load shows the music
+                        // placeholder, not the app logo.
+                        errorRes = R.drawable.ic_music_placeholder
                     )
                 }
                 if (isCurrent) {
