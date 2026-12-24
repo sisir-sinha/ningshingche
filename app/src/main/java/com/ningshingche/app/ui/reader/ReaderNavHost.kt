@@ -406,7 +406,7 @@ fun EditorialReaderApp(
         currentRoute == ReaderRoute.Explore)
 
     // Do not silently discard work if a bottom/drawer destination is chosen from an editor.
-    val scrollTopRegistry = remember { ScrollTopRegistry() }
+    val scrollTopRegistry = remember { ScrollToTopRegistry() }
     var lastBackExitMillis by remember { mutableLongStateOf(0L) }
     var pendingNavigation by remember { mutableStateOf<(() -> Unit)?>(null) }
     fun requestNavigation(action: () -> Unit) {

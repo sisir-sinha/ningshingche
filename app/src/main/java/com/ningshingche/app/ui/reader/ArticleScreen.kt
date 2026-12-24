@@ -459,11 +459,10 @@ fun ArticleScreen(
                                 } else {
                                     val last = listState.layoutInfo.totalItemsCount - 1
                                     if (last >= 0) {
-                                        listState.animateScrollToItem(last)
-                                        // The final item can itself exceed the viewport.
-                                        if (listState.canScrollForward) {
-                                            listState.animateScrollBy(16_384f)
-                                        }
+                                        // The negative offset scrolls past the final
+                                        // item's start, so the list clamps to the very
+                                        // bottom even if that item exceeds the viewport.
+                                        listState.animateScrollToItem(last, scrollOffset = -100_000)
                                     }
                                 }
                             }
