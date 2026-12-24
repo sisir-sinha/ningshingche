@@ -1,5 +1,5 @@
 bengali,bishnupriya,kind,uses,slots,screens
-নিংশিং চে,,ui,22,0,"ContentUpdateNotifier.kt, HomeScreen.kt, IssueTags.kt, LibrarySections.kt, LoginScreen.kt, MusicController.kt, MusicPlayer.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt, PortalDrawer.kt, PortalModels.kt, SplashScreen.kt, SupabaseModels.kt, WelcomeOnboardingScreen.kt"
+নিংশিং চে,,ui,23,0,"ContentUpdateNotifier.kt, HomeScreen.kt, IssueTags.kt, LibrarySections.kt, LoginScreen.kt, MusicController.kt, MusicPlayer.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt, PortalDrawer.kt, PortalModels.kt, SplashScreen.kt, SupabaseModels.kt, WelcomeOnboardingScreen.kt"
 পেছনে,,ui,19,0,"ArticleScreen.kt, BlockedUsersScreen.kt, BookmarksScreen.kt, ContributorScreen.kt, ForumScreens.kt, ListScreens.kt, MusicBrowseScreens.kt, MusicScreen.kt, PdfArchiveScreen.kt, PdfViewerScreen.kt, PortalPages.kt, PublicProfileScreen.kt, SettingsScreen.kt, VideosScreen.kt"
 আরও দেখুন,,ui,16,0,"ForumScreens.kt, ListScreens.kt, MusicBrowseScreens.kt, PdfArchiveScreen.kt, PortalModels.kt, PortalRepository.kt, UserDashboardScreen.kt"
 সব,,ui,16,0,"BookmarksScreen.kt, EditorialComponents.kt, HomeScreen.kt, MusicScreen.kt, PortalPages.kt, Type.kt, UserDashboardScreen.kt"
@@ -23,7 +23,6 @@ bengali,bishnupriya,kind,uses,slots,screens
 অধ্যাপক বারীন্দ্র কুমার সিংহ,,content,5,0,NinghsingCheContentData.kt
 উত্তর,,ui,5,0,"ForumScreens.kt, PublicProfileScreen.kt, UserDashboardScreen.kt"
 কবিতা,,ui,5,0,"EditorialComponents.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
-চালান,,ui,5,0,"EditorialComponents.kt, MusicBrowseScreens.kt, MusicPlayer.kt, VideosScreen.kt"
 ন,,ui,5,0,"ContributorScreen.kt, ForumScreens.kt, PublicProfileScreen.kt"
 নতুন প্রবন্ধ,,ui,5,0,"AppNotificationManager.kt, ContentNotice.kt, NewArticleScreen.kt, SettingsScreen.kt, WelcomeOnboardingScreen.kt"
 নতুন প্লেলিস্ট,,ui,5,0,"MusicLibraryStore.kt, MusicPlayer.kt, MusicScreen.kt"
@@ -33,6 +32,7 @@ bengali,bishnupriya,kind,uses,slots,screens
 বিজ্ঞান ও প্রযুক্তি,,ui,5,0,"NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
 ভিউ,,ui,5,0,"PublicProfileScreen.kt, SupabaseClient.kt, UserDashboardScreen.kt"
 শর্তাবলিতে সম্মতি সংরক্ষণ করা যায়নি।,,ui,5,0,"ArticleScreen.kt, ForumScreens.kt, NewBookScreen.kt, ReaderWorkspaceViewModel.kt"
+শিল্পী,,ui,5,0,"MusicBrowseScreens.kt, MusicPlayer.kt, MusicScreen.kt, NewMusicScreen.kt"
 সম্মতি সংরক্ষিত। জমা দিতে আবার চাপুন।,,ui,5,0,"ArticleScreen.kt, ForumScreens.kt, NewArticleScreen.kt, NewBookScreen.kt, NewMusicScreen.kt"
 সিস্টেম আপডেট,,ui,5,0,"AppNotificationManager.kt, ContentNotice.kt, SettingsScreen.kt, WelcomeOnboardingScreen.kt"
 অনুসন্ধান,,ui,4,0,"ExploreScreen.kt, HomeScreen.kt, ListScreens.kt, PortalDrawer.kt"
@@ -41,6 +41,7 @@ bengali,bishnupriya,kind,uses,slots,screens
 অ্যালবাম,,ui,4,0,"MusicBrowseScreens.kt, MusicPlayer.kt, MusicScreen.kt, NewMusicScreen.kt"
 আমার সম্পর্কে,,ui,4,0,"PortalDrawer.kt, PortalPages.kt"
 গান {1},,ui,4,0,"ContributorScreen.kt, PublicProfileScreen.kt, UserProfileScreen.kt"
+চালান,,ui,4,0,"EditorialComponents.kt, MusicPlayer.kt, VideosScreen.kt"
 ছবি,,ui,4,0,"AttachmentViewer.kt, MarkdownText.kt, RegisterForm.kt, UserDashboardScreen.kt"
 ছবি আপলোড যায়নি।,,ui,4,0,"ReaderWorkspaceViewModel.kt, RegisterForm.kt"
 ড. প্রদীপ সিংহ,,content,4,0,NinghsingCheContentData.kt
@@ -56,7 +57,6 @@ bengali,bishnupriya,kind,uses,slots,screens
 ভাষা আন্দোলন,,content,4,0,NinghsingCheContentData.kt
 ভিডিও,,ui,4,0,"EditorialComponents.kt, MusicPlayer.kt, VideosScreen.kt"
 শিরোনাম,,ui,4,0,"ForumScreens.kt, NewArticleScreen.kt, NewBookScreen.kt, NewMusicScreen.kt"
-শিল্পী,,ui,4,0,"MusicBrowseScreens.kt, MusicPlayer.kt, MusicScreen.kt, NewMusicScreen.kt"
 সম্পাদকীয়,,ui,4,0,"NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
 স্মৃতিচারণ,,ui,4,0,"EditorialComponents.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
 Google সাইন-ইন সময় শেষ হয়েছে। আবার চেষ্টা করুন।,,ui,3,0,"GoogleAuthMapper.kt, GoogleAuthRepository.kt"
@@ -157,6 +157,7 @@ Google সাইন-ইন খোলার জন্য অ্যাপ স্�
 কোনো লেখক পাওয়া যায়নি।,,ui,2,0,"ExploreScreen.kt, PortalPages.kt"
 গান জমা হয়েছে। সম্পাদকীয় পর্যালোচনার পর যুক্ত হবে।,,ui,2,0,ReaderWorkspaceViewModel.kt
 গান ভিউ,,ui,2,0,UserDashboardScreen.kt
+"গান, শিল্পী, অ্যালবাম, ধরন…",,ui,2,0,"MusicBrowseScreens.kt, MusicScreen.kt"
 ছবি আপলোড হয়নি।,,ui,2,0,"ForumScreens.kt, HtmlContentEditor.kt"
 ছবি ঘর,,ui,2,0,EditorialComponents.kt
 ছবি শেয়ার করুন,,ui,2,0,"HomeScreen.kt, HtmlArticleRenderer.kt"
@@ -240,6 +241,7 @@ Google সাইন-ইন খোলার জন্য অ্যাপ স্�
 সংস্কৃতি ও উৎসব,,ui,2,0,SupabaseModels.kt
 সকল PDF,,ui,2,0,"ArticleRepository.kt, NinghsingCheContentData.kt"
 সঠিক ইমেইল ঠিকানা লিখুন।,,ui,2,0,"EmailAuth.kt, RegisterForm.kt"
+সব গান,,ui,2,0,"MusicBrowseScreens.kt, MusicScreen.kt"
 সব সংরক্ষিত,,ui,2,0,"Entities.kt, Models.kt"
 সমাজ,,ui,2,0,"EditorialComponents.kt, NingshingCheWebsiteClient.kt"
 সম্পাদক,,ui,2,0,"NingshingCheWebsiteClient.kt, SupabaseModels.kt"
@@ -272,7 +274,6 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 {1} কে উত্তর,,ui,1,0,ForumScreens.kt
 {1} পয়েন্ট,,ui,1,0,UserDashboardScreen.kt
 {1} বার পঠিত,,ui,1,0,ArticleScreen.kt
-{1} বার শোনা,,ui,1,0,MusicBrowseScreens.kt
 {1} বার শোনা হয়েছে,,ui,1,0,MusicPlayer.kt
 {1} বিষয়ে প্রকাশিত প্রবন্ধসমূহ,,ui,1,0,ExploreScreen.kt
 {1} মাস,,ui,1,0,HomeScreen.kt
@@ -373,7 +374,6 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 আপলোড করা PDF যাচাই করা যায়নি।,,ui,1,0,BookPdfUploader.kt
 আপলোড সার্ভার এখন সাড়া দিচ্ছে না ({1})।,,ui,1,1,SatoruUploadClient.kt
 আপলোড সার্ভার ঠিকানা দেয়নি।,,ui,1,0,SatoruUploadClient.kt
-আপলোডার: {1},,ui,1,0,MusicBrowseScreens.kt
 আবার,,ui,1,0,ForumScreens.kt
 আবার লিখুন,,ui,1,0,EmailAuthForm.kt
 আমাদের অনুসরণ করুন,,ui,1,0,SiteFooter.kt
@@ -542,7 +542,6 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 গান জমা হয়েছে,,ui,1,0,NewMusicScreen.kt
 গান বাজানো যায়নি। ফাইল লিংক যাচাই করুন।,,ui,1,0,MusicController.kt
 গান যোগ,,ui,1,0,UserDashboardScreen.kt
-"গান, শিল্পী, অ্যালবাম, ধরন…",,ui,1,0,MusicBrowseScreens.kt
 গানের ফাইল পাওয়া যায়নি।,,ui,1,0,MusicController.kt
 গানের ফাইল লিংক নেই।,,ui,1,0,MusicLibraryStore.kt
 গানের বিবরণ,,ui,1,0,MusicPlayer.kt
@@ -1073,7 +1072,6 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 সঠিক ইমেইল দিন অথবা ঐচ্ছিক ঘরটি খালি রাখুন।,,ui,1,0,ReaderViewModels.kt
 সতীর্থ,,content,1,0,AuthorProfiles.kt
 সব উত্তর দেখুন ({1}),,ui,1,0,ForumScreens.kt
-সব গান,,ui,1,0,MusicScreen.kt
 সব চালান,,ui,1,0,MusicBrowseScreens.kt
 সব বিজ্ঞপ্তি,,ui,1,0,SettingsScreen.kt
 সব ভিডিও,,ui,1,0,VideosScreen.kt

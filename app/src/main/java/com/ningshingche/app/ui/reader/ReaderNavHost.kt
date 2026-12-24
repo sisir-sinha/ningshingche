@@ -1290,7 +1290,11 @@ fun EditorialReaderApp(
         }
         }
     }
-    MusicFullPlayerOverlay(controller = app.musicController)
+    MusicFullPlayerOverlay(
+        controller = app.musicController,
+        onArtistClick = { navController.navigate(ReaderRoute.musicArtist(it)) },
+        onAlbumClick = { navController.navigate(ReaderRoute.musicAlbum(it)) }
+    )
     AppToastHost(
         modifier = Modifier.padding(
             // The host itself handles the system inset. Clear both fixed bars.

@@ -10,23 +10,32 @@ import coil.request.ImageRequest
 import com.ningshingche.app.R
 import com.ningshingche.app.data.repository.NinghsingCheContentData
 
+/**
+ * Artwork for a song that has no thumbnail of its own: the orange note hosted
+ * at upload.satoru.click. A bundled copy (`ic_music_placeholder`) is the
+ * error/fallback painter so the tile still shows the note offline.
+ */
+const val MUSIC_PLACEHOLDER_URL = "https://upload.satoru.click/files/5b02b1.svg"
+
 @Composable
 fun PortalAsyncImage(
     url: String?,
     contentDescription: String?,
     modifier: Modifier = Modifier,
-    contentScale: ContentScale = ContentScale.Crop
+    contentScale: ContentScale = ContentScale.Crop,
+    errorRes: Int = R.drawable.ic_ningshingche_logo,
+    fallbackRes: Int = R.drawable.ic_ningshingche_logo
 ) {
     val context = LocalContext.current
     val cleaned = remember(url) { normalizePortalImageUrl(url) }
-    val request = remember(cleaned) {
+    val request = remember(cleaned, errorRes, fallbackRes) {
         ImageRequest.Builder(context)
             .data(cleaned.ifBlank { NinghsingCheContentData.APP_LOGO_URL })
             .crossfade(true)
             .addHeader("User-Agent", PORTAL_IMAGE_UA)
             .addHeader("Accept", "image/webp,image/png,image/jpeg,image/*,*/*;q=0.8")
-            .error(R.drawable.ic_ningshingche_logo)
-            .fallback(R.drawable.ic_ningshingche_logo)
+            .error(errorRes)
+            .fallback(fallbackRes)
             .build()
     }
     AsyncImage(

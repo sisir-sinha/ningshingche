@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import com.ningshingche.app.data.preferences.CommenterPreferencesRepository
 import coil.ImageLoader
 import coil.ImageLoaderFactory
+import coil.decode.SvgDecoder
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
 import com.ningshingche.app.data.auth.GoogleAuthRepository
@@ -137,6 +138,10 @@ class NinghsingCheApp : Application(), ImageLoaderFactory {
             // Reuse the shared OkHttp client so connections and TLS sessions
             // are pooled together with the rest of the app's networking.
             .okHttpClient(imageOkHttpClient)
+            // Hosted artwork can be SVG (e.g. the music placeholder at
+            // upload.satoru.click); Coil's default decoders cannot read it and
+            // every such tile would fall through to the error painter.
+            .components { add(SvgDecoder.Factory()) }
             .crossfade(true)
             .build()
     }

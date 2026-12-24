@@ -73,6 +73,20 @@ data class MusicSearchState(
     val hasMore: Boolean = false, val error: String? = null
 )
 
+/**
+ * The music list in a shuffled order for one refresh.
+ *
+ * Deterministic for a given [seed] (a seeded shuffle, stable for the same
+ * seed string), so a page that is re-emitted keeps its order, while every reload —
+ * opening the music page, or pulling to refresh — mints a new seed in
+ * [HomeViewModel.refreshMusicPage] and the songs come back in a new order
+ * instead of the same ten rows in the same order every time. Only the page
+ * being loaded is shuffled; pages already on screen do not jump around while
+ * the reader scrolls into the next one.
+ */
+internal fun shuffleMusicTracks(tracks: List<MusicTrack>, seed: String): List<MusicTrack> =
+    if (tracks.size < 2) tracks else tracks.shuffled(kotlin.random.Random(seed.hashCode()))
+
 class HomeViewModel(private val repository: PortalRepository) : ViewModel() {
 
     private val _state = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
@@ -147,6 +161,7 @@ class HomeViewModel(private val repository: PortalRepository) : ViewModel() {
 
     // The All tab is separate from the complete catalogue used by shelves,
     // playlist resolution and search; opening it requests only ten rows.
+    // Each refresh shuffles those rows (see shuffleMusicTracks).
     private val _musicPageTracks = MutableStateFlow<List<MusicTrack>>(emptyList())
     val musicPageTracks: StateFlow<List<MusicTrack>> = _musicPageTracks.asStateFlow()
     private val _musicPageLoading = MutableStateFlow(false)
@@ -163,6 +178,7 @@ class HomeViewModel(private val repository: PortalRepository) : ViewModel() {
     private var musicPageJob: Job? = null
     private var musicPageGeneration = 0L
     private var musicSeed = ""
+    private var musicShuffleSeed = ""
     private var musicSnapshot: String? = null
     private var musicRanked = false
 
@@ -183,7 +199,8 @@ class HomeViewModel(private val repository: PortalRepository) : ViewModel() {
                 if (_musicPageTracks.value.isEmpty()) {
                     repository.musicTrackPage(0, forceNetwork = false).onSuccess { cached ->
                         if (musicPageGeneration == generation) {
-                            _musicPageTracks.value = cached.tracks
+                            _musicPageTracks.value = shuffleMusicTracks(cached.tracks, seed)
+                            musicShuffleSeed = seed
                             musicOffset = cached.rawCount
                             musicRanked = false
                             musicSnapshot = null
@@ -194,7 +211,8 @@ class HomeViewModel(private val repository: PortalRepository) : ViewModel() {
                 val result = repository.musicTrackPage(0, forceNetwork = true, seed = seed)
                 if (musicPageGeneration != generation) return@launch
                 result.onSuccess { page ->
-                    _musicPageTracks.value = page.tracks
+                    _musicPageTracks.value = shuffleMusicTracks(page.tracks, seed)
+                    musicShuffleSeed = seed
                     musicOffset = page.rawCount
                     musicSeed = seed
                     musicRanked = page.ranked
@@ -226,7 +244,10 @@ class HomeViewModel(private val repository: PortalRepository) : ViewModel() {
                     seed = musicSeed.takeIf { musicRanked }, snapshot = musicSnapshot)
                 if (musicPageGeneration != generation) return@launch
                 result.onSuccess { page ->
-                    _musicPageTracks.value = (_musicPageTracks.value + page.tracks).distinctBy { it.id }
+                    val shuffledPage = shuffleMusicTracks(
+                        page.tracks, musicShuffleSeed.ifBlank { musicSeed }
+                    )
+                    _musicPageTracks.value = (_musicPageTracks.value + shuffledPage).distinctBy { it.id }
                     musicOffset = offset + page.rawCount
                     _musicPageHasMore.value = page.rawCount == MUSIC_PAGE_SIZE
                 }.onFailure { error -> _musicPageError.value = (error as? PortalError).message() }

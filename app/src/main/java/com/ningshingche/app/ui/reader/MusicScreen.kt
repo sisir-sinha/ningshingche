@@ -1,5 +1,13 @@
 package com.ningshingche.app.ui.reader
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +29,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -49,13 +58,18 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.ningshingche.app.R
 import com.ningshingche.app.data.music.MusicCatalogIndex
 import com.ningshingche.app.data.music.UserPlaylist
 import com.ningshingche.app.data.portal.MusicTrack
 import com.ningshingche.app.ui.components.LocalMusicController
+import com.ningshingche.app.ui.components.MUSIC_PLACEHOLDER_URL
 import com.ningshingche.app.ui.editorial.EditorialImage
+import com.ningshingche.app.ui.editorial.Hairline
 import com.ningshingche.app.ui.editorial.EditorialShape
 import com.ningshingche.app.ui.editorial.EditorialSpace
 import com.ningshingche.app.ui.editorial.EditorialType
@@ -97,6 +111,10 @@ fun MusicScreen(
     val pagerState = rememberPagerState(pageCount = { MusicTab.entries.size })
     val tab = MusicTab.entries[pagerState.currentPage]
     var query by remember { mutableStateOf("") }
+    // The search field is not pinned under the tabs any more: the top bar's
+    // search icon toggles it, and it lives as the first item of the visible
+    // list so it scrolls away with the songs.
+    var searchVisible by remember { mutableStateOf(false) }
     var creating by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
@@ -135,6 +153,28 @@ fun MusicScreen(
         }
     }
 
+    val searchableTabs = setOf(MusicTab.All, MusicTab.Genres, MusicTab.Artists, MusicTab.Albums)
+    // Always composed in the searchable lists so it can animate: the search
+    // icon expands it into place and collapses it back out (expand/fade in,
+    // shrink/fade out), and because it is the list's first item it still
+    // scrolls away with the songs instead of staying pinned.
+    val searchFieldHeader: (@Composable () -> Unit)? = {
+        AnimatedVisibility(
+            visible = searchVisible,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut()
+        ) {
+            MusicSearchField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.padding(
+                    horizontal = EditorialSpace.gutter,
+                    vertical = EditorialSpace.sm
+                )
+            )
+        }
+    }
+
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -153,6 +193,19 @@ fun MusicScreen(
                     }
                 },
                 actions = {
+                    if (tab in searchableTabs) {
+                        IconButton(
+                            onClick = {
+                                searchVisible = !searchVisible
+                                if (!searchVisible) query = ""
+                            }
+                        ) {
+                            Icon(
+                                Icons.Default.Search,
+                                contentDescription = tNow("গান, শিল্পী, অ্যালবাম, ধরন…")
+                            )
+                        }
+                    }
                     if (tab == MusicTab.Playlists) {
                         IconButton(onClick = { creating = true }) {
                             Icon(Icons.Default.Add, contentDescription = tNow("নতুন প্লেলিস্ট"))
@@ -182,17 +235,6 @@ fun MusicScreen(
                 item { MusicTabChip(tNow("প্লেলিস্ট"), tab == MusicTab.Playlists) { goToTab(MusicTab.Playlists) } }
                 item { MusicTabChip(tNow("পছন্দ"), tab == MusicTab.Loved) { goToTab(MusicTab.Loved) } }
                 item { MusicTabChip(tNow("অফলাইন"), tab == MusicTab.Offline) { goToTab(MusicTab.Offline) } }
-            }
-
-            if (tab in setOf(MusicTab.All, MusicTab.Genres, MusicTab.Artists, MusicTab.Albums)) {
-                MusicSearchField(
-                    value = query,
-                    onValueChange = { query = it },
-                    modifier = Modifier.padding(
-                        horizontal = EditorialSpace.gutter,
-                        vertical = EditorialSpace.sm
-                    )
-                )
             }
 
             // The pages are real pages, and that is the whole of a bug: the tab
@@ -231,7 +273,8 @@ fun MusicScreen(
                                 onArtistClick = onArtistClick, onAlbumClick = onAlbumClick,
                                 onGenreClick = onGenreClick, onUploaderClick = onUploaderClick,
                                 onLoadMore = viewModel::loadMoreMusicSearch, hasMore = search.hasMore,
-                                loadingMore = search.loadingMore, pageError = search.error
+                                loadingMore = search.loadingMore, pageError = search.error,
+                                showHeader = false, headerContent = searchFieldHeader
                             )
                         }
                     } else when {
@@ -249,23 +292,27 @@ fun MusicScreen(
                             onArtistClick = onArtistClick, onAlbumClick = onAlbumClick,
                             onGenreClick = onGenreClick, onLoadMore = viewModel::loadMoreMusic,
                             hasMore = hasMore, loadingMore = loadingMore, pageError = error,
-                            onRetryRefresh = if (refreshFailed) viewModel::refreshMusicPage else null
+                            onRetryRefresh = if (refreshFailed) viewModel::refreshMusicPage else null,
+                            showHeader = false, headerContent = searchFieldHeader
                         )
                     }
                     MusicTab.Genres -> MusicShelfGrid(
                         shelves = genreShelves,
                         empty = if (query.isBlank()) tNow("কোনো ধরন নেই।") else tNow("কোনো ধরন মেলেনি।"),
-                        onOpen = { onGenreClick(it.name) }
+                        onOpen = { onGenreClick(it.name) },
+                        headerContent = searchFieldHeader
                     )
                     MusicTab.Artists -> MusicShelfGrid(
                         shelves = artistShelves,
                         empty = if (query.isBlank()) tNow("কোনো শিল্পী নেই।") else tNow("কোনো শিল্পী মেলেনি।"),
-                        onOpen = { onArtistClick(it.name) }
+                        onOpen = { onArtistClick(it.name) },
+                        headerContent = searchFieldHeader
                     )
                     MusicTab.Albums -> MusicShelfGrid(
                         shelves = albumShelves,
                         empty = if (query.isBlank()) tNow("কোনো অ্যালবাম নেই।") else tNow("কোনো অ্যালবাম মেলেনি।"),
-                        onOpen = { onAlbumClick(it.name) }
+                        onOpen = { onAlbumClick(it.name) },
+                        headerContent = searchFieldHeader
                     )
                     MusicTab.Playlists -> PlaylistPane(
                         playlists = playlists.filter { !it.isLoved },
@@ -289,7 +336,8 @@ fun MusicScreen(
                             onPlay = { track -> player.play(track, loved, expand = true) },
                             onArtistClick = onArtistClick,
                             onAlbumClick = onAlbumClick,
-                            onGenreClick = onGenreClick
+                            onGenreClick = onGenreClick,
+                            showHeader = false
                         )
                     }
                     MusicTab.Offline -> MusicTrackList(
@@ -300,7 +348,8 @@ fun MusicScreen(
                         onPlay = { track -> player.play(track, offline, expand = true) },
                         onArtistClick = onArtistClick,
                         onAlbumClick = onAlbumClick,
-                        onGenreClick = onGenreClick
+                        onGenreClick = onGenreClick,
+                        showHeader = false
                     )
                 }
             }
@@ -361,52 +410,62 @@ private fun PlaylistPane(
         EmptyState(message = t("প্লেলিস্ট তৈরি করতে উপরের + চাপুন।"))
         return
     }
+    val tokens = LocalEditorialTokens.current
+    // Flat playlist rows like the song list — thumb, title, count, delete,
+    // divider — instead of one big card per playlist.
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 24.dp, top = EditorialSpace.md)
+        contentPadding = PaddingValues(bottom = 24.dp)
     ) {
         items(playlists, key = { it.id }) { playlist ->
-            Card(
-                onClick = { onPlay(playlist) },
-                shape = RoundedCornerShape(EditorialShape.card),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = EditorialSpace.gutter, vertical = EditorialSpace.sm)
+                    .clickable { onPlay(playlist) }
             ) {
                 Row(
-                    modifier = Modifier.padding(EditorialSpace.md),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = EditorialSpace.gutter, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     val cover = playlist.trackIds.firstNotNullOfOrNull { catalog[it]?.thumbnailUrl }.orEmpty()
-                    if (cover.isNotBlank()) {
+                    val shape = RoundedCornerShape(12.dp)
+                    Box(
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(shape)
+                            .background(tokens.surfaceSunken)
+                            .border(1.dp, tokens.rule, shape)
+                    ) {
                         EditorialImage(
-                            url = cover,
+                            url = cover.ifBlank { MUSIC_PLACEHOLDER_URL },
                             contentDescription = playlist.title,
-                            modifier = Modifier.size(56.dp)
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(if (cover.isBlank()) 10.dp else 0.dp),
+                            contentScale = if (cover.isBlank()) ContentScale.Fit else ContentScale.Crop,
+                            shape = shape,
+                            errorRes = R.drawable.ic_music_placeholder
                         )
-                    } else {
-                        Surface(
-                            shape = RoundedCornerShape(10.dp),
-                            color = LocalEditorialTokens.current.accent.copy(alpha = 0.14f),
-                            modifier = Modifier.size(56.dp)
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Default.Favorite, contentDescription = null, tint = LocalEditorialTokens.current.accent)
-                            }
-                        }
                     }
                     Spacer(Modifier.width(EditorialSpace.md))
                     Column(Modifier.weight(1f)) {
-                        Text(playlist.title, style = EditorialType.Title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(
+                            playlist.title,
+                            style = EditorialType.Title,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                         Text(
                             text = t("{1}টি গান", playlist.trackIds.size),
                             style = EditorialType.Caption,
-                            color = LocalEditorialTokens.current.inkMuted
+                            color = tokens.inkMuted
                         )
                     }
                     TextButton(onClick = { onDelete(playlist) }) { Text(t("মুছুন")) }
                 }
+                Hairline()
             }
         }
     }

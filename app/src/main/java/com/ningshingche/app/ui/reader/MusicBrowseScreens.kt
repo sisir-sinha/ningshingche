@@ -1,5 +1,8 @@
 package com.ningshingche.app.ui.reader
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -8,6 +11,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
@@ -25,8 +31,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.PersonOutline
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Visibility
@@ -55,14 +64,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ningshingche.app.data.music.MusicCatalogIndex
 import com.ningshingche.app.data.music.MusicGenres
 import com.ningshingche.app.data.music.MusicShelf
 import com.ningshingche.app.data.music.MusicShelfKind
+import com.ningshingche.app.R
 import com.ningshingche.app.data.portal.MusicTrack
 import com.ningshingche.app.ui.components.LocalMusicController
+import com.ningshingche.app.ui.components.MUSIC_PLACEHOLDER_URL
 import com.ningshingche.app.ui.components.PlayingWaveBars
 import com.ningshingche.app.ui.editorial.EditorialImage
 import com.ningshingche.app.ui.editorial.EditorialShape
@@ -117,7 +129,14 @@ internal fun MusicTrackList(
     hasMore: Boolean = false,
     loadingMore: Boolean = false,
     pageError: String? = null,
-    onRetryRefresh: (() -> Unit)? = null
+    onRetryRefresh: (() -> Unit)? = null,
+    /** The "সব গান" heading between hairlines; the music page hides it. */
+    showHeader: Boolean = true,
+    /**
+     * Rendered as the list's first item, so it scrolls away with the songs
+     * instead of staying pinned (the music page's search field).
+     */
+    headerContent: (@Composable () -> Unit)? = null
 ) {
     val listState = rememberLazyListState()
     LaunchedEffect(listState, onLoadMore, hasMore, loadingMore, pageError) {
@@ -133,7 +152,8 @@ internal fun MusicTrackList(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
-        item {
+        if (headerContent != null) item { headerContent() }
+        if (showHeader) item {
             Column(
                 modifier = Modifier.padding(
                     horizontal = EditorialSpace.gutter,
@@ -192,66 +212,86 @@ internal fun MusicTrackList(
 internal fun MusicShelfGrid(
     shelves: List<MusicShelf>,
     empty: String,
-    onOpen: (MusicShelf) -> Unit
+    onOpen: (MusicShelf) -> Unit,
+    /** First item of the list (the search field); scrolls away with the rows. */
+    headerContent: (@Composable () -> Unit)? = null
 ) {
+    val tokens = LocalEditorialTokens.current
     if (shelves.isEmpty()) {
-        EmptyState(message = empty)
+        Column(modifier = Modifier.fillMaxSize()) {
+            if (headerContent != null) headerContent()
+            EmptyState(message = empty)
+        }
         return
     }
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 148.dp),
+    // One flat row per shelf — the same list shape as the song rows, not a
+    // grid of big cards: thumb, name and track count, then a divider.
+    LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(
-            start = EditorialSpace.gutter,
-            end = EditorialSpace.gutter,
-            top = EditorialSpace.md,
-            bottom = 24.dp
-        ),
-        horizontalArrangement = Arrangement.spacedBy(EditorialSpace.md),
-        verticalArrangement = Arrangement.spacedBy(EditorialSpace.md)
+        contentPadding = PaddingValues(bottom = 24.dp)
     ) {
+        if (headerContent != null) item { headerContent() }
         items(shelves, key = { "${it.kind}-${it.name}" }) { shelf ->
-            MusicShelfCard(shelf = shelf, onClick = { onOpen(shelf) })
-        }
-    }
-}
-
-@Composable
-private fun MusicShelfCard(shelf: MusicShelf, onClick: () -> Unit) {
-    val tokens = LocalEditorialTokens.current
-    val round = shelf.kind == MusicShelfKind.Artist
-    Card(
-        onClick = onClick,
-        shape = RoundedCornerShape(EditorialShape.card),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
-    ) {
-        Column(modifier = Modifier.padding(EditorialSpace.sm)) {
-            EditorialImage(
-                url = shelf.imageUrl,
-                contentDescription = shelf.name,
+            val shape = if (shelf.kind == MusicShelfKind.Artist) CircleShape else RoundedCornerShape(12.dp)
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(1f)
-                    .clip(if (round) CircleShape else RoundedCornerShape(12.dp))
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = shelf.name,
-                style = EditorialType.Title,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                fontFamily = Kalpurush
-            )
-            Text(
-                text = t("{1}টি গান", shelf.trackCount),
-                style = EditorialType.Caption,
-                color = tokens.inkMuted,
-                maxLines = 1
-            )
+                    .clickable { onOpen(shelf) }
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = EditorialSpace.gutter, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(shape)
+                            .background(tokens.surfaceSunken)
+                            .border(1.dp, tokens.rule, shape)
+                    ) {
+                        EditorialImage(
+                            url = shelf.imageUrl.ifBlank { MUSIC_PLACEHOLDER_URL },
+                            contentDescription = shelf.name,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(if (shelf.imageUrl.isBlank()) 10.dp else 0.dp),
+                            contentScale = if (shelf.imageUrl.isBlank()) ContentScale.Fit else ContentScale.Crop,
+                            shape = shape,
+                            errorRes = R.drawable.ic_music_placeholder
+                        )
+                    }
+                    Spacer(Modifier.width(EditorialSpace.md))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = shelf.name,
+                            style = EditorialType.Title,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            fontFamily = Kalpurush
+                        )
+                        Text(
+                            text = t("{1}টি গান", shelf.trackCount),
+                            style = EditorialType.Caption,
+                            color = tokens.inkMuted,
+                            maxLines = 1
+                        )
+                    }
+                    Icon(
+                        imageVector = Icons.Default.ChevronRight,
+                        contentDescription = null,
+                        tint = tokens.inkMuted,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
+                Hairline()
+            }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun MusicCatalogCard(
     track: MusicTrack,
@@ -267,32 +307,55 @@ internal fun MusicCatalogCard(
     val loved = track.id in lovedIds
     val loveCounts by player.library.loveCounts.collectAsState()
     val loveCount = loveCounts[track.id] ?: track.loveCount
-    // The row that is loaded wears the wave on its artwork; the love control
-    // stays on every row, playing or not.
+    // The playing row is the only one that wears a mark on its artwork: the
+    // wave on a light chip, legible over a photograph (and over the note
+    // placeholder). Idle rows show their thumb clean, as in the design.
     val playingId by player.nowPlayingId.collectAsState()
     val isPlaying by player.isPlayingNow.collectAsState()
     val isCurrent = track.id == playingId
-    Card(
-        onClick = onClick,
-        shape = RoundedCornerShape(EditorialShape.card),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    val thumbShape = RoundedCornerShape(12.dp)
+    val loveTint = if (loved) Color(0xFFE53935) else tokens.second
+
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = EditorialSpace.gutter, vertical = EditorialSpace.sm)
+            .clickable(onClick = onClick)
     ) {
         Row(
-            modifier = Modifier.padding(EditorialSpace.md),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = EditorialSpace.gutter, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box {
-                EditorialImage(
-                    url = track.thumbnailUrl,
-                    contentDescription = track.title,
-                    modifier = Modifier.size(72.dp)
-                )
-                // The playing row wears the wave on its artwork. It sits on a
-                // light chip so the thin bars stay legible over a photograph,
-                // and it replaces the play badge rather than sitting beside it.
+            Box(
+                modifier = Modifier
+                    .size(76.dp)
+                    .clip(thumbShape)
+                    .background(tokens.surfaceSunken)
+                    .border(1.dp, tokens.rule, thumbShape)
+            ) {
+                if (track.thumbnailUrl.isBlank()) {
+                    // No artwork of its own: the hosted orange-note placeholder,
+                    // padded inside the tile, on the sunken surface behind it.
+                    EditorialImage(
+                        url = MUSIC_PLACEHOLDER_URL,
+                        contentDescription = track.title,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(16.dp),
+                        contentScale = ContentScale.Fit,
+                        shape = thumbShape,
+                        errorRes = R.drawable.ic_music_placeholder
+                    )
+                } else {
+                    EditorialImage(
+                        url = track.thumbnailUrl,
+                        contentDescription = track.title,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Crop,
+                        shape = thumbShape
+                    )
+                }
                 if (isCurrent) {
                     Surface(
                         shape = RoundedCornerShape(999.dp),
@@ -307,122 +370,109 @@ internal fun MusicCatalogCard(
                             modifier = Modifier.padding(horizontal = 7.dp, vertical = 5.dp)
                         )
                     }
-                } else {
-                    Surface(
-                        shape = RoundedCornerShape(999.dp),
-                        color = tokens.accent.copy(alpha = 0.92f),
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .size(28.dp)
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Default.PlayArrow,
-                                contentDescription = t("চালান"),
-                                tint = Color.White,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
                 }
             }
             Spacer(Modifier.width(EditorialSpace.md))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                 Text(
                     text = track.title,
                     style = EditorialType.Title,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 2,
+                    maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 if (track.artist.isNotBlank()) {
-                    Text(
-                        text = track.artist,
-                        style = EditorialType.Caption,
-                        color = tokens.inkMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.clickable { onArtistClick(track.artist) }
-                    )
-                }
-                if (track.album.isNotBlank()) {
-                    Text(
-                        text = track.album,
-                        style = EditorialType.Caption,
-                        color = tokens.inkMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.clickable { onAlbumClick(track.album) }
-                    )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Mic,
+                            contentDescription = null,
+                            tint = tokens.accent,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = track.artist,
+                            style = EditorialType.BodySmall,
+                            color = tokens.accent,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
                 val genres = MusicGenres.parse(track.genre)
                 if (genres.isNotEmpty()) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
                         genres.take(3).forEach { genre ->
-                            Text(
-                                text = genre,
-                                style = EditorialType.Caption,
-                                color = tokens.accent,
-                                maxLines = 1,
+                            Surface(
+                                shape = RoundedCornerShape(999.dp),
+                                color = Color.Transparent,
+                                border = BorderStroke(1.dp, tokens.ruleStrong),
                                 modifier = Modifier.clickable { onGenreClick(genre) }
-                            )
+                            ) {
+                                Text(
+                                    text = genre,
+                                    style = EditorialType.Caption,
+                                    color = tokens.inkSoft,
+                                    maxLines = 1,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                )
+                            }
                         }
                     }
                 }
-                // Who sent the song in, and how often it has been played. The
-                // name opens their public page — the songs, and the articles
-                // they wrote.
                 if (track.uploaderName.isNotBlank()) {
-                    Text(
-                        text = t("আপলোডার: {1}", track.uploaderName),
-                        style = EditorialType.Caption,
-                        color = if (track.uploaderId.isNotBlank()) tokens.accent else tokens.inkMuted,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                    val uploaderTint = if (track.uploaderId.isNotBlank()) tokens.accent else tokens.inkMuted
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
                         modifier = if (track.uploaderId.isNotBlank()) {
                             Modifier.clickable { onUploaderClick(track.uploaderId) }
                         } else {
                             Modifier
                         }
-                    )
-                }
-                if (track.viewsCount > 0L) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Visibility,
+                            imageVector = Icons.Default.PersonOutline,
                             contentDescription = null,
-                            tint = tokens.inkMuted,
-                            modifier = Modifier.size(13.dp)
+                            tint = uploaderTint,
+                            modifier = Modifier.size(16.dp)
                         )
+                        Spacer(Modifier.width(6.dp))
                         Text(
-                            text = t("{1} বার শোনা", toBengaliNumeral(track.viewsCount)),
-                            style = EditorialType.Caption,
-                            color = tokens.inkMuted
+                            text = track.uploaderName,
+                            style = EditorialType.BodySmall,
+                            color = uploaderTint,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
             }
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(start = 4.dp)
             ) {
                 IconButton(onClick = { player.toggleLikeFor(track) }) {
                     Icon(
                         imageVector = if (loved) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                         contentDescription = t("পছন্দ"),
-                        tint = if (loved) Color(0xFFE53935) else tokens.inkMuted
+                        tint = loveTint
                     )
                 }
                 Text(
                     text = toBengaliNumeral(loveCount),
-                    style = EditorialType.Caption,
-                    color = tokens.inkMuted
+                    style = EditorialType.Subtitle,
+                    color = if (loved) loveTint else tokens.inkSoft,
+                    maxLines = 1
                 )
             }
         }
+        Hairline()
     }
 }
 

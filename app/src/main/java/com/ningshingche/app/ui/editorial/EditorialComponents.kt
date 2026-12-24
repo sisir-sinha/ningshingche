@@ -199,13 +199,17 @@ fun EditorialImage(
     contentDescription: String?,
     modifier: Modifier = Modifier,
     contentScale: ContentScale = ContentScale.Crop,
-    shape: Shape = RoundedCornerShape(EditorialShape.thumb)
+    shape: Shape = RoundedCornerShape(EditorialShape.thumb),
+    /** Shown when [url] cannot be loaded; the app logo by default. */
+    errorRes: Int = com.ningshingche.app.R.drawable.ic_ningshingche_logo
 ) {
     PortalAsyncImage(
         url = url,
         contentDescription = contentDescription,
         modifier = modifier.clip(shape),
-        contentScale = contentScale
+        contentScale = contentScale,
+        errorRes = errorRes,
+        fallbackRes = errorRes
     )
 }
 
