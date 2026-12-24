@@ -65,6 +65,8 @@ import com.ningshingche.app.ui.navigation.Screen
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.BrandGold
+import com.ningshingche.app.ui.theme.BrandGoldLight
 import com.ningshingche.app.ui.editorial.LocalEditorialTokens
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.i18n.tNow
@@ -180,7 +182,9 @@ fun PortalDrawerContent(
             DrawerRow(
                 tNow("সেরা অবদানকারী"),
                 Icons.Default.EmojiEvents,
-                currentRoute == Screen.Contributors.route
+                currentRoute == Screen.Contributors.route,
+                // The trophy stays gold in both themes, selected or not.
+                iconTint = if (isDark) BrandGoldLight else BrandGold
             ) {
                 onCloseDrawer(); onNavigate(Screen.Contributors.route)
             }
@@ -327,10 +331,12 @@ private fun DrawerRow(
     label: String,
     icon: ImageVector,
     selected: Boolean,
+    /** Overrides the row tint for this icon alone (the trophy is gold). */
+    iconTint: Color? = null,
     onClick: () -> Unit
 ) {
     val background = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent
-    val tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    val tint = iconTint ?: if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     val textColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
 
     Row(
