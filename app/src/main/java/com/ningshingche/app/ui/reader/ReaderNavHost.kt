@@ -1307,7 +1307,8 @@ fun EditorialReaderApp(
     MusicFullPlayerOverlay(
         controller = app.musicController,
         onArtistClick = { navController.navigate(ReaderRoute.musicArtist(it)) },
-        onAlbumClick = { navController.navigate(ReaderRoute.musicAlbum(it)) }
+        onAlbumClick = { navController.navigate(ReaderRoute.musicAlbum(it)) },
+        onGenreClick = { navController.navigate(ReaderRoute.musicGenre(it)) }
     )
     AppToastHost(
         modifier = Modifier.padding(

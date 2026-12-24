@@ -14,6 +14,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -25,6 +26,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -108,6 +111,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ningshingche.app.R
+import com.ningshingche.app.data.music.MusicGenres
 import com.ningshingche.app.data.music.UserPlaylist
 import com.ningshingche.app.data.portal.MusicTrack
 import com.ningshingche.app.playback.MusicController
@@ -171,7 +175,9 @@ fun MusicFullPlayerOverlay(
     /** Opens the singer's page; the player collapses itself first. */
     onArtistClick: (String) -> Unit = {},
     /** Opens the album's page; the player collapses itself first. */
-    onAlbumClick: (String) -> Unit = {}
+    onAlbumClick: (String) -> Unit = {},
+    /** Opens the genre's page; the player collapses itself first. */
+    onGenreClick: (String) -> Unit = {}
 ) {
     val state by controller.state.collectAsState()
     if (!state.visible || state.track == null) return
@@ -193,7 +199,8 @@ fun MusicFullPlayerOverlay(
             controller = controller,
             state = state,
             onArtistClick = onArtistClick,
-            onAlbumClick = onAlbumClick
+            onAlbumClick = onAlbumClick,
+            onGenreClick = onGenreClick
         )
     }
 }
@@ -330,7 +337,8 @@ private fun FullMusicPlayer(
     controller: MusicController,
     state: MusicPlayerUiState,
     onArtistClick: (String) -> Unit = {},
-    onAlbumClick: (String) -> Unit = {}
+    onAlbumClick: (String) -> Unit = {},
+    onGenreClick: (String) -> Unit = {}
 ) {
     val track = state.track ?: return
     var showQueue by remember { mutableStateOf(false) }
@@ -501,8 +509,10 @@ private fun FullMusicPlayer(
                             .fillMaxWidth()
                             .padding(horizontal = 28.dp)
                     ) {
-                        // The full song name on one line, running as a marquee
-                        // when it is wider than the player.
+                        // The full song name on one line at the top: centred
+                        // while it fits, running as a marquee only when it is
+                        // wider than the player.
+                        var titleOverflows by remember(pageTrack.id, pageTrack.title) { mutableStateOf(false) }
                         Text(
                             text = pageTrack.title,
                             fontFamily = Kalpurush,
@@ -512,9 +522,16 @@ private fun FullMusicPlayer(
                             color = Color.White,
                             maxLines = 1,
                             overflow = TextOverflow.Clip,
+                            textAlign = TextAlign.Center,
+                            // A short title simply sits centred; the marquee
+                            // (latched on once measured too wide) only runs
+                            // for names that do not fit on one line.
+                            onTextLayout = {
+                                if (!titleOverflows) titleOverflows = it.hasVisualOverflow
+                            },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .basicMarquee()
+                                .then(if (titleOverflows) Modifier.basicMarquee() else Modifier)
                         )
                         // The singer's name alone, centred — no "Singer:"
                         // label and no icon — and a link to their page.
@@ -523,15 +540,10 @@ private fun FullMusicPlayer(
                             fontFamily = Kalpurush,
                             fontSize = textSize(15),
                             lineHeight = leading(15),
-                            color = Color.White.copy(alpha = 0.92f),
+                            color = BrandGoldLight,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             textAlign = TextAlign.Center,
-                            textDecoration = if (pageTrack.artist.isNotBlank()) {
-                                TextDecoration.Underline
-                            } else {
-                                TextDecoration.None
-                            },
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 4.dp)
@@ -548,55 +560,54 @@ private fun FullMusicPlayer(
                         } else {
                             pageTrack.viewsCount
                         }
+                        // Album under the singer, centred, as a link to its
+                        // page (white, no underline, like the singer's line).
+                        // The genre is not shown in this header any more; it
+                        // is still listed (bordered, tappable) in the song
+                        // details sheet.
+                        if (pageTrack.album.isNotBlank()) {
+                            Text(
+                                text = pageTrack.album,
+                                fontFamily = Kalpurush,
+                                fontSize = textSize(13),
+                                lineHeight = leading(13),
+                                color = Color.White,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                textAlign = TextAlign.Center,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 3.dp)
+                                    .clickable {
+                                        controller.collapse()
+                                        onAlbumClick(pageTrack.album)
+                                    }
+                            )
+                        }
+                        // The listen count on its own line, centred under
+                        // the album.
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(top = 6.dp, bottom = 12.dp)
                         ) {
-                            // Album on the left, as a link to its page. The
-                            // genre is not shown in this header any more; it
-                            // is still listed in the song details sheet.
-                            if (pageTrack.album.isNotBlank()) {
-                                Text(
-                                    text = pageTrack.album,
-                                    fontFamily = Kalpurush,
-                                    fontSize = textSize(13),
-                                    lineHeight = leading(13),
-                                    color = BrandGoldLight,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    textDecoration = TextDecoration.Underline,
-                                    modifier = Modifier
-                                        .weight(1f, fill = false)
-                                        .clickable {
-                                            controller.collapse()
-                                            onAlbumClick(pageTrack.album)
-                                        }
-                                )
-                            } else {
-                                Spacer(Modifier.weight(1f))
-                            }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(5.dp),
-                                modifier = Modifier.padding(start = 12.dp)
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Visibility,
-                                    contentDescription = null,
-                                    tint = Color.White.copy(alpha = 0.7f),
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Text(
-                                    text = t("{1} বার শোনা হয়েছে", toBengaliNumeral(viewsForPage)),
-                                    fontFamily = Kalpurush,
-                                    fontSize = textSize(12),
-                                    lineHeight = leading(12),
-                                    color = Color.White.copy(alpha = 0.8f),
-                                    maxLines = 1
-                                )
-                            }
+                            Icon(
+                                imageVector = Icons.Default.Visibility,
+                                contentDescription = null,
+                                tint = Color.White.copy(alpha = 0.7f),
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(Modifier.width(5.dp))
+                            Text(
+                                text = t("{1} বার শোনা হয়েছে", toBengaliNumeral(viewsForPage)),
+                                fontFamily = Kalpurush,
+                                fontSize = textSize(12),
+                                lineHeight = leading(12),
+                                color = Color.White.copy(alpha = 0.8f),
+                                maxLines = 1
+                            )
                         }
                     }
                     TrackCoverCanvas(
@@ -793,7 +804,8 @@ private fun FullMusicPlayer(
                 onOpen = { sheet = it },
                 controller = controller,
                 onArtistClick = onArtistClick,
-                onAlbumClick = onAlbumClick
+                onAlbumClick = onAlbumClick,
+                onGenreClick = onGenreClick
             )
         }
     }
@@ -980,6 +992,7 @@ private fun QueueSidebar(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlayerSheets(
 
@@ -991,7 +1004,8 @@ private fun PlayerSheets(
     onOpen: (PlayerSheet) -> Unit,
     controller: MusicController,
     onArtistClick: (String) -> Unit = {},
-    onAlbumClick: (String) -> Unit = {}
+    onAlbumClick: (String) -> Unit = {},
+    onGenreClick: (String) -> Unit = {}
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -1102,7 +1116,44 @@ private fun PlayerSheets(
                                     onAlbumClick(track.album)
                                 })
                             }
-                            if (track.genre.isNotBlank()) DetailLine(t("ধরন"), track.genre)
+                            if (track.genre.isNotBlank()) {
+                                Text(
+                                    t("ধরন"),
+                                    fontFamily = Kalpurush,
+                                    color = BrandGoldLight,
+                                    fontSize = textSize(14),
+                                    lineHeight = leading(14),
+                                    modifier = Modifier.padding(vertical = 2.dp)
+                                )
+                                FlowRow(
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                                    modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)
+                                ) {
+                                    MusicGenres.parse(track.genre).forEach { genre ->
+                                            Box(
+                                                modifier = Modifier
+                                                    .clip(RoundedCornerShape(50))
+                                                    .border(1.dp, BrandGoldLight.copy(alpha = 0.7f), RoundedCornerShape(50))
+                                                    .clickable {
+                                                        onClose()
+                                                        controller.collapse()
+                                                        onGenreClick(genre)
+                                                    }
+                                                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                                            ) {
+                                                Text(
+                                                    genre,
+                                                    fontFamily = Kalpurush,
+                                                    color = Color.White,
+                                                    fontSize = textSize(13),
+                                                    lineHeight = leading(13),
+                                                    maxLines = 1
+                                                )
+                                            }
+                                        }
+                                }
+                            }
                             if (track.videoLink.isNotBlank()) DetailLine(t("ভিডিও"), track.videoLink)
                             if (track.durationSeconds > 0) DetailLine(t("সময়"), formatMs(track.durationSeconds * 1000L))
                             if (track.description.isNotBlank()) {
@@ -1246,9 +1297,9 @@ private fun TrackCoverCanvas(
 
     Box(
         modifier = Modifier
-            .padding(horizontal = 28.dp)
+            .padding(horizontal = 20.dp)
             .fillMaxWidth()
-            .aspectRatio(1f)
+            .aspectRatio(0.95f)
             .shadow(24.dp, RoundedCornerShape(28.dp))
             .clip(RoundedCornerShape(28.dp))
             .pointerInput(pageTrack.id, showVideo) {
@@ -1444,13 +1495,14 @@ private fun TrackCoverCanvas(
 @Composable
 private fun CoverArt(url: String, modifier: Modifier, corner: androidx.compose.ui.unit.Dp) {
     val shape = RoundedCornerShape(corner)
-    if (url.isBlank()) {
-        Box(
-            modifier = modifier
-                .clip(shape)
-                .background(Color(0x33FFFFFF)),
-            contentAlignment = Alignment.Center
-        ) {
+    val coverUrl = url.trim()
+    Box(
+        modifier = modifier
+            .clip(shape)
+            .background(Color(0x33FFFFFF)),
+        contentAlignment = Alignment.Center
+    ) {
+        if (coverUrl.isBlank()) {
             EditorialImage(
                 url = MUSIC_PLACEHOLDER_URL,
                 contentDescription = null,
@@ -1459,15 +1511,18 @@ private fun CoverArt(url: String, modifier: Modifier, corner: androidx.compose.u
                 errorRes = R.drawable.ic_music_placeholder,
                 modifier = Modifier.fillMaxSize(0.62f)
             )
+        } else {
+            EditorialImage(
+                url = coverUrl,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                shape = shape,
+                // A thumbnail that fails to load still shows the music
+                // placeholder, not the app logo EditorialImage defaults to.
+                errorRes = R.drawable.ic_music_placeholder,
+                modifier = Modifier.fillMaxSize()
+            )
         }
-    } else {
-        EditorialImage(
-            url = url,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            shape = shape,
-            modifier = modifier
-        )
     }
 }
 
