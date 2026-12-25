@@ -157,7 +157,7 @@ test('the audio tabs have pages to move between', async (t) => {
     for (const tab of ['All', 'Genres', 'Artists', 'Albums', 'Playlists', 'Loved', 'Offline']) {
       has(pager, `MusicTab.${tab} ->`, `${tab} is a page`);
     }
-    has(pager, 'tracks = search.tracks', 'with the API search result on the first page');
+    has(pager, 'val shownTracks = if (searching) search.tracks else tracks', 'with the API search result on the first page');
     has(pager, 'tracks = offline', "the device's MP3s on the last");
   });
 

@@ -28,7 +28,7 @@ test('refresh invalidates in-flight pagination and errors preserve the prior lis
   assert.match(vm, /if \(musicPageGeneration != generation\) return@launch/);
   assert.match(vm, /if \(_musicPageLoading\.value \|\| _musicPageMoreLoading\.value \|\| !_musicPageHasMore\.value\) return/);
   assert.match(screen, /LaunchedEffect\(Unit\) \{ viewModel\.refreshMusicPage\(\) \}/);
-  assert.match(screen, /onRetryRefresh = if \(refreshFailed\) viewModel::refreshMusicPage/);
+  assert.match(screen, /onRetryRefresh = if \(!searching && refreshFailed\) viewModel::refreshMusicPage/);
   assert.match(browse, /listState\.isScrollInProgress/);
   assert.match(browse, /pageError != null/);
 });

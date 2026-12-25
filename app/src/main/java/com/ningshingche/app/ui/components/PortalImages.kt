@@ -1,6 +1,16 @@
 package com.ningshingche.app.ui.components
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import coil.compose.SubcomposeAsyncImage
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -34,6 +44,45 @@ fun MusicPlaceholderArt(modifier: Modifier = Modifier) {
         contentDescription = null,
         contentScale = ContentScale.Fit,
         modifier = modifier
+    )
+}
+
+/** A song thumbnail whose missing/failed states show the orange-note
+ *  placeholder at a fixed size, centred — never crop-filled across the
+ *  tile the way a Coil error painter is. */
+@Composable
+fun MusicThumbImage(
+    url: String,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+    shape: Shape = RectangleShape,
+    placeholderSize: Dp = 38.dp
+) {
+    val context = LocalContext.current
+    val cleaned = remember(url) { normalizePortalImageUrl(url) }
+    val request = remember(cleaned) {
+        ImageRequest.Builder(context)
+            .data(cleaned)
+            .crossfade(true)
+            .addHeader("User-Agent", PORTAL_IMAGE_UA)
+            .addHeader("Accept", "image/webp,image/png,image/jpeg,image/*,*/*;q=0.8")
+            .build()
+    }
+    SubcomposeAsyncImage(
+        model = request,
+        contentDescription = contentDescription,
+        contentScale = ContentScale.Crop,
+        modifier = modifier.clip(shape),
+        loading = {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                MusicPlaceholderArt(Modifier.size(placeholderSize))
+            }
+        },
+        error = {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                MusicPlaceholderArt(Modifier.size(placeholderSize))
+            }
+        }
     )
 }
 

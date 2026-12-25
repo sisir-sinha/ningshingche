@@ -61,6 +61,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.focus.FocusRequester
+import com.ningshingche.app.ui.components.MusicPlaceholderArt
+import com.ningshingche.app.ui.components.MusicThumbImage
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ningshingche.app.R
@@ -120,6 +123,13 @@ fun MusicScreen(
     // focus with the keyboard raised, instead of hiding off-screen up-top.
     var searchSignal by remember { mutableStateOf(0) }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val searchFocusRequester = remember { FocusRequester() }
+    LaunchedEffect(searchSignal) {
+        if (searchSignal > 0) {
+            searchFocusRequester.requestFocus()
+            keyboardController?.show()
+        }
+    }
     var creating by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
@@ -172,7 +182,7 @@ fun MusicScreen(
             MusicSearchField(
                 value = query,
                 onValueChange = { query = it },
-                focusSignal = searchSignal,
+                focusRequester = searchFocusRequester,
                 modifier = Modifier.padding(
                     horizontal = EditorialSpace.gutter,
                     vertical = EditorialSpace.sm
@@ -268,46 +278,39 @@ fun MusicScreen(
                 key = { page -> MusicTab.entries[page].name }
             ) { page ->
                 when (MusicTab.entries[page]) {
-                    MusicTab.All -> if (query.isNotBlank()) {
+                    MusicTab.All -> {
+                        val searching = query.isNotBlank()
+                        val shownTracks = if (searching) search.tracks else tracks
                         when {
-                            search.query != query.trim() || (search.loading && search.tracks.isEmpty()) -> Box(
+                            !searching && loading && tracks.isEmpty() -> Box(
                                 modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
-                            ) { CircularProgressIndicator() }
-                            search.error != null && search.tracks.isEmpty() -> ErrorState(
-                                message = search.error.orEmpty(),
-                                onRetry = { viewModel.searchMusic(query, immediate = true) }
+                            ) { CircularProgressIndicator(color = LocalEditorialTokens.current.accent, strokeWidth = 2.dp) }
+                            !searching && tracks.isEmpty() && !error.isNullOrBlank() -> ErrorState(
+                                message = error.orEmpty(), onRetry = { viewModel.refreshMusicPage() }
+                            )
+                            !searching && tracks.isEmpty() && !hasMore -> EmptyState(message = tNow("এখনো কোনো গান যোগ করা হয়নি।"))
+                            searching && search.error != null && search.tracks.isEmpty() && !search.loading -> ErrorState(
+                                message = search.error.orEmpty(), onRetry = { viewModel.searchMusic(query, immediate = true) }
                             )
                             else -> MusicTrackList(
-                                title = tNow("খোঁজার ফলাফল"), subtitle = "",
-                                tracks = search.tracks, empty = tNow("কোনো গান মেলেনি।"),
-                                onPlay = { track -> player.play(track, search.tracks, expand = true) },
+                                onUploaderClick = onUploaderClick,
+                                title = if (searching) tNow("খোঁজার ফলাফল") else tNow("সব গান"),
+                                subtitle = "",
+                                tracks = shownTracks,
+                                empty = if (searching) tNow("কোনো গান মেলেনি।") else tNow("এখনো কোনো গান যোগ করা হয়নি।"),
+                                onPlay = { track -> player.play(track, shownTracks, expand = true) },
                                 onArtistClick = onArtistClick, onAlbumClick = onAlbumClick,
-                                onGenreClick = onGenreClick, onUploaderClick = onUploaderClick,
-                                onLoadMore = viewModel::loadMoreMusicSearch, hasMore = search.hasMore,
-                                loadingMore = search.loadingMore, pageError = search.error,
+                                onGenreClick = onGenreClick,
+                                onLoadMore = if (searching) viewModel::loadMoreMusicSearch else viewModel::loadMoreMusic,
+                                hasMore = if (searching) search.hasMore else hasMore,
+                                loadingMore = if (searching) search.loadingMore else loadingMore,
+                                pageError = if (searching) search.error else error,
+                                onRetryRefresh = if (!searching && refreshFailed) viewModel::refreshMusicPage else null,
                                 showHeader = false, headerContent = searchFieldHeader,
-                                scrollToTopSignal = searchSignal
+                                scrollToTopSignal = searchSignal,
+                                initialLoading = searching && (search.query != query.trim() || (search.loading && search.tracks.isEmpty()))
                             )
                         }
-                    } else when {
-                        loading && tracks.isEmpty() -> Box(
-                            modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center
-                        ) { CircularProgressIndicator(color = LocalEditorialTokens.current.accent, strokeWidth = 2.dp) }
-                        tracks.isEmpty() && !error.isNullOrBlank() -> ErrorState(
-                            message = error.orEmpty(), onRetry = { viewModel.refreshMusicPage() }
-                        )
-                        tracks.isEmpty() && !hasMore -> EmptyState(message = tNow("এখনো কোনো গান যোগ করা হয়নি।"))
-                        else -> MusicTrackList(
-                            onUploaderClick = onUploaderClick, title = tNow("সব গান"), subtitle = "",
-                            tracks = tracks, empty = tNow("এখনো কোনো গান যোগ করা হয়নি।"),
-                            onPlay = { track -> player.play(track, tracks, expand = true) },
-                            onArtistClick = onArtistClick, onAlbumClick = onAlbumClick,
-                            onGenreClick = onGenreClick, onLoadMore = viewModel::loadMoreMusic,
-                            hasMore = hasMore, loadingMore = loadingMore, pageError = error,
-                            onRetryRefresh = if (refreshFailed) viewModel::refreshMusicPage else null,
-                            showHeader = false, headerContent = searchFieldHeader,
-                            scrollToTopSignal = searchSignal
-                        )
                     }
                     MusicTab.Genres -> MusicShelfGrid(
                         shelves = genreShelves,
@@ -459,13 +462,12 @@ private fun PlaylistPane(
                                 MusicPlaceholderArt(Modifier.size(28.dp))
                             }
                         } else {
-                            EditorialImage(
+                            MusicThumbImage(
                                 url = cover,
                                 contentDescription = playlist.title,
                                 modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop,
                                 shape = shape,
-                                errorRes = R.drawable.ic_music_placeholder
+                                placeholderSize = 28.dp
                             )
                         }
                     }

@@ -24,7 +24,7 @@ test('music and global search request paged song results from the API', () => {
   assert.match(global, /musicTrackPage\(0, forceNetwork = true, seed = seed, query = term\)/);
   assert.match(global, /fun loadMoreSongs\(\)/);
   assert.match(list, /onAction = if \(songsError != null/);
-  assert.match(music, /tracks = search\.tracks/);
+  assert.match(music, /val shownTracks = if \(searching\) search\.tracks else tracks/);
 });
 
 test('a refresh gets a new seed and later pages keep it and the snapshot', () => {

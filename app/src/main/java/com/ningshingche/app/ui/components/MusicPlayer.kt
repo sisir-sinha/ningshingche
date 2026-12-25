@@ -117,7 +117,6 @@ import com.ningshingche.app.data.portal.MusicTrack
 import com.ningshingche.app.playback.MusicController
 import com.ningshingche.app.playback.MusicPlayerUiState
 import com.ningshingche.app.playback.RepeatMode
-import com.ningshingche.app.ui.editorial.EditorialImage
 import com.ningshingche.app.ui.editorial.LocalEditorialTokens
 import com.ningshingche.app.ui.editorial.SocialEmbedPlayer
 import com.ningshingche.app.ui.theme.BrandGoldLight
@@ -1507,15 +1506,13 @@ private fun CoverArt(url: String, modifier: Modifier, corner: androidx.compose.u
             // swallow the whole cover the way the raw asset sizing did.
             MusicPlaceholderArt(Modifier.size(150.dp))
         } else {
-            EditorialImage(
+            // Load failures land on the same small centred placeholder.
+            MusicThumbImage(
                 url = coverUrl,
                 contentDescription = null,
-                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
                 shape = shape,
-                // A thumbnail that fails to load still shows the music
-                // placeholder, not the app logo EditorialImage defaults to.
-                errorRes = R.drawable.ic_music_placeholder,
-                modifier = Modifier.fillMaxSize()
+                placeholderSize = 150.dp
             )
         }
     }

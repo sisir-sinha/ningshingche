@@ -2,13 +2,12 @@ package com.ningshingche.app.ui.reader
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.basicMarquee
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import com.ningshingche.app.ui.components.MusicPlaceholderArt
+import com.ningshingche.app.ui.components.MusicThumbImage
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -105,22 +104,10 @@ internal fun MusicSearchField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    /** Bump to put the cursor in the field and raise the keyboard. */
-    focusSignal: Int = 0,
+    /** Held by the caller so focus requests survive list recompositions. */
+    focusRequester: FocusRequester? = null,
     placeholder: String = tNow("গান, শিল্পী, অ্যালবাম, ধরন…")
 ) {
-    val focusRequester = remember { FocusRequester() }
-    val keyboardController = LocalSoftwareKeyboardController.current
-    var handledSignal by remember { mutableIntStateOf(focusSignal) }
-    LaunchedEffect(focusSignal) {
-        if (focusSignal != handledSignal) {
-            handledSignal = focusSignal
-            if (focusSignal > 0) {
-                focusRequester.requestFocus()
-                keyboardController?.show()
-            }
-        }
-    }
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -134,7 +121,9 @@ internal fun MusicSearchField(
             }
         },
         placeholder = { Text(placeholder, fontFamily = Kalpurush) },
-        modifier = modifier.fillMaxWidth().focusRequester(focusRequester)
+        modifier = modifier.fillMaxWidth().then(
+            if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier
+        )
     )
 }
 
@@ -162,7 +151,9 @@ internal fun MusicTrackList(
      */
     headerContent: (@Composable () -> Unit)? = null,
     /** Bump to jump back to the first item (opening the search field). */
-    scrollToTopSignal: Int = 0
+    scrollToTopSignal: Int = 0,
+    /** Search in flight with nothing to show yet: spinner instead of empty. */
+    initialLoading: Boolean = false
 ) {
     val listState = rememberLazyListState()
     LaunchedEffect(scrollToTopSignal) {
@@ -210,7 +201,11 @@ internal fun MusicTrackList(
                 Button(onClick = onRetryRefresh) { Text(tNow("আবার চেষ্টা করুন")) }
             }
         }
-        if (tracks.isEmpty()) item { EmptyState(message = empty) }
+        if (initialLoading) item {
+            Box(Modifier.fillMaxWidth().padding(EditorialSpace.md * 2), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+            }
+        } else if (tracks.isEmpty()) item { EmptyState(message = empty) }
         items(tracks, key = { it.id }) { track ->
             MusicCatalogCard(
                 track = track,
@@ -292,13 +287,12 @@ internal fun MusicShelfGrid(
                                 MusicPlaceholderArt(Modifier.size(28.dp))
                             }
                         } else {
-                            EditorialImage(
+                            MusicThumbImage(
                                 url = shelf.imageUrl,
                                 contentDescription = shelf.name,
                                 modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop,
                                 shape = shape,
-                                errorRes = R.drawable.ic_music_placeholder
+                                placeholderSize = 28.dp
                             )
                         }
                     }
@@ -382,15 +376,12 @@ internal fun MusicCatalogCard(
                         MusicPlaceholderArt(Modifier.size(38.dp))
                     }
                 } else {
-                    EditorialImage(
+                    MusicThumbImage(
                         url = track.thumbnailUrl,
                         contentDescription = track.title,
                         modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
                         shape = thumbShape,
-                        // A thumbnail that fails to load shows the music
-                        // placeholder, not the app logo.
-                        errorRes = R.drawable.ic_music_placeholder
+                        placeholderSize = 38.dp
                     )
                 }
                 if (isCurrent) {
