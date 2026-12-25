@@ -60,6 +60,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ningshingche.app.R
@@ -67,7 +68,6 @@ import com.ningshingche.app.data.music.MusicCatalogIndex
 import com.ningshingche.app.data.music.UserPlaylist
 import com.ningshingche.app.data.portal.MusicTrack
 import com.ningshingche.app.ui.components.LocalMusicController
-import com.ningshingche.app.ui.components.MUSIC_PLACEHOLDER_URL
 import com.ningshingche.app.ui.editorial.EditorialImage
 import com.ningshingche.app.ui.editorial.Hairline
 import com.ningshingche.app.ui.editorial.EditorialShape
@@ -115,6 +115,11 @@ fun MusicScreen(
     // search icon toggles it, and it lives as the first item of the visible
     // list so it scrolls away with the songs.
     var searchVisible by remember { mutableStateOf(false) }
+    // Bumped when the search icon opens the field: the visible list jumps
+    // back to its first item (where the field lives) and the field takes
+    // focus with the keyboard raised, instead of hiding off-screen up-top.
+    var searchSignal by remember { mutableStateOf(0) }
+    val keyboardController = LocalSoftwareKeyboardController.current
     var creating by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
@@ -167,6 +172,7 @@ fun MusicScreen(
             MusicSearchField(
                 value = query,
                 onValueChange = { query = it },
+                focusSignal = searchSignal,
                 modifier = Modifier.padding(
                     horizontal = EditorialSpace.gutter,
                     vertical = EditorialSpace.sm
@@ -197,7 +203,12 @@ fun MusicScreen(
                         IconButton(
                             onClick = {
                                 searchVisible = !searchVisible
-                                if (!searchVisible) query = ""
+                                if (searchVisible) {
+                                    searchSignal++
+                                } else {
+                                    query = ""
+                                    keyboardController?.hide()
+                                }
                             }
                         ) {
                             Icon(
@@ -274,7 +285,8 @@ fun MusicScreen(
                                 onGenreClick = onGenreClick, onUploaderClick = onUploaderClick,
                                 onLoadMore = viewModel::loadMoreMusicSearch, hasMore = search.hasMore,
                                 loadingMore = search.loadingMore, pageError = search.error,
-                                showHeader = false, headerContent = searchFieldHeader
+                                showHeader = false, headerContent = searchFieldHeader,
+                                scrollToTopSignal = searchSignal
                             )
                         }
                     } else when {
@@ -293,26 +305,30 @@ fun MusicScreen(
                             onGenreClick = onGenreClick, onLoadMore = viewModel::loadMoreMusic,
                             hasMore = hasMore, loadingMore = loadingMore, pageError = error,
                             onRetryRefresh = if (refreshFailed) viewModel::refreshMusicPage else null,
-                            showHeader = false, headerContent = searchFieldHeader
+                            showHeader = false, headerContent = searchFieldHeader,
+                            scrollToTopSignal = searchSignal
                         )
                     }
                     MusicTab.Genres -> MusicShelfGrid(
                         shelves = genreShelves,
                         empty = if (query.isBlank()) tNow("কোনো ধরন নেই।") else tNow("কোনো ধরন মেলেনি।"),
                         onOpen = { onGenreClick(it.name) },
-                        headerContent = searchFieldHeader
+                        headerContent = searchFieldHeader,
+                        scrollToTopSignal = searchSignal
                     )
                     MusicTab.Artists -> MusicShelfGrid(
                         shelves = artistShelves,
                         empty = if (query.isBlank()) tNow("কোনো শিল্পী নেই।") else tNow("কোনো শিল্পী মেলেনি।"),
                         onOpen = { onArtistClick(it.name) },
-                        headerContent = searchFieldHeader
+                        headerContent = searchFieldHeader,
+                        scrollToTopSignal = searchSignal
                     )
                     MusicTab.Albums -> MusicShelfGrid(
                         shelves = albumShelves,
                         empty = if (query.isBlank()) tNow("কোনো অ্যালবাম নেই।") else tNow("কোনো অ্যালবাম মেলেনি।"),
                         onOpen = { onAlbumClick(it.name) },
-                        headerContent = searchFieldHeader
+                        headerContent = searchFieldHeader,
+                        scrollToTopSignal = searchSignal
                     )
                     MusicTab.Playlists -> PlaylistPane(
                         playlists = playlists.filter { !it.isLoved },
@@ -438,16 +454,20 @@ private fun PlaylistPane(
                             .background(tokens.surfaceSunken)
                             .border(1.dp, tokens.rule, shape)
                     ) {
-                        EditorialImage(
-                            url = cover.ifBlank { MUSIC_PLACEHOLDER_URL },
-                            contentDescription = playlist.title,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(if (cover.isBlank()) 10.dp else 0.dp),
-                            contentScale = if (cover.isBlank()) ContentScale.Fit else ContentScale.Crop,
-                            shape = shape,
-                            errorRes = R.drawable.ic_music_placeholder
-                        )
+                        if (cover.isBlank()) {
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                MusicPlaceholderArt(Modifier.size(28.dp))
+                            }
+                        } else {
+                            EditorialImage(
+                                url = cover,
+                                contentDescription = playlist.title,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop,
+                                shape = shape,
+                                errorRes = R.drawable.ic_music_placeholder
+                            )
+                        }
                     }
                     Spacer(Modifier.width(EditorialSpace.md))
                     Column(Modifier.weight(1f)) {

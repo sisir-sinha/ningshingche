@@ -1,6 +1,14 @@
 package com.ningshingche.app.ui.reader
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.basicMarquee
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import com.ningshingche.app.ui.components.MusicPlaceholderArt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -75,7 +83,6 @@ import com.ningshingche.app.data.music.MusicShelfKind
 import com.ningshingche.app.R
 import com.ningshingche.app.data.portal.MusicTrack
 import com.ningshingche.app.ui.components.LocalMusicController
-import com.ningshingche.app.ui.components.MUSIC_PLACEHOLDER_URL
 import com.ningshingche.app.ui.components.PlayingWaveBars
 import com.ningshingche.app.ui.editorial.EditorialImage
 import com.ningshingche.app.ui.editorial.EditorialShape
@@ -98,8 +105,22 @@ internal fun MusicSearchField(
     value: String,
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
+    /** Bump to put the cursor in the field and raise the keyboard. */
+    focusSignal: Int = 0,
     placeholder: String = tNow("গান, শিল্পী, অ্যালবাম, ধরন…")
 ) {
+    val focusRequester = remember { FocusRequester() }
+    val keyboardController = LocalSoftwareKeyboardController.current
+    var handledSignal by remember { mutableIntStateOf(focusSignal) }
+    LaunchedEffect(focusSignal) {
+        if (focusSignal != handledSignal) {
+            handledSignal = focusSignal
+            if (focusSignal > 0) {
+                focusRequester.requestFocus()
+                keyboardController?.show()
+            }
+        }
+    }
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -113,7 +134,7 @@ internal fun MusicSearchField(
             }
         },
         placeholder = { Text(placeholder, fontFamily = Kalpurush) },
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier.fillMaxWidth().focusRequester(focusRequester)
     )
 }
 
@@ -139,9 +160,14 @@ internal fun MusicTrackList(
      * Rendered as the list's first item, so it scrolls away with the songs
      * instead of staying pinned (the music page's search field).
      */
-    headerContent: (@Composable () -> Unit)? = null
+    headerContent: (@Composable () -> Unit)? = null,
+    /** Bump to jump back to the first item (opening the search field). */
+    scrollToTopSignal: Int = 0
 ) {
     val listState = rememberLazyListState()
+    LaunchedEffect(scrollToTopSignal) {
+        if (scrollToTopSignal > 0) listState.animateScrollToItem(0)
+    }
     LaunchedEffect(listState, onLoadMore, hasMore, loadingMore, pageError) {
         if (onLoadMore == null || !hasMore || loadingMore || pageError != null) return@LaunchedEffect
         snapshotFlow {
@@ -217,8 +243,14 @@ internal fun MusicShelfGrid(
     empty: String,
     onOpen: (MusicShelf) -> Unit,
     /** First item of the list (the search field); scrolls away with the rows. */
-    headerContent: (@Composable () -> Unit)? = null
+    headerContent: (@Composable () -> Unit)? = null,
+    /** Bump to jump back to the first item (opening the search field). */
+    scrollToTopSignal: Int = 0
 ) {
+    val listState = rememberLazyListState()
+    LaunchedEffect(scrollToTopSignal) {
+        if (scrollToTopSignal > 0) listState.animateScrollToItem(0)
+    }
     val tokens = LocalEditorialTokens.current
     if (shelves.isEmpty()) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -230,6 +262,7 @@ internal fun MusicShelfGrid(
     // One flat row per shelf — the same list shape as the song rows, not a
     // grid of big cards: thumb, name and track count, then a divider.
     LazyColumn(
+        state = listState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 24.dp)
     ) {
@@ -254,16 +287,20 @@ internal fun MusicShelfGrid(
                             .background(tokens.surfaceSunken)
                             .border(1.dp, tokens.rule, shape)
                     ) {
-                        EditorialImage(
-                            url = shelf.imageUrl.ifBlank { MUSIC_PLACEHOLDER_URL },
-                            contentDescription = shelf.name,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(if (shelf.imageUrl.isBlank()) 10.dp else 0.dp),
-                            contentScale = if (shelf.imageUrl.isBlank()) ContentScale.Fit else ContentScale.Crop,
-                            shape = shape,
-                            errorRes = R.drawable.ic_music_placeholder
-                        )
+                        if (shelf.imageUrl.isBlank()) {
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                MusicPlaceholderArt(Modifier.size(28.dp))
+                            }
+                        } else {
+                            EditorialImage(
+                                url = shelf.imageUrl,
+                                contentDescription = shelf.name,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop,
+                                shape = shape,
+                                errorRes = R.drawable.ic_music_placeholder
+                            )
+                        }
                     }
                     Spacer(Modifier.width(EditorialSpace.md))
                     Column(Modifier.weight(1f)) {
@@ -338,19 +375,12 @@ internal fun MusicCatalogCard(
                     .border(1.dp, tokens.rule, thumbShape)
             ) {
                 if (track.thumbnailUrl.isBlank()) {
-                    // No artwork of its own: the locally bundled orange-note
-                    // placeholder asset, padded inside the tile, on the
-                    // sunken surface behind it.
-                    EditorialImage(
-                        url = MUSIC_PLACEHOLDER_URL,
-                        contentDescription = track.title,
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(16.dp),
-                        contentScale = ContentScale.Fit,
-                        shape = thumbShape,
-                        errorRes = R.drawable.ic_music_placeholder
-                    )
+                    // No artwork of its own: the orange-note placeholder at a
+                    // fixed small size, centred in the tile — the raw asset
+                    // path used to blow it up past the tile's edges.
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        MusicPlaceholderArt(Modifier.size(38.dp))
+                    }
                 } else {
                     EditorialImage(
                         url = track.thumbnailUrl,
@@ -384,6 +414,7 @@ internal fun MusicCatalogCard(
                 // The title stands alone on its own line at the top of the
                 // right column, at a smaller size than before so the artist
                 // line has room to carry the love reaction.
+                var titleOverflows by remember(track.id, track.title) { mutableStateOf(false) }
                 Text(
                     text = track.title,
                     style = EditorialType.Title.copy(
@@ -392,7 +423,15 @@ internal fun MusicCatalogCard(
                     ),
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Clip,
+                    // A title that fits sits still; a long one runs as a
+                    // marquee instead of being cut off with an ellipsis.
+                    onTextLayout = {
+                        if (!titleOverflows) titleOverflows = it.hasVisualOverflow
+                    },
+                    modifier = Modifier.then(
+                        if (titleOverflows) Modifier.basicMarquee() else Modifier
+                    )
                 )
                 // Singer and love reaction share one line: the artist on the
                 // left, the heart and its counter paired on the right.
@@ -404,7 +443,7 @@ internal fun MusicCatalogCard(
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier
-                                .weight(1f, fill = false)
+                                .weight(1f)
                                 .clickable { onArtistClick(track.artist) }
                         ) {
                             Icon(

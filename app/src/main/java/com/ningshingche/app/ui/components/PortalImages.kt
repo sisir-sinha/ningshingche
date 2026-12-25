@@ -1,10 +1,12 @@
 package com.ningshingche.app.ui.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.ningshingche.app.R
@@ -20,6 +22,20 @@ import com.ningshingche.app.data.repository.NinghsingCheContentData
  * the error/fallback painter if the asset somehow cannot be decoded.
  */
 const val MUSIC_PLACEHOLDER_URL = "file:///android_asset/music_placeholder.svg"
+
+/** The orange-note placeholder at an exact size, centred by the caller.
+ *  Drawn from the bundled vector (the same artwork as the local SVG asset):
+ *  Coil's asset pipeline did not honour the intended bounds size, so the
+ *  note blew up and cropped inside its tile/cover. */
+@Composable
+fun MusicPlaceholderArt(modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(R.drawable.ic_music_placeholder),
+        contentDescription = null,
+        contentScale = ContentScale.Fit,
+        modifier = modifier
+    )
+}
 
 @Composable
 fun PortalAsyncImage(

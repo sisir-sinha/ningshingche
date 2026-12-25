@@ -42,6 +42,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToDown
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
@@ -406,10 +410,14 @@ fun EditorialReaderApp(
         currentRoute == ReaderRoute.Explore)
 
     // Do not silently discard work if a bottom/drawer destination is chosen from an editor.
+    val keyboardController = LocalSoftwareKeyboardController.current
+    val density = LocalDensity.current
+    val imeVisible = WindowInsets.ime.getBottom(density) > 0
     val scrollTopRegistry = remember { ScrollToTopRegistry() }
     var lastBackExitMillis by remember { mutableLongStateOf(0L) }
     var pendingNavigation by remember { mutableStateOf<(() -> Unit)?>(null) }
     fun requestNavigation(action: () -> Unit) {
+        keyboardController?.hide()
         if (currentRoute in setOf(ReaderRoute.NewArticle, ReaderRoute.NewMusic, ReaderRoute.NewBook,
                 ReaderRoute.ForumNew, ReaderRoute.ForumNewPattern, ReaderRoute.UserProfile)) {
             pendingNavigation = action
@@ -440,6 +448,11 @@ fun EditorialReaderApp(
     // Play Store review on the way out). Screens with their own handlers —
     // the full player, editors, sign-in — compose later and win over this.
     BackHandler(enabled = currentRoute != ReaderRoute.Splash && currentRoute != ReaderRoute.FirstRun) {
+        // With the keyboard up, Back's first job is to put it away.
+        if (imeVisible) {
+            keyboardController?.hide()
+            return@BackHandler
+        }
         val scrolledToTop = scrollTopRegistry.action?.invoke() == true
         if (scrolledToTop) {
             lastBackExitMillis = 0L
@@ -462,7 +475,20 @@ fun EditorialReaderApp(
         LocalBookmarkController provides bookmarkController,
         LocalMusicController provides app.musicController
     ) {
-    Box(Modifier.fillMaxSize()) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            // Any press landing anywhere — a button, a tab, a swipe starting
+            // on the pager — puts the keyboard away. A tap into a text field
+            // takes focus right after and raises the keyboard again, so
+            // fields are unaffected. Observed (never consumed), initial pass.
+            .pointerInput(Unit) {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    if (event.changes.any { it.changedToDown() }) keyboardController?.hide()
+                }
+            }
+    ) {
     ModalNavigationDrawer(
         modifier = modifier,
         drawerState = drawerState,
@@ -1295,7 +1321,7 @@ fun EditorialReaderApp(
             ReaderBottomNavigation(
                 currentRoute = currentRoute,
                 drawerOpen = drawerState.isOpen,
-                onMenu = { coroutineScope.launch { drawerState.open() } },
+                onMenu = { keyboardController?.hide(); coroutineScope.launch { drawerState.open() } },
                 onHome = { requestBottomRoot(ReaderRoute.Home) },
                 onMusic = { requestBottomRoot(ReaderRoute.Music) },
                 onForum = { requestBottomRoot(ReaderRoute.Forum) }

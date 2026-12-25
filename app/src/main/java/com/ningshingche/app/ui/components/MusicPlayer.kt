@@ -1503,14 +1503,9 @@ private fun CoverArt(url: String, modifier: Modifier, corner: androidx.compose.u
         contentAlignment = Alignment.Center
     ) {
         if (coverUrl.isBlank()) {
-            EditorialImage(
-                url = MUSIC_PLACEHOLDER_URL,
-                contentDescription = null,
-                contentScale = ContentScale.Fit,
-                shape = shape,
-                errorRes = R.drawable.ic_music_placeholder,
-                modifier = Modifier.fillMaxSize(0.62f)
-            )
+            // Fixed modest size, centred by the Box: the note must never
+            // swallow the whole cover the way the raw asset sizing did.
+            MusicPlaceholderArt(Modifier.size(150.dp))
         } else {
             EditorialImage(
                 url = coverUrl,

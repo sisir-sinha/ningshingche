@@ -16,7 +16,7 @@ test('bottom navigation has four ordered destinations and defaults to home', () 
   assert.ok(read('components/PortalDrawer.kt').includes('Screen.Videos.route'));
   assert.match(bar, /ReaderRoute\.MusicGenre/);
   assert.match(bar, /ReaderRoute\.ForumThread/);
-  assert.match(host, /onMenu\s*=\s*\{\s*coroutineScope\.launch\s*\{\s*drawerState\.open\(\)/);
+  assert.match(host, /onMenu\s*=\s*\{[^}]*drawerState\.open\(\)/);
   for (const route of ['Home', 'Music', 'Forum']) {
     assert.ok(host.includes(`requestBottomRoot(ReaderRoute.${route})`));
   }
