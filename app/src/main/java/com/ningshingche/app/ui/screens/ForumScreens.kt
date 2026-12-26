@@ -37,6 +37,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.ui.geometry.Rect
+import com.ningshingche.app.ui.components.SpotlightTutorialOverlay
+import com.ningshingche.app.ui.components.SpotlightTutorialStep
+import com.ningshingche.app.ui.components.spotlightAnchor
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -91,6 +96,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
@@ -395,6 +401,65 @@ private val FORUM_ATTACHMENT_PREVIEW = 96.dp
 // ফোরাম — the home
 // ---------------------------------------------------------------------------
 
+/**
+ * The first-time forum guide, in reading order. Steps for controls the loaded
+ * forum cannot offer (no rooms, no discussions yet) are left out, and the
+ * create/sign-in step follows whatever the floating button really does for
+ * this reader. Shown only on the forum page itself — never at app start.
+ */
+private fun forumTutorialSteps(
+    isSignedIn: Boolean,
+    hasCategories: Boolean,
+    hasDiscussions: Boolean
+): List<SpotlightTutorialStep> {
+    val steps = mutableListOf(
+        SpotlightTutorialStep(
+            null,
+            tNow("ফোরাম গাইডে স্বাগতম"),
+            tNow("কয়েক ধাপে ফোরামের সব অংশ চিনে নিন — যেকোনো ধাপে এড়িয়ে যেতে পারেন।")
+        ),
+        SpotlightTutorialStep(
+            "search",
+            tNow("খোঁজ করুন"),
+            tNow("এই বাক্সে লিখলেই আলোচনা খোঁজা শুরু হবে। উপরের ম্যাগনিফায়ার বোতাম চাপলেও এখানে কার্সর চলে আসবে।")
+        ),
+        SpotlightTutorialStep(
+            "create",
+            if (isSignedIn) tNow("নতুন আলোচনা শুরু করুন") else tNow("আলোচনা করতে সাইন ইন করুন"),
+            if (isSignedIn) {
+                tNow("এই বাটনে চাপলে নতুন আলোচনা লেখার পাতা খুলবে।")
+            } else {
+                tNow("আলোচনায় লিখতে অ্যাকাউন্ট লাগবে — এই বাটন সাইন-ইন পাতায় নিয়ে যাবে। পড়তে কোনো অ্যাকাউন্ট লাগে না।")
+            }
+        )
+    )
+    if (hasCategories) {
+        steps += SpotlightTutorialStep(
+            "rooms",
+            tNow("বিভাগসমূহ"),
+            tNow("বিষয় অনুযায়ী ঘরগুলো এখানে আছে। শিরোনামে ট্যাপ করলে ঘরের তালিকা খুলবে।")
+        )
+    }
+    steps += SpotlightTutorialStep(
+        "order",
+        tNow("সাজানোর ধরন"),
+        tNow("সাম্প্রতিক, জনপ্রিয় বা প্রশাসকের আলোচনা — এই চিপগুলো দিয়ে তালিকা সাজাতে পারেন।")
+    )
+    if (hasDiscussions) {
+        steps += SpotlightTutorialStep(
+            "discussion",
+            tNow("একটি আলোচনা খুলুন"),
+            tNow("যেকোনো কার্ডে ট্যাপ করলে পুরো আলোচনা ও উত্তরগুলো খুলবে। লেখকের নামে ট্যাপ করলে তার প্রোফাইল দেখা যাবে।")
+        )
+    }
+    steps += SpotlightTutorialStep(
+        null,
+        tNow("সব তৈরি!"),
+        tNow("গাইড শেষ। ভালো আলোচনা করুন — মনে রাখবেন, অশালীন ভাষা ও হয়রানি নিষিদ্ধ।")
+    )
+    return steps
+}
+
 @Composable
 fun ForumHomeScreen(
     isSignedIn: Boolean,
@@ -405,7 +470,10 @@ fun ForumHomeScreen(
     onAuthorClick: (String) -> Unit,
     onNewDiscussion: () -> Unit,
     onSignInClick: () -> Unit,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    /** First-time guide gate: true once finished or skipped (see NavHost). */
+    forumTutorialComplete: Boolean = true,
+    onForumTutorialFinished: () -> Unit = {}
 ) {
     val tokens = LocalEditorialTokens.current
     var overview by remember { mutableStateOf<ForumOverview?>(null) }
@@ -422,6 +490,28 @@ fun ForumHomeScreen(
     // (It used to be behind a toggle, and a field that is not on screen is not a
     // filter the reader can see.)
     val searchFocus = remember { FocusRequester() }
+
+    // First-time forum guide: spotlight steps over the real controls, shown
+    // only on this page and only until finished or skipped. It starts once
+    // the overview has loaded, so every anchor it names is on screen.
+    val forumTutorialTargets = remember { mutableStateMapOf<String, Rect>() }
+    var forumSteps by remember { mutableStateOf<List<SpotlightTutorialStep>>(emptyList()) }
+    var forumStep by remember { mutableIntStateOf(-1) }
+    LaunchedEffect(overview) {
+        val loaded = overview ?: return@LaunchedEffect
+        if (!forumTutorialComplete && forumStep < 0) {
+            forumSteps = forumTutorialSteps(
+                isSignedIn = isSignedIn,
+                hasCategories = loaded.categories.isNotEmpty(),
+                hasDiscussions = loaded.latest.isNotEmpty()
+            )
+            forumStep = 0
+        }
+    }
+    val finishForumTutorial = {
+        forumStep = -1
+        onForumTutorialFinished()
+    }
 
     LaunchedEffect(reloadToken, order) {
         loading = true
@@ -460,12 +550,14 @@ fun ForumHomeScreen(
         onRefreshClick = { reloadToken += 1 },
         onSearchClick = { searchFocus.requestFocus() },
         searchField = {
-            ForumSearchField(
-                value = query,
-                onValueChange = { query = it },
-                searching = searching,
-                focusRequester = searchFocus
-            )
+            Box(Modifier.spotlightAnchor("search", forumTutorialTargets)) {
+                ForumSearchField(
+                    value = query,
+                    onValueChange = { query = it },
+                    searching = searching,
+                    focusRequester = searchFocus
+                )
+            }
         }
     ) { padding ->
         when {
@@ -528,10 +620,12 @@ fun ForumHomeScreen(
                 // asked for it zipped on the first load: a reader arriving at the
                 // forum wants the discussions, and the rooms are one tap away.
                 item {
-                    ForumRoomsSection(
-                        categories = loaded.categories,
-                        onCategoryClick = { slug -> onCategoryClick(slug) }
-                    )
+                    Box(Modifier.spotlightAnchor("rooms", forumTutorialTargets)) {
+                        ForumRoomsSection(
+                            categories = loaded.categories,
+                            onCategoryClick = { slug -> onCategoryClick(slug) }
+                        )
+                    }
                 }
 
                 item {
@@ -541,11 +635,13 @@ fun ForumHomeScreen(
                             count = loaded.latest.size,
                             modifier = Modifier.padding(horizontal = EditorialSpace.gutter)
                         )
-                        ForumOrderChips(
-                            selected = order,
-                            officialCount = loaded.officialCount,
-                            onSelect = { order = it }
-                        )
+                        Box(Modifier.spotlightAnchor("order", forumTutorialTargets)) {
+                            ForumOrderChips(
+                                selected = order,
+                                officialCount = loaded.officialCount,
+                                onSelect = { order = it }
+                            )
+                        }
                     }
                 }
 
@@ -561,9 +657,14 @@ fun ForumHomeScreen(
                         )
                     }
                 } else {
-                    items(loaded.latest, key = { "latest-${it.id}" }) { discussion ->
+                    itemsIndexed(loaded.latest, key = { _, discussion -> "latest-${discussion.id}" }) { index, discussion ->
                         ForumDiscussionCard(
                             discussion = discussion,
+                            modifier = if (index == 0) {
+                                Modifier.spotlightAnchor("discussion", forumTutorialTargets)
+                            } else {
+                                Modifier
+                            },
                             onClick = { onDiscussionClick(discussion.id) },
                             // A thread the dashboard wrote has no reader behind it, so there
                                 // is no profile to open.
@@ -594,16 +695,35 @@ fun ForumHomeScreen(
                 text = { Text(tNow("নতুন আলোচনা"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold) },
                 containerColor = tokens.accent,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.testTag("forum_new_discussion")
+                modifier = Modifier
+                    .testTag("forum_new_discussion")
+                    .spotlightAnchor("create", forumTutorialTargets)
             )
         } else {
             ExtendedFloatingActionButton(
                 onClick = onSignInClick,
                 icon = { Icon(Icons.Default.Lock, contentDescription = null) },
                 text = { Text(tNow("সাইন ইন করুন"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold) },
-                modifier = Modifier.testTag("forum_sign_in")
+                modifier = Modifier
+                    .testTag("forum_sign_in")
+                    .spotlightAnchor("create", forumTutorialTargets)
             )
         }
+    }
+
+    if (forumStep >= 0) {
+        SpotlightTutorialOverlay(
+            step = forumSteps[forumStep.coerceIn(0, forumSteps.lastIndex)],
+            stepIndex = forumStep,
+            stepCount = forumSteps.size,
+            targets = forumTutorialTargets,
+            testTag = "forum_tutorial",
+            onNext = {
+                if (forumStep >= forumSteps.lastIndex) finishForumTutorial()
+                else forumStep += 1
+            },
+            onSkip = finishForumTutorial
+        )
     }
 }
 
@@ -3153,7 +3273,8 @@ private fun forumExcerpt(text: String, limit: Int = FORUM_FOLD_CHARS): String {
 private fun ForumDiscussionCard(
     discussion: ForumDiscussion,
     onClick: () -> Unit,
-    onAuthorClick: () -> Unit
+    onAuthorClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val tokens = LocalEditorialTokens.current
     Surface(
@@ -3161,7 +3282,7 @@ private fun ForumDiscussionCard(
         shape = RoundedCornerShape(EditorialShape.card),
         color = MaterialTheme.colorScheme.surface,
         tonalElevation = 1.dp,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = EditorialSpace.gutter)
             .clip(RoundedCornerShape(EditorialShape.card))

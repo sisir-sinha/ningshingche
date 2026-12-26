@@ -827,6 +827,10 @@ fun EditorialReaderApp(
                     onReplayMusicTutorial = {
                         settingsViewModel.replayMusicTutorial()
                         app.musicController.expand()
+                    },
+                    onReplayForumTutorial = {
+                        settingsViewModel.resetForumTutorial()
+                        navController.navigate(ReaderRoute.Forum)
                     }
                 )
             }
@@ -1229,7 +1233,12 @@ fun EditorialReaderApp(
                     // The forum's own bar carries a back arrow and a refresh; the
                     // bell it used to hold was taken away by the owner, who wanted
                     // the forum to look like a page and not a dashboard.
-                    onBackClick = { navController.popBackStack() }
+                    onBackClick = { navController.popBackStack() },
+                    // First-time guide, shown only here on the forum page itself.
+                    forumTutorialComplete = readerPreferences.forumTutorialComplete,
+                    onForumTutorialFinished = {
+                        coroutineScope.launch { app.preferencesRepository.markForumTutorialComplete() }
+                    }
                 )
             }
 

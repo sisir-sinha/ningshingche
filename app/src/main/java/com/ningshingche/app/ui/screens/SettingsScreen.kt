@@ -47,6 +47,7 @@ import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Forum
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Person
@@ -132,7 +133,9 @@ fun SettingsScreen(
     /** Replays the first-install walkthrough (guide section below). */
     onReplayOnboarding: () -> Unit = {},
     /** Clears the player tutorial flag and reopens the player. */
-    onReplayMusicTutorial: () -> Unit = {}
+    onReplayMusicTutorial: () -> Unit = {},
+    /** Clears the forum guide flag and opens the forum. */
+    onReplayForumTutorial: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -473,7 +476,8 @@ fun SettingsScreen(
             item {
                 SettingsGuideSection(
                     onReplayOnboarding = onReplayOnboarding,
-                    onReplayMusicTutorial = onReplayMusicTutorial
+                    onReplayMusicTutorial = onReplayMusicTutorial,
+                    onReplayForumTutorial = onReplayForumTutorial
                 )
             }
 
@@ -1108,7 +1112,8 @@ fun SettingsScreen(
 @Composable
 private fun SettingsGuideSection(
     onReplayOnboarding: () -> Unit,
-    onReplayMusicTutorial: () -> Unit
+    onReplayMusicTutorial: () -> Unit,
+    onReplayForumTutorial: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
@@ -1152,6 +1157,14 @@ private fun SettingsGuideSection(
                     subtitle = t("প্লেয়ার খুলে ধাপে ধাপে সব বাটন দেখানো হবে"),
                     testTag = "settings_replay_music_tutorial",
                     onClick = onReplayMusicTutorial
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                SettingsGuideRow(
+                    icon = Icons.Default.Forum,
+                    title = t("ফোরাম গাইড আবার দেখুন"),
+                    subtitle = t("ফোরাম পাতা খুলে ধাপে ধাপে দেখানো হবে"),
+                    testTag = "settings_replay_forum_tutorial",
+                    onClick = onReplayForumTutorial
                 )
             }
         }

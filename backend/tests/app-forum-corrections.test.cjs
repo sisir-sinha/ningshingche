@@ -220,7 +220,7 @@ test('সাম্প্রতিক আলোচনা has its three filters', 
     assert.match(MIGRATION,
       /case when wanted = 'popular' then v\.views_count end desc nulls last/,
       'and breaks a tie on the views');
-    assert.match(FORUM_SCREENS, /loaded\.latest, key = \{ "latest-\$\{it\.id\}" \}/,
+    assert.match(FORUM_SCREENS, /loaded\.latest, key = \{ _, discussion -> "latest-\$\{discussion\.id\}" \}/,
       'the list is the filtered one');
     const card = bodyOf(FORUM_SCREENS, 'ForumDiscussionCard');
     assert.match(card, /replies = discussion\.replies/,

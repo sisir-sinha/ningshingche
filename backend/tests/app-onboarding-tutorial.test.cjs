@@ -12,6 +12,8 @@ const walkthrough = readUi('screens/FeatureWalkthroughScreen.kt');
 const consent = readUi('screens/ConsentPoliciesScreen.kt');
 const welcome = readUi('screens/WelcomeOnboardingScreen.kt');
 const player = readUi('components/MusicPlayer.kt');
+const forum = readUi('screens/ForumScreens.kt');
+const spotlight = readUi('components/SpotlightTutorial.kt');
 const settings = readUi('screens/SettingsScreen.kt');
 const host = readUi('reader/ReaderNavHost.kt');
 const models = readRoot('app/src/main/java/com/ningshingche/app/data/model/Models.kt');
@@ -83,4 +85,26 @@ test('player tutorial spotlights the real controls and persists completion', () 
   assert.match(player, /testTag\("music_player_tutorial"\)/);
   assert.match(host, /musicTutorialComplete = readerPreferences\.musicTutorialComplete/);
   assert.match(host, /markMusicTutorialComplete\(\)/);
+});
+
+test('forum guide shows only on the forum page, over its real controls, and persists', () => {
+  assert.match(spotlight, /fun Modifier\.spotlightAnchor\(/);
+  assert.match(spotlight, /data class SpotlightTutorialStep\(/);
+  assert.match(spotlight, /fun SpotlightTutorialOverlay\(/);
+  assert.match(forum, /private fun forumTutorialSteps\(/);
+  assert.match(forum, /forumTutorialComplete: Boolean = true/);
+  assert.match(forum, /LaunchedEffect\(overview\)/);
+  for (const key of ['search', 'rooms', 'order', 'discussion', 'create']) {
+    assert.ok(forum.includes(`spotlightAnchor("${key}"`), key);
+  }
+  assert.match(forum, /itemsIndexed\(loaded\.latest/);
+  assert.match(forum, /testTag = "forum_tutorial"/);
+  assert.match(models, /forumTutorialComplete: Boolean = false/);
+  assert.match(prefs, /FORUM_TUTORIAL_COMPLETE = booleanPreferencesKey\("forum_tutorial_complete"\)/);
+  assert.match(prefs, /suspend fun markForumTutorialComplete\(\)/);
+  assert.match(prefs, /suspend fun resetForumTutorial\(\)/);
+  assert.match(settings, /testTag = "settings_replay_forum_tutorial"/);
+  assert.match(host, /forumTutorialComplete = readerPreferences\.forumTutorialComplete/);
+  assert.match(host, /markForumTutorialComplete\(\)/);
+  assert.match(host, /onReplayForumTutorial = \{/);
 });

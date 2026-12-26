@@ -575,6 +575,11 @@ class SettingsViewModel(
         viewModelScope.launch { preferencesRepository.resetMusicTutorial() }
     }
 
+    /** Settings replay: the forum guide runs again next time the forum opens. */
+    fun resetForumTutorial() {
+        viewModelScope.launch { preferencesRepository.resetForumTutorial() }
+    }
+
     fun clearCache() {
         viewModelScope.launch {
             articleRepository.clearAllCache()

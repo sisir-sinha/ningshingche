@@ -173,12 +173,14 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 আলোচনা {1},Discussion {1}
 আলোচনা {1} · উত্তর {2},Discussion {1} · {2} answers
 আলোচনা আনা যায়নি।,Could not load the discussion.
+আলোচনা করতে সাইন ইন করুন,Sign in to join the discussion
 আলোচনা খুঁজুন,Search discussions
 আলোচনা খুলুন,Open the discussion
 আলোচনা খোলা যায়নি।,Could not open the discussion.
 আলোচনা পাওয়া যায়নি।,No discussion found.
 আলোচনা ভিউ,Discussion views
 আলোচনা লোড হয়নি।,The discussion did not load.
+আলোচনায় লিখতে অ্যাকাউন্ট লাগবে — এই বাটন সাইন-ইন পাতায় নিয়ে যাবে। পড়তে কোনো অ্যাকাউন্ট লাগে না।,Posting needs an account — this button takes you to sign-in. Reading needs none.
 আলোচনার কথা *,Discussion text *
 আলোচনার কথা লিখুন।,Write the discussion text.
 আলোচনার কথা লিখুন…,Write the discussion text…
@@ -236,6 +238,8 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 এই পৃষ্ঠা ছাড়বেন?,Leave this page?
 এই প্রবন্ধে কোনো বিষয়বস্তু পাওয়া যায়নি।,No content was found in this article.
 এই বইয়ের পিডিএফ লিংক নেই।,This book has no PDF link.
+এই বাক্সে লিখলেই আলোচনা খোঁজা শুরু হবে। উপরের ম্যাগনিফায়ার বোতাম চাপলেও এখানে কার্সর চলে আসবে।,Typing here starts searching discussions. The magnifier button above also moves the cursor here.
+এই বাটনে চাপলে নতুন আলোচনা লেখার পাতা খুলবে।,Pressing this button opens the new-discussion page.
 এই বার ধরে টেনে গানের যেকোনো জায়গায় যেতে পারেন।,Drag this bar to jump anywhere in the song.
 এই বিভাগ পাওয়া যায়নি।,This category was not found.
 এই বিভাগে এখনো কোনো আলোচনা হয়নি।,There is no discussion in this category yet.
@@ -249,6 +253,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 এই মাসের পয়েন্ট,This month's points
 এই লেখককে ব্লক করুন,Block this author
 এক পাতায় একটি পৃষ্ঠা। বাঁদিকে/ডানদিকে সোয়াইপ করলে পাতা উল্টে।,One page at a time. Swipe left or right to turn the page.
+একটি আলোচনা খুলুন,Open a discussion
 একটি আলোচনায় সর্বোচ্চ {1}টি ফাইল যুক্ত করা যাবে।,At most {1} files can be added to one discussion.
 একটি উত্তরে সর্বোচ্চ {1}টি ফাইল যুক্ত করা যাবে।,At most {1} files can be added to one answer.
 একমত,Agree
@@ -297,6 +302,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 কম দেখান,Show less
 কমা বা ট্যাব চাপলে চিপ হবে,Press comma or Tab to make a chip
 কয়েক ধাপে প্লেয়ারের সব বাটন চিনে নিন — যেকোনো ধাপে এড়িয়ে যেতে পারেন।,Learn every player button in a few steps — you can skip at any step.
+কয়েক ধাপে ফোরামের সব অংশ চিনে নিন — যেকোনো ধাপে এড়িয়ে যেতে পারেন।,Learn every part of the forum in a few steps — you can skip at any step.
 কাউকে ব্লক করা নেই।,No blocked users.
 "কাউকে হয়রানি, অপমান বা হেয় করা","Harassing, insulting or humiliating anyone"
 কাটা লেখা,Strikethrough
@@ -330,9 +336,11 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 ক্যাটাগরি,Categories
 ক্যাটাগরির প্রবন্ধহানি,The category's articles
 ক্যাশ খালি করা হয়েছে এবং তথ্য হালনাগাদ করা হয়েছে,The cache was cleared and the data updated
+খোঁজ করুন,Search
 খোঁজার ফলাফল,Search results
 "গরম কাগজ আর মাটির রঙ, দীর্ঘ পড়ার জন্য","Warm paper and clay tones, for long reading"
 গাইড ও টিউটোরিয়াল,Guides & tutorials
+"গাইড শেষ। ভালো আলোচনা করুন — মনে রাখবেন, অশালীন ভাষা ও হয়রানি নিষিদ্ধ।","Guide finished. Discuss kindly — remember, abusive language and harassment are prohibited."
 গান,Songs
 গান {1},Song {1}
 গান {1}টি,{1} songs
@@ -470,6 +478,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 নতুন PDF বই প্রকাশিত হলে,When a new PDF book is published
 নতুন অ্যাকাউন্ট খুলুন,Create a new account
 নতুন আলোচনা,New discussion
+নতুন আলোচনা শুরু করুন,Start a new discussion
 নতুন উত্তর,New answer
 নতুন ও নির্বাচিত প্রবন্ধ প্রকাশিত হলে,When a new or featured article is published
 নতুন কিছু প্রকাশিত হলে অ্যান্ড্রয়েড নোটিফিকেশনে জানানো হবে।,When something new is published you are told through an Android notification.
@@ -685,6 +694,9 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 ফোরাম,Forum
 ফোরাম · আলোচনা,Forum · discussions
 ফোরাম · উত্তর,Forum · answers
+ফোরাম গাইড আবার দেখুন,Replay the forum guide
+ফোরাম গাইডে স্বাগতম,Welcome to the forum guide
+ফোরাম পাতা খুলে ধাপে ধাপে দেখানো হবে,Opens the forum page and shows it step by step
 ফোরাম লোড হয়নি।,The forum did not load.
 ফোরামে আপনার কাজ,Your work in the forum
 "ফোরামে আলোচনা করুন, লেখকদের অনুসরণ করুন, নিজের লেখা প্রকাশ করুন।","Discuss in the forum, follow writers, and publish your own writing."
@@ -746,6 +758,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 বিরহ,Biraha
 বিশেষ নির্বাচন,Special selection
 বিশ্লেষণ,Analysis
+বিষয় অনুযায়ী ঘরগুলো এখানে আছে। শিরোনামে ট্যাপ করলে ঘরের তালিকা খুলবে।,Topic rooms live here. Tap the heading to expand the room list.
 বিষ্ণুপ্রিয়া মণিপুরি ডিজিটাল সাংস্কৃতিক আর্কাইভ ও সাহিত্য পত্রিকা,Bishnupriya Manipuri digital cultural archive and literary magazine
 বিষ্ণুপ্রিয়া মণিপুরি তথ্যকোষ,Bishnupriya Manipuri encyclopedia
 বিষ্ণুপ্রিয়া মণিপুরি ভাষা ও সংস্কৃতির ডিজিটাল সংকলন — নিংশিং চে।,A digital collection of Bishnupriya Manipuri language and culture — Ningshing Che.
@@ -825,6 +838,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 যুব,Youth
 যে কোনো প্রবন্ধের কার্ডে বা পড়ার সময় বুকমার্ক আইকনে চাপ দিলে তা এখানে সংরক্ষিত থাকবে।,"Tap the bookmark icon on any article card, or while reading, and it is kept here."
 যে রঙে অ্যাপটি পড়তে চান সেটি বেছে নিন — প্রতিটি প্যালেটে লাইট ও ডার্ক দুটি রূপ আছে।,Pick the colour you want to read the app in — every palette has a light and a dark form.
+যেকোনো কার্ডে ট্যাপ করলে পুরো আলোচনা ও উত্তরগুলো খুলবে। লেখকের নামে ট্যাপ করলে তার প্রোফাইল দেখা যাবে।,Tap any card to open the full discussion and replies. Tap the author's name to see their profile.
 যোগ করুন,Add
 যোগাযোগ করুন,Contact us
 "যৌন স্পষ্ট বা শিশু-সংক্রান্ত যেকোনো অশ্লীলতা নিষিদ্ধ, এবং তা অবিলম্বে সরানো হবে।","Sexually explicit material, and anything that sexualises children, is forbidden and will be removed at once."
@@ -968,11 +982,13 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 সাইন ইনে ফিরুন,Back to sign in
 সাইন-ইন ছাড়া এগিয়ে যান,Continue without signing in
 সাইন-ইন ছাড়া পরবর্তী,Next without signing in
+সাজানোর ধরন,Sorting
 সাদা / লাইট,White / light
 সাধারণ,General
 সাম্প্রতিক,Recent
 সাম্প্রতিক আলোচনা,Recent discussions
 সাম্প্রতিক পঠিত তালিকা মুছে ফেলুন,Clear the recently read list
+"সাম্প্রতিক, জনপ্রিয় বা প্রশাসকের আলোচনা — এই চিপগুলো দিয়ে তালিকা সাজাতে পারেন।","Recent, popular or official discussions — sort the list with these chips."
 সার্ভার জবাব: {1},Server reply: {1}
 সার্ভার ত্রুটি ({1}),Server error ({1})
 সার্ভার প্রবন্ধটি গ্রহণ করেনি। প্রশাসকের সঙ্গে যোগাযোগ করুন।,The server did not accept the article. Contact the administrator.

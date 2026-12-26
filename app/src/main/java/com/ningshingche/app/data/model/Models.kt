@@ -209,6 +209,12 @@ data class ReaderPreferences(
      * skipped. Reset from Settings to replay it.
      */
     val musicTutorialComplete: Boolean = false,
+    /**
+     * True once the first-time forum guide has been finished or skipped.
+     * Shown only when the forum page itself is opened; reset from Settings
+     * to replay it.
+     */
+    val forumTutorialComplete: Boolean = false,
     /** The policy bundle version accepted on the onboarding consent screen. */
     val policiesAcceptedVersion: String = ""
 )
