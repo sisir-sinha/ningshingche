@@ -483,9 +483,11 @@ fun EditorialReaderApp(
             // takes focus right after and raises the keyboard again, so
             // fields are unaffected. Observed (never consumed), initial pass.
             .pointerInput(Unit) {
-                while (true) {
-                    val event = awaitPointerEvent(PointerEventPass.Initial)
-                    if (event.changes.any { it.changedToDown() }) keyboardController?.hide()
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        if (event.changes.any { it.changedToDown() }) keyboardController?.hide()
+                    }
                 }
             }
     ) {
