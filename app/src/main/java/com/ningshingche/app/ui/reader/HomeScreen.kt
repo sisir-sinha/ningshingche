@@ -45,6 +45,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -52,9 +54,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.ningshingche.app.ui.editorial.EditorialSpace
+import com.ningshingche.app.ui.components.SpotlightTutorialOverlay
+import com.ningshingche.app.ui.components.SpotlightTutorialStep
+import com.ningshingche.app.ui.components.spotlightAnchor
 import com.ningshingche.app.ui.screens.ContributorList
 import com.ningshingche.app.ui.screens.HomeForumBlock
 import com.ningshingche.app.ui.screens.monthNameOf
@@ -143,6 +149,9 @@ fun HomeScreen(
     avatarUrl: String = "",
     onNavigate: (String) -> Unit = {},
     onOpenLink: (String) -> Unit = {},
+    /** First-time home guide, shown only here on the home page itself. */
+    homeTutorialComplete: Boolean = true,
+    onHomeTutorialFinished: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.state.collectAsState()
@@ -163,6 +172,29 @@ fun HomeScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
     val listState = rememberLazyListState()
+
+    // First-time home guide: spotlight steps over the real controls, shown
+    // only on this page and only until finished or skipped. It starts once
+    // the feed has loaded, so every anchor it names is on screen.
+    val homeTutorialTargets = remember { mutableStateMapOf<String, Rect>() }
+    var homeSteps by remember { mutableStateOf<List<SpotlightTutorialStep>>(emptyList()) }
+    var homeStep by remember { mutableIntStateOf(-1) }
+    LaunchedEffect(state) {
+        val ready = state as? HomeUiState.Ready ?: return@LaunchedEffect
+        if (!homeTutorialComplete && homeStep < 0 && homeSteps.isEmpty()) {
+            homeSteps = homeTutorialSteps(
+                isSignedIn = isSignedIn,
+                hasHero = ready.feed.settings.heroSliderEnabled && ready.feed.hero.isNotEmpty(),
+                hasCategories = ready.feed.categories.isNotEmpty(),
+                hasLatest = ready.feed.latest.isNotEmpty()
+            )
+            homeStep = 0
+        }
+    }
+    val finishHomeTutorial = {
+        homeStep = -1
+        onHomeTutorialFinished()
+    }
     // Android Back while scrolled down first returns to the top of Home.
     RegisterScrollToTop {
         if (listState.canScrollBackward) {
@@ -179,8 +211,9 @@ fun HomeScreen(
         offlineNotice?.let { snackbarHostState.showSnackbar(it) }
     }
 
+    Box(modifier = modifier.fillMaxSize()) {
     Scaffold(
-        modifier = modifier,
+        modifier = Modifier.fillMaxSize(),
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             CenterAlignedTopAppBar(
@@ -216,7 +249,8 @@ fun HomeScreen(
                     }
                 },
                 actions = {
-                    AccountHeaderButton(
+                    Box(Modifier.spotlightAnchor("account", homeTutorialTargets)) {
+                        AccountHeaderButton(
                         isSignedIn = isSignedIn,
                         avatarUrl = avatarUrl,
                         onLoginClick = onLoginClick,
@@ -225,11 +259,14 @@ fun HomeScreen(
                         onNotificationsClick = onNotificationsClick,
                         unreadCount = unreadCount,
                         onForumClick = onForumClick,
-                        onLogoutClick = onLogoutClick
-                    )
+                            onLogoutClick = onLogoutClick
+                        )
+                    }
                     IconButton(
                         onClick = onSearchClick,
-                        modifier = Modifier.testTag("search_top_button")
+                        modifier = Modifier
+                            .testTag("search_top_button")
+                            .spotlightAnchor("search", homeTutorialTargets)
                     ) {
                         Icon(Icons.Default.Search, contentDescription = tNow("অনুসন্ধান"))
                     }
@@ -291,11 +328,90 @@ fun HomeScreen(
                     onSeeAllVideos = onSeeAllVideos,
                     onSeeAllMusic = onSeeAllMusic,
                     onNavigate = onNavigate,
-                    onOpenLink = onOpenLink
+                    onOpenLink = onOpenLink,
+                    tutorialTargets = homeTutorialTargets
                 )
             }
         }
     }
+
+    if (homeStep >= 0) {
+        SpotlightTutorialOverlay(
+            step = homeSteps[homeStep.coerceIn(0, homeSteps.lastIndex)],
+            stepIndex = homeStep,
+            stepCount = homeSteps.size,
+            targets = homeTutorialTargets,
+            testTag = "home_tutorial",
+            onNext = {
+                if (homeStep >= homeSteps.lastIndex) finishHomeTutorial()
+                else homeStep += 1
+            },
+            onSkip = finishHomeTutorial
+        )
+    }
+    }
+}
+
+/**
+ * The first-time home guide, in reading order. Steps for sections this feed
+ * cannot offer (no hero, no categories, nothing latest yet) are left out,
+ * and the account step follows whatever the avatar button does for this
+ * reader. Shown only on the home page itself — never at app start.
+ */
+private fun homeTutorialSteps(
+    isSignedIn: Boolean,
+    hasHero: Boolean,
+    hasCategories: Boolean,
+    hasLatest: Boolean
+): List<SpotlightTutorialStep> {
+    val steps = mutableListOf(
+        SpotlightTutorialStep(
+            null,
+            tNow("হোম গাইডে স্বাগতম"),
+            tNow("কয়েক ধাপে হোম পাতার সব অংশ চিনে নিন — যেকোনো ধাপে এড়িয়ে যেতে পারেন।")
+        ),
+        SpotlightTutorialStep(
+            "account",
+            tNow("আপনার অ্যাকাউন্ট"),
+            if (isSignedIn) {
+                tNow("অবতার বোতামে ট্যাপ করলে ড্যাশবোর্ড, প্রোফাইল আর বিজ্ঞপ্তির মেনু খুলবে।")
+            } else {
+                tNow("অবতার বোতামে ট্যাপ করলে সাইন ইন করা যাবে। সাইন ইন করলে মন্তব্য করা যাবে আর আলোচনায় অংশ নেওয়া যাবে।")
+            }
+        ),
+        SpotlightTutorialStep(
+            "search",
+            tNow("খোঁজ করুন"),
+            tNow("উপরের ম্যাগনিফায়ার বোতামে ট্যাপ করলে অনুসন্ধান পাতা খুলবে — প্রবন্ধ, গান আর লেখক খোঁজা যাবে।")
+        )
+    )
+    if (hasHero) {
+        steps += SpotlightTutorialStep(
+            "hero",
+            tNow("প্রচ্ছদের গল্প"),
+            tNow("ঝলমলে গল্পগুলো এখানে নিজে নিজে স্লাইড হয়। যেকোনো ছবিতে ট্যাপ করলে পুরো প্রবন্ধ খুলবে।")
+        )
+    }
+    if (hasCategories) {
+        steps += SpotlightTutorialStep(
+            "categories",
+            tNow("বিভাগসমূহ"),
+            tNow("বিষয় অনুযায়ী কার্ডগুলো এখানে আছে। একটি কার্ডে ট্যাপ করলে ওই বিভাগের সব প্রবন্ধ খুলবে।")
+        )
+    }
+    if (hasLatest) {
+        steps += SpotlightTutorialStep(
+            "latest",
+            tNow("সাম্প্রতিক প্রবন্ধ"),
+            tNow("নিচে নামলেই নতুন প্রকাশিত প্রবন্ধগুলো পরপর আসবে — শিরোনামে ট্যাপ করলে পুরো প্রবন্ধ খুলবে।")
+        )
+    }
+    steps += SpotlightTutorialStep(
+        null,
+        tNow("সব তৈরি!"),
+        tNow("গাইড শেষ। চাইলে সেটিংস থেকে যেকোনো সময় আবার দেখতে পারেন।")
+    )
+    return steps
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -330,7 +446,8 @@ private fun HomeContent(
     onSeeAllVideos: () -> Unit,
     onSeeAllMusic: () -> Unit,
     onNavigate: (String) -> Unit = {},
-    onOpenLink: (String) -> Unit = {}
+    onOpenLink: (String) -> Unit = {},
+    tutorialTargets: MutableMap<String, Rect>
 ) {
     val context = LocalContext.current
     val musicController = LocalMusicController.current
@@ -405,7 +522,9 @@ private fun HomeContent(
         // 1. Hero Section Carousel (Auto Sliding)
         if (feed.settings.heroSliderEnabled && heroArticles.isNotEmpty()) {
             item {
-                HeroCarousel(hero = heroArticles, onArticleClick = onArticleClick)
+                Box(Modifier.spotlightAnchor("hero", tutorialTargets)) {
+                    HeroCarousel(hero = heroArticles, onArticleClick = onArticleClick)
+                }
             }
         }
 
@@ -433,13 +552,15 @@ private fun HomeContent(
         if (feed.categories.isNotEmpty()) {
             item {
                 Spacer(Modifier.height(EditorialSpace.xs))
-                CategoryRail(
-                    categories = feed.categories,
-                    articles = allArticles,
-                    selectedSlug = null,
-                    onSelect = onCategoryClick,
-                    onSeeAll = onSeeAllCategories
-                )
+                Box(Modifier.spotlightAnchor("categories", tutorialTargets)) {
+                    CategoryRail(
+                        categories = feed.categories,
+                        articles = allArticles,
+                        selectedSlug = null,
+                        onSelect = onCategoryClick,
+                        onSeeAll = onSeeAllCategories
+                    )
+                }
                 Spacer(Modifier.height(EditorialSpace.sm))
                 Hairline()
             }
@@ -460,11 +581,13 @@ private fun HomeContent(
         // 5. Latest articles — sits above বিশেষ নির্বাচন. "সব" opens the Featured page.
         if (feed.latest.isNotEmpty()) {
             item {
-                SectionHeader(
-                    title = tNow("সাম্প্রতিক"),
-                    actionLabel = tNow("সব"),
-                    onAction = onSeeAllLatest
-                )
+                Box(Modifier.spotlightAnchor("latest", tutorialTargets)) {
+                    SectionHeader(
+                        title = tNow("সাম্প্রতিক"),
+                        actionLabel = tNow("সব"),
+                        onAction = onSeeAllLatest
+                    )
+                }
             }
             items(feed.latest.take(5), key = { it.id }) { article ->
                 ArticleRow(article = article, onClick = { onArticleClick(article.id) })

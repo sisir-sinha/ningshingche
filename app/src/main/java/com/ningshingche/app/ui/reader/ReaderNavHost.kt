@@ -618,7 +618,12 @@ fun EditorialReaderApp(
                     isSignedIn = isSignedIn,
                     avatarUrl = currentUser?.avatarUrl.orEmpty(),
                     onNavigate = { route -> navController.navigate(route) },
-                    onOpenLink = openExternal
+                    onOpenLink = openExternal,
+                    // First-time guide, shown only here on the home page itself.
+                    homeTutorialComplete = readerPreferences.homeTutorialComplete,
+                    onHomeTutorialFinished = {
+                        coroutineScope.launch { app.preferencesRepository.markHomeTutorialComplete() }
+                    }
                 )
             }
 
@@ -840,6 +845,13 @@ fun EditorialReaderApp(
                     onReplayDashboardTutorial = {
                         settingsViewModel.replayDashboardTutorial()
                         navController.navigate(ReaderRoute.dashboard("home"))
+                    },
+                    onReplayHomeTutorial = {
+                        settingsViewModel.replayHomeTutorial()
+                        navController.navigate(ReaderRoute.Home) {
+                            popUpTo(ReaderRoute.Home) { inclusive = false }
+                            launchSingleTop = true
+                        }
                     }
                 )
             }

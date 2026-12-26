@@ -221,6 +221,12 @@ data class ReaderPreferences(
      * to replay it.
      */
     val dashboardTutorialComplete: Boolean = false,
+    /**
+     * True once the first-time home guide has been finished or skipped.
+     * Shown only when the home page itself is opened; reset from Settings
+     * to replay it.
+     */
+    val homeTutorialComplete: Boolean = false,
     /** The policy bundle version accepted on the onboarding consent screen. */
     val policiesAcceptedVersion: String = ""
 )

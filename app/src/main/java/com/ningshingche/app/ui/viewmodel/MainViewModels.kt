@@ -585,6 +585,11 @@ class SettingsViewModel(
         viewModelScope.launch { preferencesRepository.resetDashboardTutorial() }
     }
 
+    /** Settings replay: the home guide runs again next time home opens. */
+    fun replayHomeTutorial() {
+        viewModelScope.launch { preferencesRepository.resetHomeTutorial() }
+    }
+
     fun clearCache() {
         viewModelScope.launch {
             articleRepository.clearAllCache()

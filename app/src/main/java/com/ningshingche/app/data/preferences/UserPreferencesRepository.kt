@@ -52,6 +52,7 @@ class UserPreferencesRepository(private val context: Context) {
         val MUSIC_TUTORIAL_COMPLETE = booleanPreferencesKey("music_tutorial_complete")
         val FORUM_TUTORIAL_COMPLETE = booleanPreferencesKey("forum_tutorial_complete")
         val DASHBOARD_TUTORIAL_COMPLETE = booleanPreferencesKey("dashboard_tutorial_complete")
+        val HOME_TUTORIAL_COMPLETE = booleanPreferencesKey("home_tutorial_complete")
         val POLICIES_VERSION = stringPreferencesKey("policies_version")
         val PDF_BOOK_VIEW = booleanPreferencesKey("pdf_book_view")
         val PDF_NIGHT = booleanPreferencesKey("pdf_night")
@@ -120,6 +121,7 @@ class UserPreferencesRepository(private val context: Context) {
         val musicTutorialComplete = preferences[Keys.MUSIC_TUTORIAL_COMPLETE] ?: false
         val forumTutorialComplete = preferences[Keys.FORUM_TUTORIAL_COMPLETE] ?: false
         val dashboardTutorialComplete = preferences[Keys.DASHBOARD_TUTORIAL_COMPLETE] ?: false
+        val homeTutorialComplete = preferences[Keys.HOME_TUTORIAL_COMPLETE] ?: false
         val policiesVersion = preferences[Keys.POLICIES_VERSION] ?: ""
 
         ReaderPreferences(
@@ -146,6 +148,7 @@ class UserPreferencesRepository(private val context: Context) {
             musicTutorialComplete = musicTutorialComplete,
             forumTutorialComplete = forumTutorialComplete,
             dashboardTutorialComplete = dashboardTutorialComplete,
+            homeTutorialComplete = homeTutorialComplete,
             policiesAcceptedVersion = policiesVersion
         )
     }
@@ -279,6 +282,20 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun resetDashboardTutorial() {
         context.dataStore.edit { preferences ->
             preferences[Keys.DASHBOARD_TUTORIAL_COMPLETE] = false
+        }
+    }
+
+    /** The home guide has been walked through (or skipped) once. */
+    suspend fun markHomeTutorialComplete() {
+        context.dataStore.edit { preferences ->
+            preferences[Keys.HOME_TUTORIAL_COMPLETE] = true
+        }
+    }
+
+    /** Settings replay: the next time the home page opens, its guide runs again. */
+    suspend fun resetHomeTutorial() {
+        context.dataStore.edit { preferences ->
+            preferences[Keys.HOME_TUTORIAL_COMPLETE] = false
         }
     }
 

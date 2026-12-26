@@ -49,6 +49,7 @@ import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Person
@@ -138,7 +139,9 @@ fun SettingsScreen(
     /** Clears the forum guide flag and opens the forum. */
     onReplayForumTutorial: () -> Unit = {},
     /** Clears the dashboard guide flag and opens the dashboard. */
-    onReplayDashboardTutorial: () -> Unit = {}
+    onReplayDashboardTutorial: () -> Unit = {},
+    /** Clears the home guide flag and opens the home page. */
+    onReplayHomeTutorial: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -481,7 +484,8 @@ fun SettingsScreen(
                     onReplayOnboarding = onReplayOnboarding,
                     onReplayMusicTutorial = onReplayMusicTutorial,
                     onReplayForumTutorial = onReplayForumTutorial,
-                    onReplayDashboardTutorial = onReplayDashboardTutorial
+                    onReplayDashboardTutorial = onReplayDashboardTutorial,
+                    onReplayHomeTutorial = onReplayHomeTutorial
                 )
             }
 
@@ -1118,7 +1122,8 @@ private fun SettingsGuideSection(
     onReplayOnboarding: () -> Unit,
     onReplayMusicTutorial: () -> Unit,
     onReplayForumTutorial: () -> Unit,
-    onReplayDashboardTutorial: () -> Unit
+    onReplayDashboardTutorial: () -> Unit,
+    onReplayHomeTutorial: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
@@ -1178,6 +1183,14 @@ private fun SettingsGuideSection(
                     subtitle = t("ড্যাশবোর্ড খুলে ধাপে ধাপে দেখানো হবে"),
                     testTag = "settings_replay_dashboard_tutorial",
                     onClick = onReplayDashboardTutorial
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                SettingsGuideRow(
+                    icon = Icons.Default.Home,
+                    title = t("হোম গাইড আবার দেখুন"),
+                    subtitle = t("হোম পাতা খুলে ধাপে ধাপে দেখানো হবে"),
+                    testTag = "settings_replay_home_tutorial",
+                    onClick = onReplayHomeTutorial
                 )
             }
         }
