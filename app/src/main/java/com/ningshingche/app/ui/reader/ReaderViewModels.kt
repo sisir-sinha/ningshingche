@@ -479,7 +479,9 @@ sealed interface ArticleUiState {
         val comments: List<CommentItem> = emptyList(),
         val related: List<ArticleSummary> = emptyList(),
         val commentPosted: Boolean = false,
-        val isRefreshing: Boolean = false
+        val isRefreshing: Boolean = false,
+        /** The comment being removed right now, or blank. */
+        val deletingCommentId: String = ""
     ) : ArticleUiState
     data class Error(val message: String) : ArticleUiState
 }
@@ -512,6 +514,9 @@ class ArticleViewModel(
     private val _isPostingComment = MutableStateFlow(false)
     val isPostingComment: StateFlow<Boolean> = _isPostingComment.asStateFlow()
 
+    private val _currentUserId = MutableStateFlow("")
+    val currentUserId: StateFlow<String> = _currentUserId.asStateFlow()
+
     private val _commentForm = MutableStateFlow(CommentFormState())
     val commentForm: StateFlow<CommentFormState> = _commentForm.asStateFlow()
 
@@ -526,6 +531,7 @@ class ArticleViewModel(
                 val nextId = user?.id
                 val changedAccount = previousUserId != nextId
                 previousUserId = nextId
+                _currentUserId.value = nextId.orEmpty()
                 _commentForm.update { form ->
                     form.copy(
                         name = user?.composedFullName().orEmpty(),
@@ -770,6 +776,53 @@ class ArticleViewModel(
         }
     }
 
+    /**
+     * Remove one of the reader's own comments (migration 056). The card only
+     * offers this on the reader's own comments, and the server checks again —
+     * this guard keeps a stale tap from even making the call. On success the
+     * row leaves the list; on failure it stays and the form status says so.
+     */
+    fun deleteComment(commentId: String) {
+        val id = commentId.trim()
+        if (id.isBlank()) return
+        val ready = _state.value as? ArticleUiState.Ready ?: return
+        if (ready.deletingCommentId.isNotBlank()) return
+        val accountId = currentUser.value?.id.orEmpty()
+        if (accountId.isBlank()) return
+        if (ready.comments.none { it.id == id && it.userId == accountId }) return
+        _state.update { state ->
+            (state as? ArticleUiState.Ready)?.copy(deletingCommentId = id) ?: state
+        }
+        viewModelScope.launch {
+            repository.deleteArticleComment(id)
+                .onSuccess {
+                    if (currentUser.value?.id != accountId) {
+                        _state.update { state ->
+                            (state as? ArticleUiState.Ready)?.copy(deletingCommentId = "") ?: state
+                        }
+                        return@onSuccess
+                    }
+                    _state.update { state ->
+                        (state as? ArticleUiState.Ready)?.let { current ->
+                            current.copy(
+                                comments = current.comments.filterNot { it.id == id },
+                                deletingCommentId = ""
+                            )
+                        } ?: state
+                    }
+                }
+                .onFailure { error ->
+                    _state.update { state ->
+                        (state as? ArticleUiState.Ready)?.copy(deletingCommentId = "") ?: state
+                    }
+                    if (currentUser.value?.id == accountId) {
+                        _commentStatus.value = if (error is PortalError.Offline) {
+                            tNow("ইন্টারনেট সংযোগ যাচাই করে আবার চেষ্টা করুন। আপনার মন্তব্য মুছে ফেলা হয়নি।")
+                        } else (error as? PortalError).message() ?: tNow("মন্তব্য মুছে ফেলা যায়নি।")
+                    }
+                }
+        }
+    }
 
 }
 

@@ -431,6 +431,12 @@ interface PortalApi {
         @Header(COMMENT_USER_HEADER) expectedUserId: String
     ): Response<Unit>
 
+    /** Remove one of the signed-in reader's own comments (migration 056). */
+    @POST("rpc/delete_my_article_comment")
+    suspend fun deleteArticleComment(
+        @Body body: Map<String, String>
+    ): Response<ArticleCommentDeletionDto?>
+
     // --------------------------------------------------------------- settings
 
     @GET("settings")

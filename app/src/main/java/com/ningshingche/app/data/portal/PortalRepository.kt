@@ -910,6 +910,22 @@ class PortalRepository(
         }
     }
 
+    /**
+     * Remove one of the reader's own comments (migration 056). The server
+     * checks the row is theirs again before it deletes; a blank answer is a
+     * failure, not a silent success.
+     */
+    suspend fun deleteArticleComment(commentId: String): Result<Boolean> =
+        withContext(Dispatchers.IO) {
+            val clean = commentId.trim()
+            if (clean.isBlank()) return@withContext Result.failure(PortalError.NotFound)
+            callOne {
+                api.deleteArticleComment(mapOf("p_id" to clean))
+            }.mapCatching { dto ->
+                dto?.id?.isNotBlank() == true
+            }
+        }
+
     // ----------------------------------------------------------------- forum
 
     /**

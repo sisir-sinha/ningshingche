@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -45,6 +47,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Comment
+import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -64,6 +67,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -415,7 +419,10 @@ fun ArticleScreen(
                             commentForm = viewModel.commentForm.collectAsState().value,
                             onCommentFormChange = viewModel::updateCommentForm,
                             commentStatus = viewModel.commentStatus.collectAsState().value,
-                            isPostingComment = viewModel.isPostingComment.collectAsState().value
+                            isPostingComment = viewModel.isPostingComment.collectAsState().value,
+                            viewerId = viewModel.currentUserId.collectAsState().value,
+                            deletingCommentId = current.deletingCommentId,
+                            onDeleteComment = viewModel::deleteComment
                         )
 
                         // Font Size & Spacing Bottom Sheet
@@ -557,7 +564,10 @@ private fun ArticleReaderContent(
     commentForm: CommentFormState,
     onCommentFormChange: (CommentFormState) -> Unit,
     commentStatus: String?,
-    isPostingComment: Boolean
+    isPostingComment: Boolean,
+    viewerId: String = "",
+    deletingCommentId: String = "",
+    onDeleteComment: (String) -> Unit = {}
 ) {
     val tokens = LocalEditorialTokens.current
     val context = LocalContext.current
@@ -867,7 +877,12 @@ private fun ArticleReaderContent(
             }
         } else {
             items(comments, key = { it.id }) { comment ->
-                ModernCommentCard(comment = comment)
+                ModernCommentCard(
+                    comment = comment,
+                    mine = viewerId.isNotBlank() && comment.userId == viewerId,
+                    deleting = deletingCommentId == comment.id,
+                    onDeleteComment = onDeleteComment
+                )
             }
         }
 
@@ -1070,8 +1085,14 @@ internal fun CommentSignInPrompt(onSignInClick: () -> Unit) {
  * Modern Highlighted Comment Card with left accent strip, user avatar badge, Kalpurush typography, and clean contrast.
  */
 @Composable
-private fun ModernCommentCard(comment: CommentItem) {
+private fun ModernCommentCard(
+    comment: CommentItem,
+    mine: Boolean = false,
+    deleting: Boolean = false,
+    onDeleteComment: (String) -> Unit = {}
+) {
     val tokens = LocalEditorialTokens.current
+    var confirmingDelete by remember(comment.id) { mutableStateOf(false) }
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
@@ -1080,12 +1101,16 @@ private fun ModernCommentCard(comment: CommentItem) {
             .fillMaxWidth()
             .padding(horizontal = EditorialSpace.gutter, vertical = 6.dp)
     ) {
-        Row(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .intrinsicSize(IntrinsicSize.Max)
+        ) {
             // Left accent highlight strip
             Box(
                 modifier = Modifier
                     .width(4.dp)
-                    .height(84.dp)
+                    .fillMaxHeight()
                     .background(tokens.accent)
             )
 
@@ -1153,6 +1178,82 @@ private fun ModernCommentCard(comment: CommentItem) {
                     lineHeight = leading(14.5),
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.95f)
                 )
+
+                // The writer's own remove: asked once, in place, like the
+                // forum's answers — never a dialog over the comment.
+                if (mine) {
+                    Spacer(Modifier.height(10.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        if (confirmingDelete) {
+                            Text(
+                                text = t("মুছে ফেলবেন?"),
+                                fontFamily = Kalpurush,
+                                fontSize = textSize(12.5),
+                                lineHeight = leading(12.5),
+                                color = tokens.inkMuted,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (deleting) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            } else {
+                                TextButton(
+                                    onClick = { onDeleteComment(comment.id) },
+                                    modifier = Modifier.testTag("article_comment_delete_yes")
+                                ) {
+                                    Text(
+                                        t("হ্যাঁ"),
+                                        fontFamily = Kalpurush,
+                                        fontSize = textSize(13),
+                                        lineHeight = leading(13),
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
+                                TextButton(
+                                    onClick = { confirmingDelete = false },
+                                    modifier = Modifier.testTag("article_comment_delete_no")
+                                ) {
+                                    Text(
+                                        "না",
+                                        fontFamily = Kalpurush,
+                                        fontSize = textSize(13),
+                                        lineHeight = leading(13),
+                                        color = tokens.inkMuted
+                                    )
+                                }
+                            }
+                        } else {
+                            Spacer(Modifier.weight(1f))
+                            TextButton(
+                                onClick = { confirmingDelete = true },
+                                enabled = !deleting,
+                                modifier = Modifier.testTag("article_comment_delete")
+                            ) {
+                                Icon(
+                                    Icons.Default.DeleteOutline,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.error,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    t("মুছে ফেলুন"),
+                                    fontFamily = Kalpurush,
+                                    fontSize = textSize(13),
+                                    lineHeight = leading(13),
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                            }
+                        }
+                    }
+                }
             }
         }
     }

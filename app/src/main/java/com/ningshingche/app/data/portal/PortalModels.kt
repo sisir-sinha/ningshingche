@@ -167,7 +167,9 @@ data class CommentItem(
     val content: String,
     val createdAt: String,
     val address: String,
-    val avatarUrl: String = ""
+    val avatarUrl: String = "",
+    /** The account that wrote it, when the row knows; blank for guest rows. */
+    val userId: String = ""
 )
 
 data class SiteSettings(
@@ -1030,7 +1032,8 @@ internal fun CommentDto.toItem(): CommentItem = CommentItem(
     content = content.trim(),
     createdAt = createdAt.orEmpty(),
     address = address.orEmpty(),
-    avatarUrl = avatarUrl.orEmpty()
+    avatarUrl = avatarUrl.orEmpty(),
+    userId = userId.orEmpty()
 )
 
 internal fun SettingsDto.toModel(): SiteSettings = SiteSettings(

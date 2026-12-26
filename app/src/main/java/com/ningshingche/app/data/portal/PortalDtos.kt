@@ -449,6 +449,12 @@ data class ForumReplyDeletionDto(
     @Json(name = "answers_moved") val answersMoved: Int? = null
 )
 
+/** What removing one of the reader's own article comments answers with. */
+@JsonClass(generateAdapter = true)
+data class ArticleCommentDeletionDto(
+    val id: String? = null
+)
+
 /** What one tap on the reaction popup answers with. */
 data class ForumReactionDto(
     @Json(name = "reply_id") val replyId: String? = null,
