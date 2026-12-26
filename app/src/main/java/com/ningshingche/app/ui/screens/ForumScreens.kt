@@ -91,7 +91,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -167,6 +169,7 @@ import com.ningshingche.app.ui.editorial.LocalEditorialTokens
 import com.ningshingche.app.ui.editorial.formatBengaliDate
 import com.ningshingche.app.ui.editorial.formatBengaliDateTime
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
+import com.ningshingche.app.ui.reader.KeyboardHold
 import com.ningshingche.app.ui.reader.RichHtmlArticleBody
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
@@ -1244,6 +1247,16 @@ fun ForumThreadScreen(
         editing = null
         replyTarget = ""
         editor.dismiss()
+    }
+
+    // While the box is open the keyboard is the writer's: the app-level tap
+    // observer must not put it away for a press anywhere else on the thread,
+    // and the activity's first-Back hiding must leave this screen's own
+    // staged Back (below) to run. Re-asserted every recomposition and
+    // cleared when the screen leaves, so it can never outlive the box.
+    SideEffect { KeyboardHold.active = composerOpen }
+    DisposableEffect(Unit) {
+        onDispose { KeyboardHold.active = false }
     }
 
     // Back, in the order the reader expects: the keyboard first, then the box,

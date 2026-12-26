@@ -510,11 +510,16 @@ fun EditorialReaderApp(
             // on the pager — puts the keyboard away. A tap into a text field
             // takes focus right after and raises the keyboard again, so
             // fields are unaffected. Observed (never consumed), initial pass.
+            // The one exception is the forum reply box: while it is open the
+            // keyboard is the writer's, and only its Cancel or Back — never a
+            // stray tap on the thread — may put it away (see KeyboardHold).
             .pointerInput(Unit) {
                 awaitPointerEventScope {
                     while (true) {
                         val event = awaitPointerEvent(PointerEventPass.Initial)
-                        if (event.changes.any { it.changedToDown() }) keyboardController?.hide()
+                        if (event.changes.any { it.changedToDown() } && !KeyboardHold.active) {
+                            keyboardController?.hide()
+                        }
                     }
                 }
             }

@@ -2,6 +2,7 @@ package com.ningshingche.app
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -13,6 +14,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ningshingche.app.data.model.AppThemeMode
 import com.ningshingche.app.ui.editorial.EditorialPalettes
@@ -23,6 +27,7 @@ import com.ningshingche.app.ui.i18n.LocalTranslations
 import com.ningshingche.app.ui.i18n.Translations
 import com.ningshingche.app.ui.i18n.TranslationTable
 import com.ningshingche.app.ui.reader.EditorialReaderApp
+import com.ningshingche.app.ui.reader.KeyboardHold
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
@@ -43,6 +48,34 @@ import kotlinx.coroutines.launch
 class MainActivity : ComponentActivity() {
 
     private val pendingRoute = MutableStateFlow<String?>(null)
+
+    /**
+     * Back is two-stage everywhere a keyboard can be up: the first press puts
+     * the keyboard away and does nothing else; the next press does whatever
+     * Back normally does on that screen. Screens compose their own Back
+     * handlers, and the last one composed wins, so no screen-level handler
+     * can promise this app-wide — intercepting the key here can, for the
+     * button (gesture Back arrives through the dispatcher instead, where the
+     * navigation host's own handler covers the handler-less screens).
+     *
+     * The forum reply box opts out while it is open ([KeyboardHold]): its
+     * screen stages Back itself — keyboard first, through its WebView
+     * editor, the only handle that can blur it, then the box, then the
+     * screen — and its keyboard must survive taps elsewhere as well.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (!KeyboardHold.active && event.action == KeyEvent.ACTION_DOWN &&
+            event.repeatCount == 0 && event.keyCode == KeyEvent.KEYCODE_BACK
+        ) {
+            val insets = ViewCompat.getRootWindowInsets(window.decorView)
+            if (insets?.isVisible(WindowInsetsCompat.Type.ime()) == true) {
+                WindowInsetsControllerCompat(window, window.decorView)
+                    .hide(WindowInsetsCompat.Type.ime())
+                return true
+            }
+        }
+        return super.dispatchKeyEvent(event)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
