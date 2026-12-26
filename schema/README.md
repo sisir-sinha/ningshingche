@@ -74,6 +74,7 @@ mark as protected (identity, generated, trigger-owned).
 |---|---|
 | `schema/build_database_map.py` | the compiler: SQL in, JSON asset out |
 | `backend/assets/js/schema-catalog.js` | generated; never hand-edit |
+| `backend/assets/js/schema-access.js` | the same map without field lists — `python3 schema/build_database_map.py --access-only --output backend/assets/js/schema-access.js` |
 | `backend/assets/js/schema.js` | the page: list, fields, relations, access, rows, drafts |
 | `backend/assets/css/styles.css` | the `.schema-*` block at the end of the file |
 | `backend/tests/schema-map.test.cjs` | the guards above |
