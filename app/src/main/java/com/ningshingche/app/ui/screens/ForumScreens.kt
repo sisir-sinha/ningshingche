@@ -385,8 +385,8 @@ private object ForumCover {
 private val FORUM_REPLY_INDENT = 22.dp
 
 /** The reply box's first height, and the ceiling it grows to. */
-private const val FORUM_COMPOSER_HEIGHT = 96
-private const val FORUM_COMPOSER_MAX = 240
+private const val FORUM_COMPOSER_HEIGHT = 56
+private const val FORUM_COMPOSER_MAX = 180
 
 /** How long the box takes to arrive, before the keyboard is asked for. */
 private const val FORUM_COMPOSER_APPEAR_MS = 260L
@@ -499,7 +499,7 @@ fun ForumHomeScreen(
     var forumStep by remember { mutableIntStateOf(-1) }
     LaunchedEffect(overview) {
         val loaded = overview ?: return@LaunchedEffect
-        if (!forumTutorialComplete && forumStep < 0) {
+        if (!forumTutorialComplete && forumStep < 0 && forumSteps.isEmpty()) {
             forumSteps = forumTutorialSteps(
                 isSignedIn = isSignedIn,
                 hasCategories = loaded.categories.isNotEmpty(),
@@ -1403,16 +1403,24 @@ fun ForumThreadScreen(
 
     val reactTo: (ForumReply, String) -> Unit = { reply, kind ->
         scope.launch {
-            react(reply.id, kind).onSuccess { state ->
-                holder.thread = holder.thread?.with(
-                    reply.copy(
-                        likes = state.likes,
-                        dislikes = state.dislikes,
-                        agrees = state.agrees,
-                        myReaction = state.mine
+            react(reply.id, kind)
+                .onSuccess { state ->
+                    holder.thread = holder.thread?.with(
+                        reply.copy(
+                            likes = state.likes,
+                            dislikes = state.dislikes,
+                            agrees = state.agrees,
+                            myReaction = state.mine
+                        )
                     )
-                )
-            }
+                }
+                .onFailure { failure ->
+                    Toast.makeText(
+                        context,
+                        failure.message ?: tNow("প্রতিক্রিয়া দেওয়া যায়নি।"),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
         }
     }
 
@@ -4058,7 +4066,6 @@ private fun ForumReplyLauncher(onClick: () -> Unit) {
     val tokens = LocalEditorialTokens.current
     Box(
         modifier = Modifier
-            .fillMaxWidth()
             .navigationBarsPadding()
             .padding(
                 start = EditorialSpace.gutter,

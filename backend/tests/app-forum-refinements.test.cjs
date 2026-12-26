@@ -391,9 +391,9 @@ test('the reply box is a strip at the bottom of the thread', async (t) => {
   });
 
   await t.test('it starts small, not the height of a page', () => {
-    assert.match(FORUM_SCREENS, /private const val FORUM_COMPOSER_HEIGHT = 96/,
+    assert.match(FORUM_SCREENS, /private const val FORUM_COMPOSER_HEIGHT = 56/,
       'a reply is usually a line or two');
-    assert.match(FORUM_SCREENS, /private const val FORUM_COMPOSER_MAX = 240/,
+    assert.match(FORUM_SCREENS, /private const val FORUM_COMPOSER_MAX = 180/,
       'and it stops growing well before the thread does');
     const composer = screen('ForumReplyComposer');
     assert.match(composer, /editorHeight = FORUM_COMPOSER_HEIGHT/);
