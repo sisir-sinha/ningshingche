@@ -1,5 +1,6 @@
 package com.ningshingche.app.ui.components
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -28,6 +29,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.ningshingche.app.ui.editorial.LocalEditorialTokens
 import com.ningshingche.app.ui.theme.Kalpurush
 import com.ningshingche.app.ui.i18n.tNow
 
@@ -60,6 +62,7 @@ fun AccountHeaderButton(
                     modifier = Modifier
                         .size(32.dp)
                         .clip(CircleShape)
+                        .border(1.5.dp, LocalEditorialTokens.current.accent, CircleShape)
                         .testTag("header_profile_picture")
                 )
             } else {
