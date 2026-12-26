@@ -86,10 +86,13 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 অফলাইন,Offline
 অফলাইন ক্যাশ সিঙ্ক ও পরিষ্কার করুন,Sync and clear the offline cache
 অফলাইন ক্যাশে {1}টি প্রবন্ধ,{1} articles in the offline cache
+অফলাইন ডাউনলোড,Offline download
 অফলাইনে পড়ার জন্য সংরক্ষিত লেখা,Texts saved to read offline
 অফলাইনে সংরক্ষিত,Saved offline
 অবদান পয়েন্ট,Contribution points
+অবদানকারী,Contributor
 অবদানকারীর তালিকা ও আপনার নিজের পয়েন্ট দেখতে সাইন ইন করুন।,Sign in to see the contributor list and your own points.
+"অশালীন ভাষা, গালিগালাজ ও কুরুচিপূর্ণ মন্তব্য","Abusive language, slang and rude comments"
 অশ্লীল বা যৌন স্পষ্ট,Sexual or explicit content
 "অস্থায়ী ইমেইল ঠিকানা দিয়ে অ্যাকাউন্ট খোলা যায় না। Gmail, Yahoo, Outlook বা নিজের ডোমেইনের ঠিকানা দিন।","A temporary email address cannot be used for an account. Use Gmail, Yahoo, Outlook, or a domain of your own."
 "অস্থায়ী ইমেইল দিয়ে অ্যাকাউন্ট খোলা যায় না। Gmail, Yahoo বা নিজের ডোমেইন ব্যবহার করুন।","A temporary email cannot be used for an account. Use Gmail, Yahoo, or a domain of your own."
@@ -111,13 +114,18 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 অ্যাপ ছাড়া অনুরোধ করুন (ওয়েব পেজ),Request deletion without the app (web page)
 অ্যাপ থিম নির্বাচন,Choose the app theme
 অ্যাপ সংস্করণ ও সাইট হালনাগাদ,App version and site updates
+অ্যাপটি ব্যবহার করতে হলে নিচের নীতিগুলো পড়ে সম্মত হতে হবে।,"To use the app, read and agree to the policies below."
 অ্যাপে MP3 সংরক্ষণ,Save MP3 in the app
 অ্যাপের ভাষা — বদলাতে টিপুন,App language — tap to change
 অ্যালবাম,Album
+অ্যালবাম পাতায় সব ট্র্যাকের তালিকা পাবেন — যেকোনোটিতে ট্যাপ করে শুনুন।,The album page lists every track — tap any of them to listen.
+অ্যালবামের ট্র্যাক,Album tracks
+অ্যালবামের নামে ট্যাপ করলে অ্যালবামের পাতা খুলবে।,Tapping the album name opens the album page.
 আগস্ট,August
 আগেই অ্যাকাউন্ট আছে? সাইন ইন করুন,Already have an account? Sign in
 আগের কাজ,Earlier work
 আগের গান,Earlier songs
+আগের গানে ফিরতে এই বাটন চাপুন।,Press this button to go back to the previous song.
 আগের ছবি,Earlier photos
 আগের পৃষ্ঠা,Previous page
 আগের বার্তা লোড করুন,Load earlier messages
@@ -145,9 +153,14 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 আবার চেষ্টা করুন,Try again
 আবার লিখুন,Type it again
 আমাদের অনুসরণ করুন,Follow us
+"আমাদের ভাষা, ইতিহাস আর ঐতিহ্যের আর্কাইভ — প্রজন্ম থেকে প্রজন্মে ছড়িয়ে দিন।","An archive of our language, history and heritage — pass it from generation to generation."
 আমাদের সম্পর্কে,About us
 আমার ড্যাশবোর্ড,My dashboard
 আমার সম্পর্কে,About me
+আমি Account Deletion Policy বুঝেছি — চাইলে অ্যাকাউন্ট যেকোনো সময় মুছে ফেলা যাবে,I understand the Account Deletion Policy — I can delete my account at any time
+আমি Community Guidelines মেনে চলব,I will follow the Community Guidelines
+আমি Privacy Policy পড়েছি ও সম্মত আছি,I have read and agree to the Privacy Policy
+আমি Terms of Service মেনে চলতে সম্মত আছি,I agree to follow the Terms of Service
 আমি ব্যবহারের শর্তাবলি এবং কমিউনিটি নির্দেশিকা পড়েছি এবং সম্মত হচ্ছি।,I have read and agree to the Terms of Use and Community Guidelines.
 আরও,More
 আরও {1} টি উত্তর — সব উত্তর দেখুন চাপুন,{1} more answers — tap to see all the answers
@@ -155,6 +168,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 আরও দেখুন ({1}),See more ({1})
 আরও লোড করুন,Load more
 আরতী,Arati
+আর্কাইভ,Archive
 আলোচনা,Discussion
 আলোচনা {1},Discussion {1}
 আলোচনা {1} · উত্তর {2},Discussion {1} · {2} answers
@@ -173,6 +187,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 "আসল কালো, রাতের পড়ার জন্য","True black, for reading at night"
 ইংরেজি,English
 ইতিহাস,History
+ইন্টারনেট ছাড়া শুনতে এই বাটনে গানটি ডাউনলোড করে রাখুন।,"To listen without internet, download this song with this button."
 ইন্টারনেট সংযোগ নেই।,There is no internet connection.
 ইন্টারনেট সংযোগ নেই। সংরক্ষিত আর্কাইভ দেখানো হচ্ছে।,There is no internet connection. Showing the saved archive.
 ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না। আবার চেষ্টা করুন।,No internet connection. Try again.
@@ -203,6 +218,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 উত্তরসমূহ (৩),Answers (3)
 উপর-নিচ স্ক্রল করে পুরো বই পড়ুন।,Scroll up and down to read the whole book.
 উপরে যান,Go to top
+উপরের মেনু থেকে গানের বিবরণ ও প্লেলিস্টের অপশন পাবেন।,From the menu above you can see the song details and playlist options.
 উৎসব,Festival
 উৎসবের শুভেচ্ছা,Festive greetings
 এই {1}-এ কোনো গান নেই।,There are no songs in this {1}.
@@ -212,6 +228,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 এই উত্তরটি রিপোর্ট করুন,Report this answer
 এই কী-টি ইমেজবিবি ব্লক করেছে (অ্যাকাউন্ট নিষিদ্ধ)। api.imgbb.com থেকে নতুন কী নিয়ে .env-এ দিন।,This key has been blocked by ImgBB (the account is banned). Get a new key at api.imgbb.com and put it in .env.
 এই গানের অডিও ফাইল নেই।,This song has no audio file.
+এই গানের ভিডিও থাকলে এই বাটনে ভিডিও চালু হবে; আবার চাপলে অডিওতে ফিরবেন।,"If this song has a video, this button plays it; press again to return to audio."
 এই গানের লিরিক এখনো যোগ করা হয়নি।,The lyrics of this song have not been added yet.
 এই ডিভাইসে কোনো Google অ্যাকাউন্ট পাওয়া যায়নি। একটি Google অ্যাকাউন্ট যোগ করে আবার চেষ্টা করুন।,No Google account was found on this device. Add a Google account and try again.
 এই ডিভাইসে সংরক্ষিত MP3,MP3 saved on this device
@@ -219,6 +236,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 এই পৃষ্ঠা ছাড়বেন?,Leave this page?
 এই প্রবন্ধে কোনো বিষয়বস্তু পাওয়া যায়নি।,No content was found in this article.
 এই বইয়ের পিডিএফ লিংক নেই।,This book has no PDF link.
+এই বার ধরে টেনে গানের যেকোনো জায়গায় যেতে পারেন।,Drag this bar to jump anywhere in the song.
 এই বিভাগ পাওয়া যায়নি।,This category was not found.
 এই বিভাগে এখনো কোনো আলোচনা হয়নি।,There is no discussion in this category yet.
 এই বিভাগের আলোচনাগুলো,The discussions in this category
@@ -257,10 +275,13 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 এখনো ফোরামে কিছু লেখা হয়নি।,Nothing has been written in the forum yet.
 এখানে কোনো প্রবন্ধ পাওয়া যায়নি।,No article was found here.
 এগুলোও পড়ুন,Read these too
+এড়িয়ে যান,Skip
 এপ্রিল,April
 এভাবে প্রকাশিত হবে,It will appear like this
 এমপি৩ ফাইল নির্বাচন করুন।,Choose an MP3 file.
+"এরপর কোন কোন গান বাজবে, এখানে দেখুন ও বদলান।",See and change what's queued up next here.
 এলাহান বরিক,এলাহান বরিক
+ঐতিহ্য,Heritage
 ঐতিহ্যবাহী,Traditional
 ওয়েবসাইট (ঐচ্ছিক),Website (optional)
 কনটেন্ট জমা দেওয়ার আগে অনুগ্রহ করে আমাদের ব্যবহারের শর্তাবলি এবং কমিউনিটি নির্দেশিকা পড়ুন।,"Before submitting content, please read our Terms of Use and Community Guidelines."
@@ -275,9 +296,12 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 কভার ছবি সরান,Remove the cover photo
 কম দেখান,Show less
 কমা বা ট্যাব চাপলে চিপ হবে,Press comma or Tab to make a chip
+কয়েক ধাপে প্লেয়ারের সব বাটন চিনে নিন — যেকোনো ধাপে এড়িয়ে যেতে পারেন।,Learn every player button in a few steps — you can skip at any step.
 কাউকে ব্লক করা নেই।,No blocked users.
+"কাউকে হয়রানি, অপমান বা হেয় করা","Harassing, insulting or humiliating anyone"
 কাটা লেখা,Strikethrough
 কার্যক্রম,Activity
+কিউ,Queue
 কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।,Something went wrong. Try again.
 কিছু তথ্য লোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।,Some information could not be loaded. Check your connection and try again.
 কী সমস্যা?,What is wrong?
@@ -308,6 +332,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 ক্যাশ খালি করা হয়েছে এবং তথ্য হালনাগাদ করা হয়েছে,The cache was cleared and the data updated
 খোঁজার ফলাফল,Search results
 "গরম কাগজ আর মাটির রঙ, দীর্ঘ পড়ার জন্য","Warm paper and clay tones, for long reading"
+গাইড ও টিউটোরিয়াল,Guides & tutorials
 গান,Songs
 গান {1},Song {1}
 গান {1}টি,{1} songs
@@ -321,7 +346,10 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 গান বাজানো যায়নি। ফাইল লিংক যাচাই করুন।,The song could not be played. Check the file link.
 গান ভিউ,Song views
 গান যোগ,Add a song
+"গান শুনুন, প্লেলিস্ট বানান, লিরিক্স দেখুন — আর পছন্দের গান অফলাইনে সংরক্ষণ করুন।","Listen to songs, make playlists, follow the lyrics — and save favourites for offline listening."
 "গান, শিল্পী, অ্যালবাম, ধরন…","Song, artist, album, genre…"
+গানের কথা পড়তে এই বাটন চাপুন।,Press this button to read the lyrics.
+গানের তথ্য,Song info
 গানের ফাইল পাওয়া যায়নি।,The song file was not found.
 গানের ফাইল লিংক নেই।,The song has no file link.
 গানের বিবরণ,Song details
@@ -340,8 +368,9 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 চাকা ঘুরিয়ে নিজের অ্যাকসেন্ট বেছে নিন,Turn the wheel to pick your own accent
 "চাকা ঘুরিয়ে রঙ, কেন্দ্র থেকে দূরে টেনে গাঢ়তা — দুটোই এক আঙুলে।","Turn the wheel for the colour, pull away from the centre for depth — both with one finger."
 চালান,Play
+চালান / বিরতি,Play / pause
 চালিয়ে যান,Continue
-চালু করে শেষ করুন,Turn it on and finish
+চালিয়ে যেতে সবগুলো নীতিতে সম্মত হতে হবে।,You must agree to every policy to continue.
 চোখে-আরাম,Eye comfort
 ছবি,Photos
 ছবি ImgBB-তে আপলোড হবে; না দিলেও আলোচনা খোলা যাবে।,The photo uploads to ImgBB; you can still open the discussion without one.
@@ -358,11 +387,13 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 ছবি লোড করা যায়নি,The photo could not be loaded
 ছবি শেয়ার করুন,Share the photo
 ছবি সংরক্ষণ যায়নি।,The photo could not be saved.
+ছবিতে ডাবল-ট্যাপ,Double-tap the artwork
 ছবির আকার ৩২ মেগাবাইটের বেশি হতে পারবে না (Image exceeds 32MB),The photo cannot be larger than 32 MB (image exceeds 32MB)
 ছবির আকার ৩২ মেগাবাইটের বেশি হতে পারবে না।,The image must be no larger than 32 MB.
 ছবির আকার ৩২ মেগাবাইটের বেশি হতে পারে না।,The photo cannot be larger than 32 MB.
 ছবির ঠিকানা পাওয়া যায়নি।,No address for the photo was found.
 ছবির ফাইল পড়া যাচ্ছে না (Cannot read image file),The photo file cannot be read (cannot read image file)
+"ছবির বাম দিকে ডাবল-ট্যাপ করলে ৫ সেকেন্ড পেছনে, ডান দিকে করলে ৫ সেকেন্ড সামনে যাবে।","Double-tap the left side of the artwork to go back 5 seconds, the right side to go forward 5 seconds."
 ছেড়ে দিলে ছোট হয়ে যাবে,Release to make it smaller
 ছোট করুন,Smaller
 জনপ্রিয়,Popular
@@ -371,12 +402,14 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 জমা দেওয়ার আগে বর্তমান ব্যবহারের শর্তাবলিতে সম্মতি দিন।,Please accept the current Terms of Use before submitting.
 জানু,Jan
 জানুয়ারি,January
+জায়গা বদলানো,Seeking
 জীবনী,Biography
 জুন,June
 জুম করতে দুই আঙুল ব্যবহার করুন,Use two fingers to zoom
 জুম রিসেট করতে ট্যাপ করুন,Tap to reset the zoom
 জুলাই,July
 জেলা / দেশ (ঐচ্ছিক),District / country (optional)
+টিউটোরিয়াল শেষ। শুভ শ্রবণ!,Tutorial finished. Happy listening!
 ট্যাগসমূহ,Tags
 "ঠান্ডা কাগজ, ইন্ডিগো আর সোনালি","Cool paper, indigo and gold"
 ঠার,Language
@@ -429,8 +462,10 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 ধরন,Genre
 ধরন / ক্যাটাগরি,Genre / category
 ধর্ম,Religion
+ধাপ {1} / {2},Step {1} / {2}
 ধ্রুমেল,Dhrumel
 ন,N
+নগ্ন বা অশ্লীল ছবি ও কনটেন্ট আপলোড করা,Uploading nude or obscene images and content
 নতুন PDF বই,New PDF books
 নতুন PDF বই প্রকাশিত হলে,When a new PDF book is published
 নতুন অ্যাকাউন্ট খুলুন,Create a new account
@@ -490,6 +525,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 নিজের সম্পর্কে সংক্ষিপ্ত পরিচিতি লিখুন।,Write a short introduction about yourself.
 নিবন্ধিত পাঠক,Registered readers
 নিবন্ধিত ভিউ,Registered views
+নির্দিষ্ট সময় পর গান নিজে থেকে বন্ধ হবে — ঘুমানোর আগে দারুণ।,The song stops by itself after the set time — great before sleep.
 নির্বাচিত প্রবন্ধ,Featured articles
 নির্বাচিত ফাইলটি কোনো বৈধ ছবি নয় (Not an image). Type: {1},The chosen file is not a valid image (not an image). Type: {1}
 নির্বাচিত লেখা,Featured writing
@@ -516,6 +552,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 পরে সেটিংস থেকে ভাষা বদলাতে পারবেন।,You can change the language later in the settings.
 পরের কাজ,Redo
 পরের গান,Next song
+পরের গানে যেতে এই বাটন চাপুন।,Press this button to go to the next song.
 পরের ছবি,Next photo
 পরের পৃষ্ঠা,Next page
 পর্যালোচনা,Review
@@ -569,6 +606,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 প্রকাশের তারিখ (YYYY-MM-DD),Publication date (YYYY-MM-DD)
 প্রতিক্রিয়া,Reaction
 প্রত্যাখ্যাত,Rejected
+প্রথম ইনস্টলের গাইডটি আবার চালান,Replay the first-install guide
 প্রথম নাম,First name
 প্রথম মন্তব্যটি আপনিই লিখুন।,Be the first to write a comment.
 প্রথমবার খুললে সাইন-ইন প্রয়োজন। তারপর বিজ্ঞপ্তি চালু করতে পারবেন।,Signing in is needed the first time you open it. After that you can turn on notifications.
@@ -585,6 +623,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 প্রবন্ধ যোগ,Add an article
 প্রবন্ধ রিপোর্ট করুন,Report article
 প্রবন্ধ সংরক্ষণ হয়েছে,The article was saved
+"প্রবন্ধ, গল্প, কবিতা আর বই — বিষ্ণুপ্রিয়া মণিপুরি সাহিত্যের বিশাল সংগ্রহ পড়ুন, বুকমার্ক করুন, শুনুনও।","Essays, stories, poems and books — read, bookmark and listen to a vast collection of Bishnupriya Manipuri literature."
 প্রবন্ধটি পাওয়া যায়নি।,The article was not found.
 প্রবন্ধের অবস্থা,Article status
 প্রবন্ধের ছবি,Article photo
@@ -601,6 +640,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 প্রোফাইল ছবি (ঐচ্ছিক),Profile photo (optional)
 প্রোফাইল ছবি আপডেট হয়েছে।,The profile photo was updated.
 প্রোফাইল ছবি আপলোড করুন।,Upload a profile photo.
+প্রোফাইল থেকে শিল্পীর সব গান একসাথে শুনতে পারবেন।,From the profile you can listen to all of the artist's songs.
 প্রোফাইল লোড হয়নি।,The profile did not load.
 প্রোফাইল সংরক্ষণ করুন,Save the profile
 প্রোফাইল সংরক্ষণ যায়নি ({1})।,Could not save the profile ({1}).
@@ -610,7 +650,9 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 প্রোফাইল সম্পাদনা,Edit the profile
 প্রোফাইল সম্পূর্ণ করুন।,Complete your profile.
 প্রোফাইলে যান,Go to the profile
+প্লেয়ার খুলে ধাপে ধাপে সব বাটন দেখানো হবে,Opens the player and shows every button step by step
 প্লেয়ার চালু হয়নি। আবার চেষ্টা করুন।,The player did not start. Try again.
+প্লেয়ার টিউটোরিয়ালে স্বাগতম,Welcome to the player tutorial
 প্লেলিস্ট,Playlist
 প্লেলিস্ট তৈরি করতে উপরের + চাপুন।,Press the + above to create a playlist.
 প্লেলিস্টে যোগ করুন,Add to the playlist
@@ -645,6 +687,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 ফোরাম · উত্তর,Forum · answers
 ফোরাম লোড হয়নি।,The forum did not load.
 ফোরামে আপনার কাজ,Your work in the forum
+"ফোরামে আলোচনা করুন, লেখকদের অনুসরণ করুন, নিজের লেখা প্রকাশ করুন।","Discuss in the forum, follow writers, and publish your own writing."
 ফোরামে এখনো কোনো আলোচনা নেই।,There is no discussion in the forum yet.
 ফোরামে যান,Go to the forum
 ফোরামের হিসাব লোড হচ্ছে…,Loading the forum totals…
@@ -741,6 +784,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 ভিডিও চালান,Play the video
 ভিডিও দেখুন,Watch the video
 ভুমিকা,Introduction
+ভুল তথ্য বা গুজব ছড়ানো,Spreading misinformation or rumours
 ভূমিকা,Introduction
 মডারেটর,Moderator
 মণিপুরী ব্যান্ড,Manipuri band
@@ -755,8 +799,10 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 মন্তব্য পাঠানি ইল। পর্যালোচনার পর প্রকাশ অইতই।,The comment was sent. It appears after review.
 মন্তব্য পাঠানো হচ্ছে...,Sending the comment...
 মন্তব্য প্রকাশিত হয়েছে,The comment is published
+মাঝখানের বড় বাটনটি গান চালু ও বন্ধ করে।,The big middle button plays and pauses the song.
 মার্চ,March
 মিউজিক,Music
+মিউজিক প্লেয়ার টিউটোরিয়াল,Music player tutorial
 মিথ্যা তথ্য,False information
 মিনিট,Minutes
 মুছুন,Clear
@@ -772,6 +818,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 মোট পয়েন্ট,Total points
 মোট ভিউ,Total views
 মোটা,Bold
+যা সম্পূর্ণ নিষিদ্ধ,Strictly prohibited
 যাচাইকৃত,Verified
 যাচাইকৃত লেখক,Verified writer
 যান,Go
@@ -803,8 +850,10 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 লাইনের ফাঁক (Line Spacing),Line spacing
 লাইভ প্রিভিউ (কালপুরুষ ফন্ট):,Live preview (Kalpurush font):
 লিরিক,Lyrics
+লিরিক্স,Lyrics
 লেখক,Writer
 লেখক / সম্পাদক,Author / editor
+লেখক পরিচিতি,Author profiles
 লেখক • নিংশিং চে,Writer • Ningshing Che
 লেখকবৃন্দ,Writers
 লেখকের রচনাবলী,The author's works
@@ -819,6 +868,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 লেখা সম্পাদকীয় পর্যালোচনার পর প্রকাশিত হবে। শিরোনাম ও মূল লেখা জমা দেওয়া পর্যন্ত সংরক্ষিত থাকবে।,The writing is published after editorial review. The title and the body stay saved until they are submitted.
 লোকগীতি,Folk songs
 লোড হচ্ছে…,Loading…
+শর্তাবলি ও নীতিমালা,Terms & policies
 শর্তাবলিতে সম্মতি সংরক্ষণ করা যায়নি।,Your agreement could not be saved on this device.
 শর্তাবলী,Terms
 শাফেল,Shuffle
@@ -831,6 +881,9 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 শিরোনামহীন,Untitled
 শিরোনামহীন আলোচনা,Untitled discussion
 শিল্পী,Artist
+শিল্পীর নামে ট্যাপ করলে তার প্রোফাইল খুলবে।,Tapping the artist's name opens their profile.
+শিল্পীর প্রোফাইল,Artist profile
+শিল্পীর সব গান,All of the artist's songs
 শিশু,Children
 শীর্ষ উত্তর,Top answer
 শুধু ছবি ও পিডিএফ ফাইল যুক্ত করা যাবে।,Only photo and PDF files can be attached.
@@ -842,6 +895,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 শেয়ার করুন,Share
 শেষ {1} দিন,Last {1} days
 শেষ উত্তর,Last answer
+শেষ করুন,Finish
 শেষ ছয় মাসে কোনো কার্যক্রম নেই।,No activity in the last six months.
 শেষ ৬ মাস,Last 6 months
 শেষ ৬ মাসে মোট {1}টি,{1} in all in the last 6 months
@@ -865,16 +919,19 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 সংস্করণ ১.০.০ (অফিশিয়াল সংস্করণ),Version 1.0.0 (official release)
 সংস্কৃতি,Culture
 সংস্কৃতি ও উৎসব,Culture and festivals
+সংস্কৃতি ও ঐতিহ্য,Culture & heritage
 সকল PDF,All PDFs
 সকল কন্টেন্ট তৈরি ও সম্পাদনার অনুমতি,Permission to create and edit all content
 "সকল ক্ষমতা, সেটিংস ও মুছে ফেলার পূর্ণ নিয়ন্ত্রণ","Full control of every power, the settings and deletion"
 সঙ্গীত,Music
+সঙ্গীতের জগৎ,The world of music
 সঠিক ইমেইল ঠিকানা লিখুন।,Enter a correct email address.
 সঠিক ইমেইল দিন অথবা ঐচ্ছিক ঘরটি খালি রাখুন।,"Enter a correct email, or leave the optional field empty."
 সব,All
 সব উত্তর দেখুন ({1}),See all the answers ({1})
 সব গান,All songs
 সব চালান,Play all
+সব তৈরি!,All set!
 সব দেখুন,See all
 সব বিজ্ঞপ্তি,All notifications
 সব ভিডিও,All videos
@@ -891,7 +948,10 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 সম্পাদনা,Edit
 সম্পাদনা সংরক্ষণ হয়নি।,The edit was not saved.
 সম্পূর্ণ ব্যবহারের শর্তাবলি পড়ুন,Read the full Terms of Use
+সম্প্রদায়,Community
+সম্প্রদায়ের আড্ডা,Community space
 সম্মত ও চালিয়ে যান,Agree and continue
+সম্মত হয়ে শুরু করুন,Agree & start
 সম্মতি দিলেও প্রবন্ধটি সঙ্গে সঙ্গে প্রকাশিত হবে না; সম্পাদকীয় অনুমোদন প্রয়োজন।,Accepting does not publish the article immediately; editorial approval is still required.
 সম্মতি সংরক্ষিত। জমা দিতে আবার চাপুন।,Agreement saved. Tap submit again to send.
 সরাত,Sarat
@@ -917,6 +977,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 সার্ভার ত্রুটি ({1}),Server error ({1})
 সার্ভার প্রবন্ধটি গ্রহণ করেনি। প্রশাসকের সঙ্গে যোগাযোগ করুন।,The server did not accept the article. Contact the administrator.
 সাহিত্য,Literature
+সাহিত্যের ভান্ডার,A treasure of literature
 সিঙ্ক সম্পন্ন: অফলাইন আর্কাইভ প্রস্তুত।,Sync complete: the offline archive is ready.
 সিস্টেম,System
 সিস্টেম আপডেট,System update
@@ -935,8 +996,10 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 স্ক্রল দৃশ্য  ·  চিমটি করে জুম,Scroll view  ·  pinch to zoom
 স্ক্রল হ্যান্ডেল,Scroll handle
 স্ক্রিন জ্বালিয়ে রাখুন,Keep the screen on
+স্প্যাম ও অযাচিত বিজ্ঞাপন পোস্ট করা,Posting spam and unwanted advertising
 স্প্যাম বা বিজ্ঞাপন,Spam or advertising
 "স্প্যাম, বিজ্ঞাপন, ছদ্মবেশ বা প্রতারণামূলক তথ্য ছড়ানো যাবে না।","Do not post spam, advertising, impersonation, or deceptive information."
+স্বাগত টিউটোরিয়াল আবার দেখুন,Replay the welcome tutorial
 স্বাগতম। অ্যাকাউন্ট খুলুন অথবা Google দিয়ে প্রবেশ করুন।,"Welcome. Create an account, or sign in with Google."
 স্বাভাবিক আকারে ফিরতে দুই আঙুল টেনে ছোট করুন,Pinch in with two fingers to go back to the normal size
 স্মারক,Memorial
@@ -950,6 +1013,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 হয়রানি বা বুলিং,Harassment or bullying
 "হয়রানি, হুমকি বা কারো ব্যক্তিগত তথ্য অনুমতি ছাড়া প্রকাশ করা যাবে না।","No harassment, no threats, and no publishing anyone's private information without their permission."
 হাব্বি মন্তব্যহানি,All comments
+হার্ট বাটনে ট্যাপ করলে গানটি পছন্দের তালিকায় যাবে।,Tapping the heart button adds the song to your favourites.
 হোলি কীর্তন,Holi kirtan
 হ্যাঁ,Yes
 ১–{1},1–{1}

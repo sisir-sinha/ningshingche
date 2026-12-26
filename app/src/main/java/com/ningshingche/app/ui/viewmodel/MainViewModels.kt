@@ -549,6 +549,32 @@ class SettingsViewModel(
         }
     }
 
+    /**
+     * The onboarding consent screen: every policy box was explicitly checked
+     * there. Recorded locally for this account (or this installation) and,
+     * when signed in, on the server through the same acceptance the posting
+     * gate already requires. A server failure (offline) never blocks entry:
+     * the local record stands, and the server copy is written by the existing
+     * terms flow the next time the reader posts.
+     */
+    fun acceptOnboardingPolicies(onDone: () -> Unit = {}) {
+        val version = com.ningshingche.app.ui.components.TERMS_VERSION
+        val accountId = currentUser.value?.id
+        viewModelScope.launch {
+            preferencesRepository.acceptTerms(version, accountId)
+            preferencesRepository.markPoliciesAccepted(version)
+            if (accountId != null) {
+                runCatching { supabaseClient.acceptCurrentTerms() }
+            }
+            onDone()
+        }
+    }
+
+    /** Settings replay: the player tutorial runs again next time it opens. */
+    fun replayMusicTutorial() {
+        viewModelScope.launch { preferencesRepository.resetMusicTutorial() }
+    }
+
     fun clearCache() {
         viewModelScope.launch {
             articleRepository.clearAllCache()

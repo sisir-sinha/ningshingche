@@ -238,14 +238,20 @@ fun WelcomeLoginScreen(
 fun WelcomeNotificationsScreen(
     viewModel: SettingsViewModel,
     onFinished: () -> Unit,
-    finishLabel: String = tNow("বিজ্ঞপ্তি চালু করুন")
+    finishLabel: String = tNow("বিজ্ঞপ্তি চালু করুন"),
+    /**
+     * False inside the first-run flow now that consent is the final step:
+     * finishing here only advances to it, and the consent screen is what
+     * completes onboarding. Standalone callers keep the old behaviour.
+     */
+    completeOnFinish: Boolean = true
 ) {
     val context = LocalContext.current
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) {
         viewModel.toggleNotificationsEnabled(true)
-        viewModel.completeOnboarding(onFinished)
+        if (completeOnFinish) viewModel.completeOnboarding(onFinished) else onFinished()
     }
 
     fun finishOnboarding(enable: Boolean) {
@@ -260,7 +266,7 @@ fun WelcomeNotificationsScreen(
                 return
             }
         }
-        viewModel.completeOnboarding(onFinished)
+        if (completeOnFinish) viewModel.completeOnboarding(onFinished) else onFinished()
     }
 
     Column(

@@ -203,7 +203,14 @@ data class ReaderPreferences(
      */
     val termsAccepted: Boolean = false,
     /** The terms version that was accepted, so a rewrite can be asked about again. */
-    val termsAcceptedVersion: String = ""
+    val termsAcceptedVersion: String = "",
+    /**
+     * True once the first-time music player tutorial has been finished or
+     * skipped. Reset from Settings to replay it.
+     */
+    val musicTutorialComplete: Boolean = false,
+    /** The policy bundle version accepted on the onboarding consent screen. */
+    val policiesAcceptedVersion: String = ""
 )
 
 data class ArticleComment(

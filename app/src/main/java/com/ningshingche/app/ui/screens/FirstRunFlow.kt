@@ -22,30 +22,32 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.ningshingche.app.data.model.ContentLanguage
 import com.ningshingche.app.ui.viewmodel.SettingsViewModel
-import com.ningshingche.app.ui.i18n.t
+import com.ningshingche.app.ui.i18n.tNow
 
-/** Steps in [FirstRunFlow]: language, sign-in, notifications. */
-const val FIRST_RUN_STEPS = 3
+/** Steps in [FirstRunFlow]: language, feature tour, sign-in, notifications, consent. */
+const val FIRST_RUN_STEPS = 5
 
 /**
- * The first-install experience, as one flow with three steps.
+ * The first-install experience, as one flow with five steps.
  *
- * The three questions a new reader has to answer — which language to read in,
- * whether to sign in, whether to allow notifications — used to be separate
- * screens reached one after another, each with its own button wording. They are
- * steps here: one screen at a time, a single Next at the bottom of each, and the
- * last button finishes the flow and opens the reader.
+ * The questions a new reader has to answer — which language to read in,
+ * what this app is, whether to sign in, whether to allow notifications, and
+ * finally the policies they are entering under — are steps here: one screen
+ * at a time, a single Next at the bottom of each step that has one, and the
+ * last step is the consent screen, which cannot be skipped: every policy
+ * box must be ticked before the start button enables (see
+ * [ConsentPoliciesScreen]). Accepting there records the consent (locally
+ * per account and, when signed in, on the server) and completes onboarding.
  *
- * A row of dots at the top says how many steps are left, and the steps keep
- * their own layouts and wording (see [LanguageSetupScreen], [WelcomeLoginScreen]
- * and [WelcomeNotificationsScreen]); only the button labels change, so each one
- * reads as a step rather than a place.
+ * A row of segments at the top says how many steps are left, and the steps
+ * keep their own layouts and wording (see [LanguageSetupScreen],
+ * [FeatureWalkthroughScreen], [WelcomeLoginScreen],
+ * [WelcomeNotificationsScreen] and [ConsentPoliciesScreen]).
  *
- * Finish lands on the notification step, which is the last thing asked: enabling
- * there also triggers the Android permission dialog, and declining still
- * completes the flow. The reader is never stuck here — the flag that closes the
- * flow (`ReaderPreferences.onboardingComplete`) is set either way, and every one
- * of these choices stays editable in Settings afterwards.
+ * The reader is never stuck before the last step — every earlier step can
+ * be skipped — and every choice stays editable in Settings afterwards:
+ * language, notifications, and a replay of both this flow and the music
+ * player tutorial live there.
  */
 @Composable
 fun FirstRunFlow(
@@ -68,20 +70,35 @@ fun FirstRunFlow(
                 selected = selected,
                 onSelect = onSelectLanguage,
                 onContinue = { step = 1 },
-                continueLabel = t("পরবর্তী")
+                continueLabel = tNow("পরবর্তী")
             )
 
-            1 -> WelcomeLoginScreen(
-                viewModel = viewModel,
-                onSignedIn = { step = 2 },
-                onSkip = { step = 2 },
-                skipLabel = t("সাইন-ইন ছাড়া পরবর্তী")
+            1 -> FeatureWalkthroughScreen(
+                onFinishedWalkthrough = { step = 2 }
             )
 
-            else -> WelcomeNotificationsScreen(
+            2 -> WelcomeLoginScreen(
                 viewModel = viewModel,
-                onFinished = onFinished,
-                finishLabel = t("চালু করে শেষ করুন")
+                onSignedIn = { step = 3 },
+                onSkip = { step = 3 },
+                skipLabel = tNow("সাইন-ইন ছাড়া পরবর্তী")
+            )
+
+            3 -> WelcomeNotificationsScreen(
+                viewModel = viewModel,
+                // Consent is the final step now: finishing here only advances
+                // to it; completing onboarding is the consent screen's job.
+                onFinished = { step = 4 },
+                finishLabel = tNow("পরবর্তী"),
+                completeOnFinish = false
+            )
+
+            else -> ConsentPoliciesScreen(
+                onAcceptAll = {
+                    viewModel.acceptOnboardingPolicies {
+                        viewModel.completeOnboarding(onFinished)
+                    }
+                }
             )
         }
 
@@ -96,7 +113,7 @@ fun FirstRunFlow(
     }
 }
 
-/** The three dots: filled up to the current step, wider for the step in hand. */
+/** The step segments: filled up to the current step, wider for the step in hand. */
 @Composable
 private fun FirstRunStepDots(current: Int, total: Int, modifier: Modifier = Modifier) {
     Row(

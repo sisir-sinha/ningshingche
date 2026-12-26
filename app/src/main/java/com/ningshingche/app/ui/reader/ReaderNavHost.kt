@@ -822,7 +822,12 @@ fun EditorialReaderApp(
                 SettingsScreen(
                     viewModel = settingsViewModel,
                     onBackClick = { navController.popBackStack() },
-                    onBlockedUsers = { navController.navigate(ReaderRoute.BlockedUsers) }
+                    onBlockedUsers = { navController.navigate(ReaderRoute.BlockedUsers) },
+                    onReplayOnboarding = { navController.navigate(ReaderRoute.FirstRun) },
+                    onReplayMusicTutorial = {
+                        settingsViewModel.replayMusicTutorial()
+                        app.musicController.expand()
+                    }
                 )
             }
 
@@ -1364,7 +1369,11 @@ fun EditorialReaderApp(
         controller = app.musicController,
         onArtistClick = { navController.navigate(ReaderRoute.musicArtist(it)) },
         onAlbumClick = { navController.navigate(ReaderRoute.musicAlbum(it)) },
-        onGenreClick = { navController.navigate(ReaderRoute.musicGenre(it)) }
+        onGenreClick = { navController.navigate(ReaderRoute.musicGenre(it)) },
+        musicTutorialComplete = readerPreferences.musicTutorialComplete,
+        onMusicTutorialFinished = {
+            coroutineScope.launch { app.preferencesRepository.markMusicTutorialComplete() }
+        }
     )
     AppToastHost(
         modifier = Modifier.padding(

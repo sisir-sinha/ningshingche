@@ -18,9 +18,11 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -32,6 +34,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -89,6 +92,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -98,18 +102,28 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.IntOffset
 import com.ningshingche.app.R
 import com.ningshingche.app.data.music.MusicGenres
 import com.ningshingche.app.data.music.UserPlaylist
@@ -176,7 +190,11 @@ fun MusicFullPlayerOverlay(
     /** Opens the album's page; the player collapses itself first. */
     onAlbumClick: (String) -> Unit = {},
     /** Opens the genre's page; the player collapses itself first. */
-    onGenreClick: (String) -> Unit = {}
+    onGenreClick: (String) -> Unit = {},
+    /** First-time tutorial gate: true once the reader has seen it (or skipped). */
+    musicTutorialComplete: Boolean = true,
+    /** Persists tutorial completion when the walkthrough ends or is skipped. */
+    onMusicTutorialFinished: () -> Unit = {}
 ) {
     val state by controller.state.collectAsState()
     if (!state.visible || state.track == null) return
@@ -199,7 +217,9 @@ fun MusicFullPlayerOverlay(
             state = state,
             onArtistClick = onArtistClick,
             onAlbumClick = onAlbumClick,
-            onGenreClick = onGenreClick
+            onGenreClick = onGenreClick,
+            musicTutorialComplete = musicTutorialComplete,
+            onMusicTutorialFinished = onMusicTutorialFinished
         )
     }
 }
@@ -337,7 +357,9 @@ private fun FullMusicPlayer(
     state: MusicPlayerUiState,
     onArtistClick: (String) -> Unit = {},
     onAlbumClick: (String) -> Unit = {},
-    onGenreClick: (String) -> Unit = {}
+    onGenreClick: (String) -> Unit = {},
+    musicTutorialComplete: Boolean = true,
+    onMusicTutorialFinished: () -> Unit = {}
 ) {
     val track = state.track ?: return
     var showQueue by remember { mutableStateOf(false) }
@@ -375,6 +397,21 @@ private fun FullMusicPlayer(
     val duration = state.durationMs.coerceAtLeast(1L)
     val sliderValue = if (dragging) dragValue else state.positionMs.toFloat().coerceIn(0f, duration.toFloat())
     val playlists by controller.library.playlists().collectAsState(initial = emptyList())
+
+    // First-time player tutorial: spotlight steps over the real controls,
+    // gated by the persisted flag held by NavHost. Settings can replay it,
+    // which clears the flag and reopens the player. Step targets are recorded
+    // by `tutorialAnchor` as the controls are laid out.
+    val tutorialTargets = remember { mutableStateMapOf<String, Rect>() }
+    val tutorialSteps = remember(track.id) { playerTutorialSteps(track) }
+    var tutorialStep by remember { mutableIntStateOf(-1) }
+    LaunchedEffect(Unit) {
+        if (!musicTutorialComplete && tutorialStep < 0) tutorialStep = 0
+    }
+    val finishTutorial = {
+        tutorialStep = -1
+        onMusicTutorialFinished()
+    }
     val queue = state.queue.ifEmpty { listOf(track) }
     val playingIndex = queue.indexOfFirst { it.id == track.id }.coerceAtLeast(0)
     val pagerState = rememberPagerState(initialPage = playingIndex, pageCount = { queue.size.coerceAtLeast(1) })
@@ -479,7 +516,7 @@ private fun FullMusicPlayer(
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(Modifier.weight(1f))
-                    IconButton(onClick = { sheet = PlayerSheet.Menu }) {
+                    IconButton(onClick = { sheet = PlayerSheet.Menu }, modifier = Modifier.tutorialAnchor("menu", tutorialTargets)) {
                         Icon(
                             imageVector = Icons.Default.MoreVert,
                             contentDescription = t("আরও"),
@@ -550,6 +587,7 @@ private fun FullMusicPlayer(
                                     controller.collapse()
                                     onArtistClick(pageTrack.artist)
                                 }
+                                .tutorialAnchor("artist", tutorialTargets, pageTrack.id == track.id)
                         )
                         // The count the database keeps. For the playing track it
                         // is the live one from the view RPC; for the pages either
@@ -581,6 +619,7 @@ private fun FullMusicPlayer(
                                         controller.collapse()
                                         onAlbumClick(pageTrack.album)
                                     }
+                                    .tutorialAnchor("album", tutorialTargets, pageTrack.id == track.id)
                             )
                         }
                         // The listen count on its own line, centred under
@@ -635,6 +674,7 @@ private fun FullMusicPlayer(
                                 }
                             }
                         }
+                        tutorialAnchors = tutorialTargets,
                     )
                 }
             }
@@ -656,6 +696,7 @@ private fun FullMusicPlayer(
                     icon = if (state.liked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                     tint = if (state.liked) Color(0xFFFF6B81) else Color.White,
                     label = t("পছন্দ")
+                    modifier = Modifier.tutorialAnchor("like", tutorialTargets),
                 ) { controller.toggleLike() }
                 PlayerIcon(
                     icon = Icons.Default.Shuffle,
@@ -676,15 +717,18 @@ private fun FullMusicPlayer(
                     icon = Icons.Default.Download,
                     tint = if (state.offline) BrandGoldLight else Color.White.copy(alpha = 0.7f),
                     label = t("ডাউনলোড")
+                    modifier = Modifier.tutorialAnchor("download", tutorialTargets),
                 ) { controller.saveCurrentOffline() }
                 PlayerIcon(
                     icon = Icons.Default.Lyrics,
                     tint = if (state.showLyrics) BrandGoldLight else Color.White.copy(alpha = 0.7f),
                     label = t("লিরিক")
+                    modifier = Modifier.tutorialAnchor("lyrics", tutorialTargets),
                 ) { controller.toggleLyrics() }
             }
 
             Slider(
+                modifier = Modifier.tutorialAnchor("seek", tutorialTargets),
                 value = sliderValue,
                 onValueChange = {
                     dragging = true
@@ -733,18 +777,20 @@ private fun FullMusicPlayer(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                SleepTimerControl(
-                    untilMs = state.sleepUntilMs,
-                    onClick = { sheet = PlayerSheet.Sleep }
-                )
-                IconButton(onClick = controller::skipPrevious, modifier = Modifier.size(56.dp)) {
+                Box(Modifier.tutorialAnchor("sleep", tutorialTargets)) {
+                    SleepTimerControl(
+                        untilMs = state.sleepUntilMs,
+                        onClick = { sheet = PlayerSheet.Sleep }
+                    )
+                }
+                IconButton(onClick = controller::skipPrevious, modifier = Modifier.size(56.dp).tutorialAnchor("prev", tutorialTargets)) {
                     Icon(Icons.Default.SkipPrevious, t("আগের গান"), tint = Color.White, modifier = Modifier.size(36.dp))
                 }
                 Surface(
                     onClick = controller::togglePlayPause,
                     shape = CircleShape,
                     color = BrandGoldLight,
-                    modifier = Modifier.size(76.dp)
+                    modifier = Modifier.size(76.dp).tutorialAnchor("playpause", tutorialTargets)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
@@ -755,7 +801,7 @@ private fun FullMusicPlayer(
                         )
                     }
                 }
-                IconButton(onClick = controller::skipNext, enabled = state.hasNext, modifier = Modifier.size(56.dp)) {
+                IconButton(onClick = controller::skipNext, enabled = state.hasNext, modifier = Modifier.size(56.dp).tutorialAnchor("next", tutorialTargets)) {
                     Icon(
                         Icons.Default.SkipNext,
                         t("পরের গান"),
@@ -763,7 +809,7 @@ private fun FullMusicPlayer(
                         modifier = Modifier.size(36.dp)
                     )
                 }
-                IconButton(onClick = { showQueue = true }, modifier = Modifier.size(48.dp)) {
+                IconButton(onClick = { showQueue = true }, modifier = Modifier.size(48.dp).tutorialAnchor("queue", tutorialTargets)) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.QueueMusic,
                         contentDescription = t("তালিকা"),
@@ -805,6 +851,20 @@ private fun FullMusicPlayer(
                 onArtistClick = onArtistClick,
                 onAlbumClick = onAlbumClick,
                 onGenreClick = onGenreClick
+            )
+        }
+
+        if (tutorialStep >= 0) {
+            PlayerTutorialOverlay(
+                step = tutorialSteps[tutorialStep.coerceIn(0, tutorialSteps.lastIndex)],
+                stepIndex = tutorialStep,
+                stepCount = tutorialSteps.size,
+                targets = tutorialTargets,
+                onNext = {
+                    if (tutorialStep >= tutorialSteps.lastIndex) finishTutorial()
+                    else tutorialStep += 1
+                },
+                onSkip = finishTutorial
             )
         }
     }
@@ -1214,8 +1274,14 @@ private fun DetailLine(label: String, value: String, onClick: (() -> Unit)? = nu
 }
 
 @Composable
-private fun PlayerIcon(icon: ImageVector, tint: Color, label: String, onClick: () -> Unit) {
-    IconButton(onClick = onClick, modifier = Modifier.size(40.dp)) {
+private fun PlayerIcon(
+    icon: ImageVector,
+    tint: Color,
+    label: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    IconButton(onClick = onClick, modifier = modifier.size(40.dp)) {
         Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(22.dp))
     }
 }
@@ -1273,7 +1339,8 @@ private fun TrackCoverCanvas(
     onGestureHint: (String) -> Unit,
     onVolumeHud: (Float) -> Unit,
     onMinimizeDrag: (Float) -> Unit,
-    onMinimizeFinish: () -> Unit
+    onMinimizeFinish: () -> Unit,
+    tutorialAnchors: MutableMap<String, Rect>? = null
 ) {
     val showVideo = isCurrent && state.showVideo && pageTrack.hasVideo()
     val rotation by animateFloatAsState(
@@ -1301,6 +1368,7 @@ private fun TrackCoverCanvas(
             .aspectRatio(0.95f)
             .shadow(24.dp, RoundedCornerShape(28.dp))
             .clip(RoundedCornerShape(28.dp))
+            .then(if (tutorialAnchors != null && isCurrent) Modifier.tutorialAnchor("cover", tutorialAnchors) else Modifier)
             .pointerInput(pageTrack.id, showVideo) {
                 if (showVideo) return@pointerInput
                 detectTapGestures(
@@ -1477,6 +1545,7 @@ private fun TrackCoverCanvas(
                     .align(if (showVideo) Alignment.TopEnd else Alignment.BottomEnd)
                     .padding(12.dp)
                     .size(44.dp)
+                    .then(if (tutorialAnchors != null) Modifier.tutorialAnchor("video", tutorialAnchors) else Modifier)
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
@@ -1525,3 +1594,292 @@ private fun formatMs(ms: Long): String {
     return tNow("{1}:{2}", toBengaliNumeral(m), toBengaliNumeral(s + 100).takeLast(2))
 }
 
+/**
+ * Records where a player control sits, in root coordinates, so the tutorial
+ * spotlight can cut a hole around the real button instead of guessing.
+ * [active] mutes pager neighbours: only the page that is playing may claim
+ * an anchor, otherwise an off-screen copy would win the last write.
+ */
+private fun Modifier.tutorialAnchor(
+    key: String,
+    targets: MutableMap<String, Rect>,
+    active: Boolean = true
+): Modifier =
+    if (!active) this else onGloballyPositioned { targets[key] = it.boundsInRoot() }
+
+private data class PlayerTutorialStep(
+    val targetKey: String?,
+    val title: String,
+    val body: String
+)
+
+/**
+ * The first-time player tour, in control order. Steps whose control a given
+ * track cannot offer — no artist name, no album, no video — are left out
+ * rather than pointing at empty air; every step that remains names a
+ * control that really does what the copy says.
+ */
+private fun playerTutorialSteps(track: MusicTrack): List<PlayerTutorialStep> {
+    val steps = mutableListOf(
+        PlayerTutorialStep(
+            null,
+            t("প্লেয়ার টিউটোরিয়ালে স্বাগতম"),
+            t("কয়েক ধাপে প্লেয়ারের সব বাটন চিনে নিন — যেকোনো ধাপে এড়িয়ে যেতে পারেন।")
+        ),
+        PlayerTutorialStep(
+            "playpause",
+            t("চালান / বিরতি"),
+            t("মাঝখানের বড় বাটনটি গান চালু ও বন্ধ করে।")
+        ),
+        PlayerTutorialStep(
+            "prev",
+            t("আগের গান"),
+            t("আগের গানে ফিরতে এই বাটন চাপুন।")
+        ),
+        PlayerTutorialStep(
+            "next",
+            t("পরের গান"),
+            t("পরের গানে যেতে এই বাটন চাপুন।")
+        ),
+        PlayerTutorialStep(
+            "seek",
+            t("জায়গা বদলানো"),
+            t("এই বার ধরে টেনে গানের যেকোনো জায়গায় যেতে পারেন।")
+        ),
+        PlayerTutorialStep(
+            "cover",
+            t("ছবিতে ডাবল-ট্যাপ"),
+            t("ছবির বাম দিকে ডাবল-ট্যাপ করলে ৫ সেকেন্ড পেছনে, ডান দিকে করলে ৫ সেকেন্ড সামনে যাবে।")
+        ),
+        PlayerTutorialStep(
+            "sleep",
+            t("স্লিপ টাইমার"),
+            t("নির্দিষ্ট সময় পর গান নিজে থেকে বন্ধ হবে — ঘুমানোর আগে দারুণ।")
+        ),
+        PlayerTutorialStep(
+            "lyrics",
+            t("লিরিক্স"),
+            t("গানের কথা পড়তে এই বাটন চাপুন।")
+        )
+    )
+    if (track.videoLink.isNotBlank()) {
+        steps += PlayerTutorialStep(
+            "video",
+            t("ভিডিও দেখুন"),
+            t("এই গানের ভিডিও থাকলে এই বাটনে ভিডিও চালু হবে; আবার চাপলে অডিওতে ফিরবেন।")
+        )
+    }
+    steps += PlayerTutorialStep(
+        "menu",
+        t("গানের তথ্য"),
+        t("উপরের মেনু থেকে গানের বিবরণ ও প্লেলিস্টের অপশন পাবেন।")
+    )
+    if (track.artist.isNotBlank()) {
+        steps += PlayerTutorialStep(
+            "artist",
+            t("শিল্পীর প্রোফাইল"),
+            t("শিল্পীর নামে ট্যাপ করলে তার প্রোফাইল খুলবে।")
+        )
+        steps += PlayerTutorialStep(
+            "artist",
+            t("শিল্পীর সব গান"),
+            t("প্রোফাইল থেকে শিল্পীর সব গান একসাথে শুনতে পারবেন।")
+        )
+    }
+    if (track.album.isNotBlank()) {
+        steps += PlayerTutorialStep(
+            "album",
+            t("অ্যালবাম"),
+            t("অ্যালবামের নামে ট্যাপ করলে অ্যালবামের পাতা খুলবে।")
+        )
+        steps += PlayerTutorialStep(
+            "album",
+            t("অ্যালবামের ট্র্যাক"),
+            t("অ্যালবাম পাতায় সব ট্র্যাকের তালিকা পাবেন — যেকোনোটিতে ট্যাপ করে শুনুন।")
+        )
+    }
+    steps += PlayerTutorialStep(
+        "queue",
+        t("কিউ"),
+        t("এরপর কোন কোন গান বাজবে, এখানে দেখুন ও বদলান।")
+    )
+    steps += PlayerTutorialStep(
+        "like",
+        t("পছন্দ"),
+        t("হার্ট বাটনে ট্যাপ করলে গানটি পছন্দের তালিকায় যাবে।")
+    )
+    steps += PlayerTutorialStep(
+        "download",
+        t("অফলাইন ডাউনলোড"),
+        t("ইন্টারনেট ছাড়া শুনতে এই বাটনে গানটি ডাউনলোড করে রাখুন।")
+    )
+    steps += PlayerTutorialStep(
+        null,
+        t("সব তৈরি!"),
+        t("টিউটোরিয়াল শেষ। শুভ শ্রবণ!")
+    )
+    return steps
+}
+
+/**
+ * The spotlight itself: a dim scrim with a gold-ringed hole over the step's
+ * control, and the explanation card parked beside it. Tapping anywhere
+ * outside the card advances, the card's buttons do the same explicitly,
+ * and Back skips the rest — finishing always persists, wherever it exits.
+ */
+@Composable
+private fun PlayerTutorialOverlay(
+    step: PlayerTutorialStep,
+    stepIndex: Int,
+    stepCount: Int,
+    targets: Map<String, Rect>,
+    onNext: () -> Unit,
+    onSkip: () -> Unit
+) {
+    BackHandler { onSkip() }
+    val rect = step.targetKey?.let { targets[it] }
+    var cardHeightPx by remember { mutableFloatStateOf(0f) }
+    var cardRect by remember { mutableStateOf<Rect?>(null) }
+    val density = LocalDensity.current
+
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("music_player_tutorial")
+    ) {
+        Canvas(
+            modifier = Modifier
+                .fillMaxSize()
+                .pointerInput(stepIndex) {
+                    detectTapGestures(onTap = { offset ->
+                        val insideCard = cardRect?.let {
+                            offset.x >= it.left && offset.x <= it.right &&
+                                offset.y >= it.top && offset.y <= it.bottom
+                        } ?: false
+                        if (!insideCard) onNext()
+                    })
+                }
+        ) {
+            val hole = rect?.let {
+                Rect(it.left - 26f, it.top - 26f, it.right + 26f, it.bottom + 26f)
+            }
+            val path = Path().apply {
+                fillType = PathFillType.EvenOdd
+                addRect(Rect(Offset.Zero, size))
+                if (hole != null) {
+                    addRoundRect(
+                        androidx.compose.ui.geometry.RoundRect(
+                            hole,
+                            CornerRadius(20f, 20f)
+                        )
+                    )
+                }
+            }
+            drawPath(path, Color.Black.copy(alpha = 0.74f))
+            if (hole != null) {
+                drawRoundRect(
+                    color = BrandGoldLight,
+                    topLeft = hole.topLeft,
+                    size = hole.size,
+                    cornerRadius = CornerRadius(20f, 20f),
+                    style = Stroke(width = 2.5f)
+                )
+            }
+        }
+
+        val cardWidth = (maxWidth - 32.dp).coerceAtMost(330.dp)
+        val measuredHeight = with(density) { cardHeightPx.toDp() }
+        val estimatedHeight = if (measuredHeight > 0.dp) measuredHeight else 210.dp
+        val xDp = if (rect == null) {
+            (maxWidth - cardWidth) / 2
+        } else {
+            with(density) { rect.left.toDp() }
+                .coerceIn(16.dp, (maxWidth - cardWidth - 16.dp).coerceAtLeast(16.dp))
+        }
+        val belowY = if (rect == null) {
+            (maxHeight - estimatedHeight) / 2
+        } else {
+            with(density) { rect.bottom.toDp() } + 34.dp
+        }
+        val yDp = if (rect != null && belowY + estimatedHeight > maxHeight - 16.dp) {
+            (with(density) { rect.top.toDp() } - estimatedHeight - 34.dp).coerceAtLeast(16.dp)
+        } else {
+            belowY.coerceIn(16.dp, (maxHeight - estimatedHeight - 16.dp).coerceAtLeast(16.dp))
+        }
+
+        Surface(
+            modifier = Modifier
+                .width(cardWidth)
+                .offset {
+                    IntOffset(
+                        with(density) { xDp.toPx() }.toInt(),
+                        with(density) { yDp.toPx() }.toInt()
+                    )
+                }
+                .onGloballyPositioned {
+                    cardRect = it.boundsInRoot()
+                    cardHeightPx = it.size.height.toFloat()
+                },
+            shape = RoundedCornerShape(20.dp),
+            color = PanelDeep,
+            border = androidx.compose.foundation.BorderStroke(
+                1.dp,
+                BrandGoldLight.copy(alpha = 0.5f)
+            )
+        ) {
+            Column(modifier = Modifier.padding(18.dp)) {
+                Text(
+                    text = t("ধাপ {1} / {2}", (stepIndex + 1).toString(), stepCount.toString()),
+                    fontFamily = Kalpurush,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = textSize(11.5),
+                    lineHeight = leading(11.5),
+                    color = BrandGoldLight
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = step.title,
+                    fontFamily = Kalpurush,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = textSize(17),
+                    lineHeight = leading(17),
+                    color = Color.White
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = step.body,
+                    fontFamily = Kalpurush,
+                    fontSize = textSize(13.5),
+                    lineHeight = leading(20),
+                    color = Color.White.copy(alpha = 0.82f)
+                )
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = onSkip) {
+                        Text(
+                            text = t("এড়িয়ে যান"),
+                            fontFamily = Kalpurush,
+                            fontSize = textSize(13.5),
+                            lineHeight = leading(13.5),
+                            color = Color.White.copy(alpha = 0.8f)
+                        )
+                    }
+                    Spacer(Modifier.width(8.dp))
+                    Button(onClick = onNext) {
+                        Text(
+                            text = if (stepIndex >= stepCount - 1) t("শেষ করুন") else t("পরবর্তী"),
+                            fontFamily = Kalpurush,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = textSize(13.5),
+                            lineHeight = leading(13.5)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}

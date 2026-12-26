@@ -47,6 +47,8 @@ import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Translate
@@ -126,7 +128,11 @@ import com.ningshingche.app.ui.i18n.tNow
 fun SettingsScreen(
     viewModel: SettingsViewModel,
     onBackClick: () -> Unit,
-    onBlockedUsers: () -> Unit = {}
+    onBlockedUsers: () -> Unit = {},
+    /** Replays the first-install walkthrough (guide section below). */
+    onReplayOnboarding: () -> Unit = {},
+    /** Clears the player tutorial flag and reopens the player. */
+    onReplayMusicTutorial: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -462,6 +468,13 @@ fun SettingsScreen(
                         }
                     }
                 }
+            }
+
+            item {
+                SettingsGuideSection(
+                    onReplayOnboarding = onReplayOnboarding,
+                    onReplayMusicTutorial = onReplayMusicTutorial
+                )
             }
 
             // রঙের প্যালেট — what colour the app is painted with.
@@ -1088,6 +1101,121 @@ fun SettingsScreen(
                 }
             }
         }
+    }
+}
+
+/** Replay entry points for the two first-time guides. */
+@Composable
+private fun SettingsGuideSection(
+    onReplayOnboarding: () -> Unit,
+    onReplayMusicTutorial: () -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.MenuBook,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(18.dp)
+            )
+            Text(
+                text = t("গাইড ও টিউটোরিয়াল"),
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontSize = textSize(13),
+                    lineHeight = leading(13)
+                )
+            )
+        }
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(8.dp)) {
+                SettingsGuideRow(
+                    icon = Icons.Default.MenuBook,
+                    title = t("স্বাগত টিউটোরিয়াল আবার দেখুন"),
+                    subtitle = t("প্রথম ইনস্টলের গাইডটি আবার চালান"),
+                    testTag = "settings_replay_onboarding",
+                    onClick = onReplayOnboarding
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                SettingsGuideRow(
+                    icon = Icons.Default.MusicNote,
+                    title = t("মিউজিক প্লেয়ার টিউটোরিয়াল"),
+                    subtitle = t("প্লেয়ার খুলে ধাপে ধাপে সব বাটন দেখানো হবে"),
+                    testTag = "settings_replay_music_tutorial",
+                    onClick = onReplayMusicTutorial
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsGuideRow(
+    icon: ImageVector,
+    title: String,
+    subtitle: String,
+    testTag: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 12.dp)
+            .testTag(testTag),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primaryContainer,
+            modifier = Modifier.size(40.dp)
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.fillMaxSize()
+            ) {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = textSize(14),
+                    lineHeight = leading(14)
+                )
+            )
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall.copy(
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = textSize(11.5),
+                    lineHeight = leading(11.5)
+                )
+            )
+        }
+        Icon(
+            Icons.Default.Refresh,
+            contentDescription = title,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(19.dp)
+        )
     }
 }
 

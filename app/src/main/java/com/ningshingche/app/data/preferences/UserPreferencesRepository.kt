@@ -49,6 +49,8 @@ class UserPreferencesRepository(private val context: Context) {
         val ONBOARDING_COMPLETE = booleanPreferencesKey("onboarding_complete")
         val TERMS_ACCEPTED = booleanPreferencesKey("terms_accepted")
         val TERMS_VERSION = stringPreferencesKey("terms_version")
+        val MUSIC_TUTORIAL_COMPLETE = booleanPreferencesKey("music_tutorial_complete")
+        val POLICIES_VERSION = stringPreferencesKey("policies_version")
         val PDF_BOOK_VIEW = booleanPreferencesKey("pdf_book_view")
         val PDF_NIGHT = booleanPreferencesKey("pdf_night")
         val PDF_SNAP = booleanPreferencesKey("pdf_snap")
@@ -113,6 +115,8 @@ class UserPreferencesRepository(private val context: Context) {
         val onboardingComplete = preferences[Keys.ONBOARDING_COMPLETE] ?: false
         val termsAccepted = preferences[Keys.TERMS_ACCEPTED] ?: false
         val termsVersion = preferences[Keys.TERMS_VERSION] ?: ""
+        val musicTutorialComplete = preferences[Keys.MUSIC_TUTORIAL_COMPLETE] ?: false
+        val policiesVersion = preferences[Keys.POLICIES_VERSION] ?: ""
 
         ReaderPreferences(
             fontSizeSp = fontSize,
@@ -134,7 +138,9 @@ class UserPreferencesRepository(private val context: Context) {
             notificationOther = notifOther,
             onboardingComplete = onboardingComplete,
             termsAccepted = termsAccepted,
-            termsAcceptedVersion = termsVersion
+            termsAcceptedVersion = termsVersion,
+            musicTutorialComplete = musicTutorialComplete,
+            policiesAcceptedVersion = policiesVersion
         )
     }
 
@@ -225,6 +231,28 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun markOnboardingComplete() {
         context.dataStore.edit { preferences ->
             preferences[Keys.ONBOARDING_COMPLETE] = true
+        }
+    }
+
+    /** The player tutorial has been walked through (or skipped) once. */
+    suspend fun markMusicTutorialComplete() {
+        context.dataStore.edit { preferences ->
+            preferences[Keys.MUSIC_TUTORIAL_COMPLETE] = true
+        }
+    }
+
+    /** Settings replay: the next time the player opens, the tutorial runs again. */
+    suspend fun resetMusicTutorial() {
+        context.dataStore.edit { preferences ->
+            preferences[Keys.MUSIC_TUTORIAL_COMPLETE] = false
+        }
+    }
+
+    /** The onboarding consent screen's policy bundle, accepted explicitly. */
+    suspend fun markPoliciesAccepted(version: String) {
+        require(version.isNotBlank())
+        context.dataStore.edit { preferences ->
+            preferences[Keys.POLICIES_VERSION] = version
         }
     }
 
