@@ -18,6 +18,7 @@ create table public.app_announcements (
   body text not null default '' check (char_length(body) <= 2000),
   html text not null default '' check (char_length(html) <= 200000),
   image_url text not null default '' check (char_length(image_url) <= 2048),
+  video_url text not null default '' check (char_length(video_url) <= 2048),
   action_label text not null default '' check (char_length(action_label) <= 60),
   action_url text not null default '' check (char_length(action_url) <= 2048),
   is_active boolean not null default true,
@@ -100,4 +101,6 @@ commit;
 -- If this migration was deployed before the `html` column existed, run:
 -- alter table public.app_announcements
 --   add column if not exists html text not null default ''
---   check (char_length(html) <= 200000);
+--   check (char_length(html) <= 200000),
+--   add column if not exists video_url text not null default ''
+--   check (char_length(video_url) <= 2048);

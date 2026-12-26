@@ -61,3 +61,13 @@ test('pushed html renders as-is in a scrollable WebView, never translated', () =
   assert.match(dialog, /heightIn\(max = 520\.dp\)/);
   assert.match(dialog, /verticalScroll\(rememberScrollState\(\)\)/);
 });
+
+test('announcement can be an image or an iframe video, not only html', () => {
+  assert.match(migration, /video_url text not null default '' check \(char_length\(video_url\) <= 2048\)/);
+  assert.match(models, /videoUrl = json\.optString\("video_url", ""\)/);
+  assert.match(dialog, /import com\.ningshingche\.app\.ui\.editorial\.SocialEmbedPlayer/);
+  assert.match(dialog, /announcement\.videoUrl\.isNotBlank\(\)/);
+  assert.match(dialog, /SocialEmbedPlayer\(/);
+  assert.match(dialog, /url = announcement\.videoUrl/);
+  assert.match(dialog, /settings\.mediaPlaybackRequiresUserGesture = false/);
+});

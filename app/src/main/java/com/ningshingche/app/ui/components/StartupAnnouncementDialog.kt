@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -36,6 +38,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.ningshingche.app.data.remote.StartupAnnouncement
 import com.ningshingche.app.ui.editorial.EditorialImage
+import com.ningshingche.app.ui.editorial.SocialEmbedPlayer
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.theme.BrandGold
 import com.ningshingche.app.ui.theme.BrandGoldLight
@@ -54,8 +57,9 @@ private const val STARTUP_ANNOUNCEMENT_BASE_URL = "https://ningshingche.com/"
  * same HTML, CSS and JavaScript, in the language it was pushed in — inside
  * a scrollable WebView; the app never translates or restructures it. Only
  * the brackets (a card, a close button) belong to the app. Without `html`,
- * the plain title/body/image dressing is used, and its text scrolls when
- * the message is long.
+ * the plain title/body/image dressing is used — an image, or an embedded
+ * YouTube/Vimeo video from `video_url` — and its text scrolls when the
+ * message is long.
  */
 @Composable
 fun StartupAnnouncementModal(
@@ -92,6 +96,7 @@ fun StartupAnnouncementModal(
                                 settings.useWideViewPort = true
                                 settings.mixedContentMode =
                                     WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+                                settings.mediaPlaybackRequiresUserGesture = false
                                 setBackgroundColor(android.graphics.Color.TRANSPARENT)
                                 loadDataWithBaseURL(
                                     STARTUP_ANNOUNCEMENT_BASE_URL,
@@ -131,7 +136,22 @@ fun StartupAnnouncementModal(
                 }
 
                 Column(modifier = Modifier.fillMaxWidth()) {
-                    if (announcement.imageUrl.isNotBlank()) {
+                    if (announcement.videoUrl.isNotBlank()) {
+                        // Embedded iframe video (YouTube/Vimeo page or embed
+                        // URL alike), 16:9 like the article embeds.
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .aspectRatio(16f / 9f)
+                                .background(Color.Black)
+                        ) {
+                            SocialEmbedPlayer(
+                                url = announcement.videoUrl,
+                                autoplay = false,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                    } else if (announcement.imageUrl.isNotBlank()) {
                         EditorialImage(
                             url = announcement.imageUrl,
                             contentDescription = announcement.title,
