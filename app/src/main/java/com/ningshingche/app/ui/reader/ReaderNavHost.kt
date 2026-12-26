@@ -831,6 +831,10 @@ fun EditorialReaderApp(
                     onReplayForumTutorial = {
                         settingsViewModel.resetForumTutorial()
                         navController.navigate(ReaderRoute.Forum)
+                    },
+                    onReplayDashboardTutorial = {
+                        settingsViewModel.replayDashboardTutorial()
+                        navController.navigate(ReaderRoute.dashboard("home"))
                     }
                 )
             }
@@ -883,7 +887,12 @@ fun EditorialReaderApp(
                         }
                     },
                     onOpenForumThread = { id -> navController.navigate(ReaderRoute.forumThread(id)) },
-                    onOpenForum = { navController.navigate(ReaderRoute.Forum) }
+                    onOpenForum = { navController.navigate(ReaderRoute.Forum) },
+                    // First-time guide, shown only here on the dashboard itself.
+                    dashboardTutorialComplete = readerPreferences.dashboardTutorialComplete,
+                    onDashboardTutorialFinished = {
+                        coroutineScope.launch { app.preferencesRepository.markDashboardTutorialComplete() }
+                    }
                 )
             }
 
@@ -953,6 +962,11 @@ fun EditorialReaderApp(
                     },
                     onOpenForumThread = { id -> navController.navigate(ReaderRoute.forumThread(id)) },
                     onOpenForum = { navController.navigate(ReaderRoute.Forum) },
+                    // First-time guide, shown only here on the dashboard itself.
+                    dashboardTutorialComplete = readerPreferences.dashboardTutorialComplete,
+                    onDashboardTutorialFinished = {
+                        coroutineScope.launch { app.preferencesRepository.markDashboardTutorialComplete() }
+                    },
                     initialTab = tab,
                     focusMessageId = if (tabKey == "messages") focus else "",
                     focusContentId = if (tabKey == "content") focus else "",

@@ -215,6 +215,12 @@ data class ReaderPreferences(
      * to replay it.
      */
     val forumTutorialComplete: Boolean = false,
+    /**
+     * True once the first-time dashboard guide has been finished or skipped.
+     * Shown only when the dashboard itself is opened; reset from Settings
+     * to replay it.
+     */
+    val dashboardTutorialComplete: Boolean = false,
     /** The policy bundle version accepted on the onboarding consent screen. */
     val policiesAcceptedVersion: String = ""
 )

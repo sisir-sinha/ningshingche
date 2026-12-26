@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Download
@@ -135,7 +136,9 @@ fun SettingsScreen(
     /** Clears the player tutorial flag and reopens the player. */
     onReplayMusicTutorial: () -> Unit = {},
     /** Clears the forum guide flag and opens the forum. */
-    onReplayForumTutorial: () -> Unit = {}
+    onReplayForumTutorial: () -> Unit = {},
+    /** Clears the dashboard guide flag and opens the dashboard. */
+    onReplayDashboardTutorial: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -477,7 +480,8 @@ fun SettingsScreen(
                 SettingsGuideSection(
                     onReplayOnboarding = onReplayOnboarding,
                     onReplayMusicTutorial = onReplayMusicTutorial,
-                    onReplayForumTutorial = onReplayForumTutorial
+                    onReplayForumTutorial = onReplayForumTutorial,
+                    onReplayDashboardTutorial = onReplayDashboardTutorial
                 )
             }
 
@@ -1108,12 +1112,13 @@ fun SettingsScreen(
     }
 }
 
-/** Replay entry points for the two first-time guides. */
+/** Replay entry points for the first-time guides. */
 @Composable
 private fun SettingsGuideSection(
     onReplayOnboarding: () -> Unit,
     onReplayMusicTutorial: () -> Unit,
-    onReplayForumTutorial: () -> Unit
+    onReplayForumTutorial: () -> Unit,
+    onReplayDashboardTutorial: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
@@ -1165,6 +1170,14 @@ private fun SettingsGuideSection(
                     subtitle = t("ফোরাম পাতা খুলে ধাপে ধাপে দেখানো হবে"),
                     testTag = "settings_replay_forum_tutorial",
                     onClick = onReplayForumTutorial
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                SettingsGuideRow(
+                    icon = Icons.Default.Dashboard,
+                    title = t("ড্যাশবোর্ড গাইড আবার দেখুন"),
+                    subtitle = t("ড্যাশবোর্ড খুলে ধাপে ধাপে দেখানো হবে"),
+                    testTag = "settings_replay_dashboard_tutorial",
+                    onClick = onReplayDashboardTutorial
                 )
             }
         }

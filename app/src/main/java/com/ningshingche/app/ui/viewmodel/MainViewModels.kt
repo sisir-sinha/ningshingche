@@ -580,6 +580,11 @@ class SettingsViewModel(
         viewModelScope.launch { preferencesRepository.resetForumTutorial() }
     }
 
+    /** Settings replay: the dashboard guide runs again next time it opens. */
+    fun replayDashboardTutorial() {
+        viewModelScope.launch { preferencesRepository.resetDashboardTutorial() }
+    }
+
     fun clearCache() {
         viewModelScope.launch {
             articleRepository.clearAllCache()

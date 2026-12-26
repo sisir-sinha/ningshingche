@@ -138,8 +138,11 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 আপনার উত্তর,Your answer
 আপনার কোনো মন্তব্য পাওয়া যায়নি।,No comment of yours was found.
 আপনার গানে শ্রোতাদের মোট শোনার সময় (মিনিট),Total time listeners spent on your songs (minutes)
+আপনার ড্যাশবোর্ডে স্বাগতম,Welcome to your dashboard
 আপনার পছন্দের প্রদর্শন শৈলী নির্বাচন করুন:,Choose how you would like it shown:
 আপনার পয়েন্ট,Your points
+আপনার পরিসংখ্যান,Your statistics
+আপনার প্রোফাইল,Your profile
 আপনার মন্তব্য সফলভাবে প্রকাশিত হয়েছে!,Your comment was published!
 আপনার মূল্যবান মন্তব্য *,Your valuable comment *
 আপনার রিপোর্টটি জমা হয়েছে। আমাদের মডারেশন টিম বিষয়টি পর্যালোচনা করবে।,Your report has been submitted. Our moderation team will review it.
@@ -232,6 +235,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 এই গানের অডিও ফাইল নেই।,This song has no audio file.
 এই গানের ভিডিও থাকলে এই বাটনে ভিডিও চালু হবে; আবার চাপলে অডিওতে ফিরবেন।,"If this song has a video, this button plays it; press again to return to audio."
 এই গানের লিরিক এখনো যোগ করা হয়নি।,The lyrics of this song have not been added yet.
+"এই ট্যাবগুলো বদলালে নিচের অংশ বদলে যাবে: পয়েন্টে আপনার অবদানের পয়েন্ট, ফোরামে আপনার আলোচনার খবর, ভিউতে দৈনিক ভিউয়ের গ্রাফ ও পাঠক-অতিথির হিসাব, কার্যক্রমে আপনার জমার ইতিহাস, আর বিশ্লেষণে প্রতিটি প্রবন্ধের অবস্থা।","Switching these tabs changes the part below: Points shows your contributor points, Forum your discussion activity, Views the daily views chart with the reader and guest split, Activity your submission history, and Analytics each article's status."
 এই ডিভাইসে কোনো Google অ্যাকাউন্ট পাওয়া যায়নি। একটি Google অ্যাকাউন্ট যোগ করে আবার চেষ্টা করুন।,No Google account was found on this device. Add a Google account and try again.
 এই ডিভাইসে সংরক্ষিত MP3,MP3 saved on this device
 এই পাতা নিবন্ধিত পাঠকের জন্য,This page is for registered readers
@@ -240,6 +244,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 এই বইয়ের পিডিএফ লিংক নেই।,This book has no PDF link.
 এই বাক্সে লিখলেই আলোচনা খোঁজা শুরু হবে। উপরের ম্যাগনিফায়ার বোতাম চাপলেও এখানে কার্সর চলে আসবে।,Typing here starts searching discussions. The magnifier button above also moves the cursor here.
 এই বাটনে চাপলে নতুন আলোচনা লেখার পাতা খুলবে।,Pressing this button opens the new-discussion page.
+"এই বাটনে ট্যাপ করলে প্রবন্ধ, গান বা বই জমা দেওয়ার অপশন খুলবে।","Tapping this button opens the options to submit an article, a song, or a book."
 এই বার ধরে টেনে গানের যেকোনো জায়গায় যেতে পারেন।,Drag this bar to jump anywhere in the song.
 এই বিভাগ পাওয়া যায়নি।,This category was not found.
 এই বিভাগে এখনো কোনো আলোচনা হয়নি।,There is no discussion in this category yet.
@@ -270,7 +275,8 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 এখনো কোনো প্রবন্ধ জমা দেওয়া হয়নি।,No article has been submitted yet.
 এখনো কোনো প্রবন্ধ জমা দেননি।,You have not submitted an article yet.
 এখনো কোনো প্রবন্ধ প্রকাশিত হয়নি।,No article has been published yet.
-এখনো কোনো প্রবন্ধ বা গান জমা দেননি।,You have not submitted an article or a song yet.
+"এখনো কোনো প্রবন্ধ, গান বা বই জমা দেননি।","You have not submitted any article, song, or book yet."
+এখনো কোনো বই জমা দেননি।,You have not submitted any book yet.
 এখনো কোনো বই নেই।,There are no books yet.
 এখনো কোনো বার্ষিক সংখ্যা প্রকাশিত হয়নি।,No annual issue has been published yet.
 এখনো কোনো বিজ্ঞপ্তি নেই। প্রবন্ধ বা মন্তব্য প্রকাশিত হলে এখানে দেখাবে।,No notification yet. Article and comment news appears here.
@@ -278,6 +284,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 এখনো কোনো মন্তব্য নেই,No comment yet
 এখনো প্রশাসকের কোনো আলোচনা নেই।,The admin has no discussion yet.
 এখনো ফোরামে কিছু লেখা হয়নি।,Nothing has been written in the forum yet.
+"এখানে আপনার নাম ও পরিচয় দেখা যাবে। পেন্সিল বোতামে ট্যাপ করলে প্রোফাইল বদলাতে পারবেন — নতুন প্রবন্ধ, গান বা বই জমা দিতে আগে প্রোফাইল সম্পূর্ণ থাকতে হয়।","Your name and identity appear here. Tap the pencil button to change your profile — your profile must be complete before you can submit a new article, song, or book."
 এখানে কোনো প্রবন্ধ পাওয়া যায়নি।,No article was found here.
 এগুলোও পড়ুন,Read these too
 এড়িয়ে যান,Skip
@@ -291,6 +298,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 ওয়েবসাইট (ঐচ্ছিক),Website (optional)
 কনটেন্ট জমা দেওয়ার আগে অনুগ্রহ করে আমাদের ব্যবহারের শর্তাবলি এবং কমিউনিটি নির্দেশিকা পড়ুন।,"Before submitting content, please read our Terms of Use and Community Guidelines."
 কন্টেন্ট,Content
+কন্টেন্ট ট্যাব,Content tab
 কপিরাইট © নিংশিং চে • সর্বস্বত্ব সংরক্ষিত,Copyright © Ningshing Che • all rights reserved
 কপিরাইট লঙ্ঘন,Copyright infringement
 কবিতা,Poetry
@@ -301,6 +309,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 কভার ছবি সরান,Remove the cover photo
 কম দেখান,Show less
 কমা বা ট্যাব চাপলে চিপ হবে,Press comma or Tab to make a chip
+কয়েক ধাপে ড্যাশবোর্ডের সব অংশ চিনে নিন — যেকোনো ধাপে এড়িয়ে যেতে পারেন।,Get to know every part of the dashboard in a few steps — you can skip at any step.
 কয়েক ধাপে প্লেয়ারের সব বাটন চিনে নিন — যেকোনো ধাপে এড়িয়ে যেতে পারেন।,Learn every player button in a few steps — you can skip at any step.
 কয়েক ধাপে ফোরামের সব অংশ চিনে নিন — যেকোনো ধাপে এড়িয়ে যেতে পারেন।,Learn every part of the forum in a few steps — you can skip at any step.
 কাউকে ব্লক করা নেই।,No blocked users.
@@ -340,6 +349,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 খোঁজার ফলাফল,Search results
 "গরম কাগজ আর মাটির রঙ, দীর্ঘ পড়ার জন্য","Warm paper and clay tones, for long reading"
 গাইড ও টিউটোরিয়াল,Guides & tutorials
+"গাইড শেষ। এখান থেকে জমা দেওয়া, হিসাব দেখা আর সাড়া পাওয়া — সবই এক জায়গায়।","Guide finished. Submitting, checking your numbers, and seeing responses — everything is in one place here."
 "গাইড শেষ। ভালো আলোচনা করুন — মনে রাখবেন, অশালীন ভাষা ও হয়রানি নিষিদ্ধ।","Guide finished. Discuss kindly — remember, abusive language and harassment are prohibited."
 গান,Songs
 গান {1},Song {1}
@@ -443,6 +453,8 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 ডেটাবেজ টেবিল পাওয়া যায়নি। অনুগ্রহ করে সার্ভার কনফিগারেশন যাচাই করুন।,The database table was not found. Please check the server configuration.
 ড্যাশবোর্ড,Dashboard
 ড্যাশবোর্ড ও নতুন প্রবন্ধ ব্যবহার করতে প্রোফাইলের সব আবশ্যক ঘর পূরণ করুন।,Fill in every required profile field to use the dashboard and new articles.
+ড্যাশবোর্ড খুলে ধাপে ধাপে দেখানো হবে,Opens the dashboard and shows it step by step
+ড্যাশবোর্ড গাইড আবার দেখুন,Show the dashboard guide again
 তথ্য লোড করতে সমস্যা হয়েছে।,There was a problem loading the data.
 তথ্য লোড করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।,There was a problem loading the data. Please try again.
 তথ্যের দৈর্ঘ্য অনুমোদিত সীমার বেশি।,The information exceeds the permitted length.
@@ -496,6 +508,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 নতুন বই,New book
 নতুন ভিডিও,New videos
 নতুন ভিডিও যোগ হলে,When a new video is added
+নতুন যোগ করুন,Add new
 নতুন? অ্যাকাউন্ট খুলুন,New here? Create an account
 নভে,Nov
 নভেম্বর,November
@@ -528,6 +541,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 নিংশিংচে.কম থেকে সংগৃহীত মূল ডিজিটাল সংস্করণ।,"The original digital edition, taken from ningshingche.com."
 নিচে দাগ,Underline
 নিচে যান,Go down
+"নিচের কন্টেন্ট ট্যাবে আপনার সব জমা একসাথে — প্রবন্ধ, গান আর বই। উপরের সব / প্রবন্ধ / গান / বই চিপ দিয়ে শুধু এক ধরনের লেখা দেখতে পারবেন।","The Content tab below holds all your submissions together — articles, songs, and books. Use the All / Article / Song / Book chips above to see only one kind."
 নিজস্ব প্রবন্ধ রচনা ও খসড়া সংরক্ষণ,Write your own articles and keep drafts
 নিজের রঙ,Your own colour
 নিজের সম্পর্কে,About yourself
@@ -634,6 +648,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 প্রবন্ধ রিপোর্ট করুন,Report article
 প্রবন্ধ সংরক্ষণ হয়েছে,The article was saved
 "প্রবন্ধ, গল্প, কবিতা আর বই — বিষ্ণুপ্রিয়া মণিপুরি সাহিত্যের বিশাল সংগ্রহ পড়ুন, বুকমার্ক করুন, শুনুনও।","Essays, stories, poems and books — read, bookmark and listen to a vast collection of Bishnupriya Manipuri literature."
+"প্রবন্ধ, গান ও বইয়ের সংখ্যা, অপেক্ষমাণ ও প্রকাশিত লেখা, মন্তব্য আর মোট ভিউ — আপনার সব হিসাব এক নজরে।","Counts of articles, songs, and books, pending and published pieces, comments, and total views — all your numbers at a glance."
 প্রবন্ধটি পাওয়া যায়নি।,The article was not found.
 প্রবন্ধের অবস্থা,Article status
 প্রবন্ধের ছবি,Article photo
@@ -748,6 +763,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 বিবরণ,Description
 বিভাগ,Category
 বিভাগ গুটিয়ে নিন,Collapse the category
+বিভাগ ট্যাবসমূহ,Section tabs
 বিভাগ দেখুন,See the category
 বিভাগ বন্ধ,Category closed
 বিভাগ বেছে নিন,Pick a category
@@ -805,11 +821,13 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 মন্তব্য,Comments
 মন্তব্য আবশ্যক।,A comment is required.
 মন্তব্য ও পাঠক রচনা পর্যালোচনা,Review comments and reader writing
+মন্তব্য ও বার্তা,Comments and messages
 মন্তব্য করতে সাইন ইন করুন।,Sign in to comment.
 মন্তব্য করিক,Comment
 মন্তব্য করুন,Comment
 মন্তব্য জমা দিন,Submit the comment
 মন্তব্য জমা হয়েছে। অনুমোদনের পর প্রকাশিত হবে।,The comment is submitted. It appears after approval.
+"মন্তব্য ট্যাবে আপনার করা মন্তব্যগুলো, বার্তা ট্যাবে অ্যাডমিনের সঙ্গে কথা বলা যাবে। উপরের ঘণ্টা বোতামে বিজ্ঞপ্তিগুলো — লেখা প্রকাশিত হলে বা মন্তব্য এলে এখানেই জানা যাবে।","Your comments live in the Comments tab, and you can talk to the admin in the Messages tab. Notifications — when a piece is published or a comment arrives — are behind the bell above."
 মন্তব্য পাঠানি ইল। পর্যালোচনার পর প্রকাশ অইতই।,The comment was sent. It appears after review.
 মন্তব্য পাঠানো হচ্ছে...,Sending the comment...
 মন্তব্য প্রকাশিত হয়েছে,The comment is published

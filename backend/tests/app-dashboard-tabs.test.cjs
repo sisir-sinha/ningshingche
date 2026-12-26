@@ -201,7 +201,7 @@ test('the dashboard home shows its sections as tabs', async (t) => {
     const home = bodyOf(DASHBOARD, 'HomePane');
     has(home, 'var section by rememberSaveable { mutableStateOf(HomeSection.Points) }',
       'the chosen section lives outside the composition');
-    has(home, 'HomeSectionTabs(selected = section, onSelect = { section = it })',
+    has(home, 'HomeSectionTabs(selected = section, onSelect = { section = it }, guideTargets = guideTargets, guideActive = guideActive)',
       'and the chips are the only thing that sets it');
     const switched = between(home, 'when (section) {', 'Spacer(Modifier.height(24.dp))');
     for (const branch of [

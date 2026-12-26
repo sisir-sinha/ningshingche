@@ -17,6 +17,7 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -104,6 +105,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -114,6 +116,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -151,6 +154,9 @@ import com.ningshingche.app.ui.editorial.Hairline
 import com.ningshingche.app.ui.editorial.LocalEditorialTokens
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.components.LocalMusicController
+import com.ningshingche.app.ui.components.SpotlightTutorialOverlay
+import com.ningshingche.app.ui.components.SpotlightTutorialStep
+import com.ningshingche.app.ui.components.spotlightAnchor
 import com.ningshingche.app.ui.reader.RichHtmlArticleBody
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
@@ -192,7 +198,10 @@ fun UserDashboardScreen(
     initialTab: Int = 0,
     focusMessageId: String = "",
     focusContentId: String = "",
-    focusCommentId: String = ""
+    focusCommentId: String = "",
+    /** First-time guide gate: true once finished or skipped (see NavHost). */
+    dashboardTutorialComplete: Boolean = true,
+    onDashboardTutorialFinished: () -> Unit = {}
 ) {
     val user by viewModel.currentUser.collectAsStateWithLifecycle()
     val articles by viewModel.articles.collectAsStateWithLifecycle()
@@ -235,12 +244,33 @@ fun UserDashboardScreen(
     val onContentTab = pagerState.currentPage == TAB_CONTENT
     var bookSummaries by remember(user?.id) { mutableStateOf<List<SupabaseClient.ReaderBookSummary>?>(null) }
     var bookLoadError by remember(user?.id) { mutableStateOf(false) }
-    LaunchedEffect(user?.id, onContentTab, loading) {
-        if (user != null && onContentTab && !loading) {
+    // Loaded with the rest of the dashboard now, not only on the content tab:
+    // the home summary counts the books too, and it is on screen first.
+    LaunchedEffect(user?.id, loading) {
+        if (user != null && !loading) {
             val result = viewModel.myReaderBooks()
             bookSummaries = result.getOrNull()
             bookLoadError = result.isFailure
         }
+    }
+
+    // First-time dashboard guide: spotlight steps over the real controls, shown
+    // only on this page — and only once its home tab is showing, so every anchor
+    // it names is on screen — and only until finished or skipped.
+    val dashboardTargets = remember { mutableStateMapOf<String, Rect>() }
+    var dashboardSteps by remember { mutableStateOf<List<SpotlightTutorialStep>>(emptyList()) }
+    var dashboardStep by remember { mutableIntStateOf(-1) }
+    LaunchedEffect(loading, pagerState.currentPage) {
+        if (!dashboardTutorialComplete && !loading && user != null &&
+            pagerState.currentPage == TAB_HOME && dashboardStep < 0 && dashboardSteps.isEmpty()
+        ) {
+            dashboardSteps = dashboardTutorialSteps()
+            dashboardStep = 0
+        }
+    }
+    val finishDashboardTutorial = {
+        dashboardStep = -1
+        onDashboardTutorialFinished()
     }
 
     LaunchedEffect(user?.id) {
@@ -322,6 +352,7 @@ fun UserDashboardScreen(
         viewModel.clearMessage()
     }
 
+    Box(Modifier.fillMaxSize()) {
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
@@ -419,6 +450,7 @@ fun UserDashboardScreen(
                     FloatingActionButton(
                         onClick = { fabOpen = !fabOpen },
                         modifier = Modifier.testTag("user_dashboard_new_article")
+                            .spotlightAnchor("add", dashboardTargets, pagerState.currentPage == TAB_HOME)
                     ) {
                         Icon(
                             if (fabOpen) Icons.Default.Close else Icons.Default.Add,
@@ -431,7 +463,8 @@ fun UserDashboardScreen(
         bottomBar = {
             DashboardBottomBar(
                 selected = pagerState.currentPage,
-                onSelect = { page -> scope.launch { pagerState.animateScrollToPage(page) } }
+                onSelect = { page -> scope.launch { pagerState.animateScrollToPage(page) } },
+                guideTargets = dashboardTargets
             )
         }
     ) { padding ->
@@ -469,7 +502,10 @@ fun UserDashboardScreen(
                         onLoadMoreForum = { viewModel.loadMoreForumActivity() },
                         onOpenForum = onOpenForum,
                         onOpenForumThread = onOpenForumThread,
-                        onEditProfile = onCompleteProfile
+                        onEditProfile = onCompleteProfile,
+                        booksCount = if (bookLoadError) null else bookSummaries?.size,
+                        guideTargets = dashboardTargets,
+                        guideActive = pagerState.currentPage == TAB_HOME
                     )
                     TAB_NOTICES -> NoticePane(notifications, openNotice)
                     TAB_MESSAGES -> MessagePane(
@@ -496,6 +532,22 @@ fun UserDashboardScreen(
             }
         }
     }
+
+    if (dashboardStep >= 0 && dashboardSteps.isNotEmpty()) {
+        SpotlightTutorialOverlay(
+            step = dashboardSteps[dashboardStep.coerceIn(0, dashboardSteps.lastIndex)],
+            stepIndex = dashboardStep,
+            stepCount = dashboardSteps.size,
+            targets = dashboardTargets,
+            testTag = "dashboard_tutorial",
+            onNext = {
+                if (dashboardStep >= dashboardSteps.lastIndex) finishDashboardTutorial()
+                else dashboardStep += 1
+            },
+            onSkip = finishDashboardTutorial
+        )
+    }
+    }
 }
 
 @Composable
@@ -521,7 +573,8 @@ private fun SpeedDialItem(label: String, icon: ImageVector, onClick: () -> Unit)
 @Composable
 private fun DashboardBottomBar(
     selected: Int,
-    onSelect: (Int) -> Unit
+    onSelect: (Int) -> Unit,
+    guideTargets: MutableMap<String, Rect>
 ) {
     NavigationBar {
         NavigationBarItem(
@@ -539,12 +592,14 @@ private fun DashboardBottomBar(
         NavigationBarItem(
             selected = selected == TAB_CONTENT,
             onClick = { onSelect(TAB_CONTENT) },
+            modifier = Modifier.spotlightAnchor("nav_content", guideTargets),
             icon = { Icon(Icons.AutoMirrored.Filled.Article, contentDescription = null) },
             label = { Text(t("কন্টেন্ট"), fontFamily = Kalpurush, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         )
         NavigationBarItem(
             selected = selected == TAB_COMMENTS,
             onClick = { onSelect(TAB_COMMENTS) },
+            modifier = Modifier.spotlightAnchor("nav_comments", guideTargets),
             icon = { Icon(Icons.Default.Comment, contentDescription = null) },
             label = { Text(t("মন্তব্য"), fontFamily = Kalpurush, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         )
@@ -560,12 +615,67 @@ private enum class HomeSection(val label: String) {
     Analytics(tNow("বিশ্লেষণ"))
 }
 
+/**
+ * The first-time dashboard guide, in reading order over the home tab and the
+ * bottom bar. Shown only on the dashboard itself — never at app start.
+ */
+private fun dashboardTutorialSteps(): List<SpotlightTutorialStep> {
+    val steps = mutableListOf(
+        SpotlightTutorialStep(
+        null,
+        tNow("আপনার ড্যাশবোর্ডে স্বাগতম"),
+        tNow("কয়েক ধাপে ড্যাশবোর্ডের সব অংশ চিনে নিন — যেকোনো ধাপে এড়িয়ে যেতে পারেন।")
+    ),
+    SpotlightTutorialStep(
+        "profile",
+        tNow("আপনার প্রোফাইল"),
+        tNow("এখানে আপনার নাম ও পরিচয় দেখা যাবে। পেন্সিল বোতামে ট্যাপ করলে প্রোফাইল বদলাতে পারবেন — নতুন প্রবন্ধ, গান বা বই জমা দিতে আগে প্রোফাইল সম্পূর্ণ থাকতে হয়।")
+    ),
+    SpotlightTutorialStep(
+        "metrics",
+        tNow("আপনার পরিসংখ্যান"),
+        tNow("প্রবন্ধ, গান ও বইয়ের সংখ্যা, অপেক্ষমাণ ও প্রকাশিত লেখা, মন্তব্য আর মোট ভিউ — আপনার সব হিসাব এক নজরে।")
+    ),
+    SpotlightTutorialStep(
+        "sections",
+        tNow("বিভাগ ট্যাবসমূহ"),
+        tNow("এই ট্যাবগুলো বদলালে নিচের অংশ বদলে যাবে: পয়েন্টে আপনার অবদানের পয়েন্ট, ফোরামে আপনার আলোচনার খবর, ভিউতে দৈনিক ভিউয়ের গ্রাফ ও পাঠক-অতিথির হিসাব, কার্যক্রমে আপনার জমার ইতিহাস, আর বিশ্লেষণে প্রতিটি প্রবন্ধের অবস্থা।")
+    ),
+    SpotlightTutorialStep(
+        "add",
+        tNow("নতুন যোগ করুন"),
+        tNow("এই বাটনে ট্যাপ করলে প্রবন্ধ, গান বা বই জমা দেওয়ার অপশন খুলবে।")
+    ),
+    SpotlightTutorialStep(
+        "nav_content",
+        tNow("কন্টেন্ট ট্যাব"),
+        tNow("নিচের কন্টেন্ট ট্যাবে আপনার সব জমা একসাথে — প্রবন্ধ, গান আর বই। উপরের সব / প্রবন্ধ / গান / বই চিপ দিয়ে শুধু এক ধরনের লেখা দেখতে পারবেন।")
+    ),
+    SpotlightTutorialStep(
+        "nav_comments",
+        tNow("মন্তব্য ও বার্তা"),
+        tNow("মন্তব্য ট্যাবে আপনার করা মন্তব্যগুলো, বার্তা ট্যাবে অ্যাডমিনের সঙ্গে কথা বলা যাবে। উপরের ঘণ্টা বোতামে বিজ্ঞপ্তিগুলো — লেখা প্রকাশিত হলে বা মন্তব্য এলে এখানেই জানা যাবে।")
+    ),
+    SpotlightTutorialStep(
+        null,
+        tNow("সব তৈরি!"),
+        tNow("গাইড শেষ। এখান থেকে জমা দেওয়া, হিসাব দেখা আর সাড়া পাওয়া — সবই এক জায়গায়।")
+    )
+    return steps
+}
+
 @Composable
-private fun HomeSectionTabs(selected: HomeSection, onSelect: (HomeSection) -> Unit) {
+private fun HomeSectionTabs(
+    selected: HomeSection,
+    onSelect: (HomeSection) -> Unit,
+    guideTargets: MutableMap<String, Rect>,
+    guideActive: Boolean
+) {
     LazyRow(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag("dashboard_sections"),
+            .testTag("dashboard_sections")
+            .spotlightAnchor("sections", guideTargets, guideActive),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(HomeSection.entries.toList(), key = { it.name }) { entry ->
@@ -778,7 +888,10 @@ private fun HomePane(
     onLoadMoreForum: () -> Unit,
     onOpenForum: () -> Unit,
     onOpenForumThread: (String) -> Unit,
-    onEditProfile: () -> Unit
+    onEditProfile: () -> Unit,
+    booksCount: Int?,
+    guideTargets: MutableMap<String, Rect>,
+    guideActive: Boolean
 ) {
     var section by rememberSaveable { mutableStateOf(HomeSection.Points) }
     Column(
@@ -788,7 +901,9 @@ private fun HomePane(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        UserInfoCard(user = user, onEditProfile = onEditProfile)
+        Box(Modifier.spotlightAnchor("profile", guideTargets, guideActive)) {
+            UserInfoCard(user = user, onEditProfile = onEditProfile)
+        }
         if (user?.isProfileComplete != true) {
             Surface(
                 color = MaterialTheme.colorScheme.errorContainer,
@@ -806,7 +921,7 @@ private fun HomePane(
                 }
             }
         }
-        MetricsGrid(metrics = metrics)
+        MetricsGrid(metrics = metrics, booksCount = booksCount, guideTargets = guideTargets, guideActive = guideActive)
         if (!loading && (!metrics.articlesAvailable || !metrics.commentsAvailable ||
                     !metrics.songsAvailable || !metrics.viewsAvailable)) {
             Text(t("কিছু তথ্য লোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।"),
@@ -821,7 +936,7 @@ private fun HomePane(
         // that had to be scrolled through to find any one of them. The summary
         // above stays put — it is four numbers, not a section — and the sections
         // below it trade places.
-        HomeSectionTabs(selected = section, onSelect = { section = it })
+        HomeSectionTabs(selected = section, onSelect = { section = it }, guideTargets = guideTargets, guideActive = guideActive)
 
         when (section) {
             HomeSection.Points -> if (contributorScore != null) {
@@ -900,7 +1015,7 @@ private fun NoticePane(
     }
 }
 
-private enum class ContentFilter { All, Articles, Songs }
+private enum class ContentFilter { All, Articles, Songs, Books }
 
 @Composable
 private fun ContentPane(
@@ -922,12 +1037,12 @@ private fun ContentPane(
     // player opens with.
     val musicQueue = remember(tracks) { tracks.map { it.toMusicTrack() } }
     val rows = remember(articles, tracks, filter) {
-        val articleRows = if (filter != ContentFilter.Songs) {
+        val articleRows = if (filter != ContentFilter.Songs && filter != ContentFilter.Books) {
             articles.map {
                 ContentRow(it.id, false, it.title, it.writerName, it.status, it.thumbnail, it, null, it.createdAt)
             }
         } else emptyList()
-        val musicRows = if (filter != ContentFilter.Articles) {
+        val musicRows = if (filter != ContentFilter.Articles && filter != ContentFilter.Books) {
             tracks.map {
                 ContentRow(
                     id = it.id,
@@ -978,7 +1093,7 @@ private fun ContentPane(
     ) {
         item {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 FilterChip(
@@ -1002,29 +1117,43 @@ private fun ContentPane(
                         Icon(Icons.Default.MusicNote, contentDescription = null, modifier = Modifier.size(16.dp))
                     }
                 )
+                FilterChip(
+                    selected = filter == ContentFilter.Books,
+                    onClick = { filter = ContentFilter.Books; limit = PAGE_SIZE },
+                    label = { Text(t("বই"), fontFamily = Kalpurush) },
+                    leadingIcon = {
+                        Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
+                    }
+                )
             }
         }
         if (filter == ContentFilter.All && bookLoadError) {
             item { Text(t("কিছু তথ্য লোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।"), color = MaterialTheme.colorScheme.error, fontFamily = Kalpurush) }
         }
-        if (filter == ContentFilter.All && !books.isNullOrEmpty()) {
-            item { Text(t("বই"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold) }
-            items(books, key = { "book_" + it.id }) { book ->
-                Surface(shape = RoundedCornerShape(14.dp), tonalElevation = 1.dp, modifier = Modifier.fillMaxWidth()) {
-                    Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(book.title, fontFamily = Kalpurush, modifier = Modifier.weight(1f))
-                        ContentStatusChip(status = book.status)
-                    }
-                }
+        if (filter == ContentFilter.Books && books.isNullOrEmpty()) {
+            item {
+                EmptyHint(
+                    if (bookLoadError) t("কিছু তথ্য লোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।")
+                    else t("এখনো কোনো বই জমা দেননি।")
+                )
             }
         }
-        if (rows.isEmpty() && (filter != ContentFilter.All || books.isNullOrEmpty())) {
+        if ((filter == ContentFilter.All || filter == ContentFilter.Books) && !books.isNullOrEmpty()) {
+            if (filter == ContentFilter.All) {
+                item { Text(t("বই"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold) }
+            }
+            items(books, key = { "book_" + it.id }) { book ->
+                BookRowCard(book)
+            }
+        }
+        if (rows.isEmpty() && filter != ContentFilter.Books && (filter != ContentFilter.All || books.isNullOrEmpty())) {
             item {
                 EmptyHint(
                     when (filter) {
                         ContentFilter.Articles -> t("এখনো কোনো প্রবন্ধ জমা দেননি।")
                         ContentFilter.Songs -> t("এখনো কোনো গান জমা দেননি।")
-                        ContentFilter.All -> t("এখনো কোনো প্রবন্ধ বা গান জমা দেননি।")
+                        ContentFilter.Books -> t("এখনো কোনো বই জমা দেননি।")
+                        ContentFilter.All -> t("এখনো কোনো প্রবন্ধ, গান বা বই জমা দেননি।")
                     }
                 )
             }
@@ -1074,6 +1203,28 @@ private fun ContentPane(
 
     preview?.let { article ->
         ArticlePreviewDialog(article = article, onDismiss = { preview = null })
+    }
+}
+
+/** One submitted book in the content lists: its title, date and moderation status. */
+@Composable
+private fun BookRowCard(book: SupabaseClient.ReaderBookSummary) {
+    Surface(shape = RoundedCornerShape(14.dp), tonalElevation = 1.dp, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Column(Modifier.weight(1f)) {
+                Text(book.title, fontFamily = Kalpurush)
+                if (book.createdAt.length >= 10) {
+                    Text(
+                        book.createdAt.take(10),
+                        fontFamily = Kalpurush,
+                        fontSize = textSize(11),
+                        lineHeight = leading(11),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            ContentStatusChip(status = book.status)
+        }
     }
 }
 
@@ -1668,26 +1819,32 @@ private fun UserInfoCard(
 }
 
 @Composable
-private fun MetricsGrid(metrics: ReaderMetrics) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("dashboard_metrics")) {
+private fun MetricsGrid(
+    metrics: ReaderMetrics,
+    booksCount: Int?,
+    guideTargets: MutableMap<String, Rect>,
+    guideActive: Boolean
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("dashboard_metrics").spotlightAnchor("metrics", guideTargets, guideActive)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             MetricCard(t("প্রবন্ধ"), if (metrics.articlesAvailable) metrics.totalArticles.toString() else "—", Icons.AutoMirrored.Filled.Article, Modifier.weight(1f))
             MetricCard(t("গান"), if (metrics.songsAvailable) metrics.songs.toString() else "—", Icons.Default.MusicNote, Modifier.weight(1f))
-            MetricCard(t("অপেক্ষমাণ"), if (metrics.articlesAvailable) metrics.pendingArticles.toString() else "—", Icons.Default.HourglassTop, Modifier.weight(1f))
+            MetricCard(t("বই"), booksCount?.toString() ?: "—", Icons.Default.MenuBook, Modifier.weight(1f))
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            MetricCard(t("অপেক্ষমাণ"), if (metrics.articlesAvailable) metrics.pendingArticles.toString() else "—", Icons.Default.HourglassTop, Modifier.weight(1f))
             MetricCard(t("প্রকাশিত"), if (metrics.articlesAvailable) metrics.publishedArticles.toString() else "—", Icons.Default.Publish, Modifier.weight(1f))
             MetricCard(t("মন্তব্য"), if (metrics.commentsAvailable) metrics.comments.toString() else "—", Icons.Default.Comment, Modifier.weight(1f))
+        }
+        // The total first, then the split below it, so the numbers can be read
+        // top to bottom: parts, people, and the minutes actually heard.
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             MetricCard(
                 t("ভিউ"),
                 if (metrics.viewsAvailable) toBengaliNumeral(metrics.totalViews) else "—",
                 Icons.Default.Visibility,
                 Modifier.weight(1f)
             )
-        }
-        // The view counter split, so the total above can be read — plus who was
-        // reading it: people rather than visits, and the minutes actually heard.
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             MetricCard(
                 t("প্রবন্ধ ভিউ"),
                 if (metrics.viewsAvailable) toBengaliNumeral(metrics.articleViews) else "—",
@@ -1700,14 +1857,14 @@ private fun MetricsGrid(metrics: ReaderMetrics) {
                 Icons.Default.MusicNote,
                 Modifier.weight(1f)
             )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             MetricCard(
                 t("আলোচনা ভিউ"),
                 if (metrics.viewsAvailable) toBengaliNumeral(metrics.forumViews) else "—",
                 Icons.Default.Forum,
                 Modifier.weight(1f)
             )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             MetricCard(
                 t("পাঠক"),
                 if (metrics.viewsAvailable) toBengaliNumeral(metrics.visitors) else "—",
@@ -1720,14 +1877,14 @@ private fun MetricsGrid(metrics: ReaderMetrics) {
                 Icons.Default.HowToReg,
                 Modifier.weight(1f)
             )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             MetricCard(
                 t("অতিথি ভিউ"),
                 if (metrics.viewsAvailable) toBengaliNumeral(metrics.guestViews) else "—",
                 Icons.Default.PersonOutline,
                 Modifier.weight(1f)
             )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             MetricCard(
                 t("শোনা মিনিট"),
                 if (metrics.viewsAvailable) toBengaliNumeral(metrics.minutesListened) else "—",
