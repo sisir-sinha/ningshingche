@@ -1093,6 +1093,37 @@ private fun ModernCommentCard(
 ) {
     val tokens = LocalEditorialTokens.current
     var confirmingDelete by remember(comment.id) { mutableStateOf(false) }
+
+    // A comment its writer removed stays as their mark (057): the name, and
+    // that they removed it — never the words, and nothing left to tap.
+    if (comment.status == "Deleted") {
+        Surface(
+            shape = RoundedCornerShape(14.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+            border = BorderStroke(1.2.dp, tokens.accent.copy(alpha = 0.25f)),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = EditorialSpace.gutter, vertical = 6.dp)
+                .testTag("article_comment_deleted")
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.padding(14.dp)
+            ) {
+                CommenterAvatar(name = comment.name, avatarUrl = comment.avatarUrl, size = 36.dp)
+                Text(
+                    text = t("{1} মন্তব্য মুছে ফেলেছেন।", comment.name),
+                    fontFamily = Kalpurush,
+                    fontSize = textSize(13),
+                    lineHeight = leading(13),
+                    color = tokens.inkMuted
+                )
+            }
+        }
+        return
+    }
+
     Surface(
         shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),

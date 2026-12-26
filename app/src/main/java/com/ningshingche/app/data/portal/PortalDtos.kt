@@ -434,7 +434,11 @@ data class ForumReplyDto(
     @Json(name = "is_official") val isOfficial: Boolean? = null,
     // True when this reader wrote it. The long press — edit, delete — is offered
     // on exactly these answers, and the database is what says so.
-    @Json(name = "is_mine") val isMine: Boolean? = null
+    @Json(name = "is_mine") val isMine: Boolean? = null,
+    // True when the writer removed this answer (058): the row stays in the
+    // thread as a tombstone — the name, and no words. Null on a database
+    // that has not run 058, like is_official above.
+    @Json(name = "is_deleted") val isDeleted: Boolean? = null
 )
 
 /**

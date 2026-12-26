@@ -1438,7 +1438,7 @@ fun ForumThreadScreen(
     }
 
     /**
-     * মুছে ফেলুন. The answer goes off the screen first — the reader pressed a
+     * মুছে ফেলুন. The answer becomes its tombstone first — the reader pressed a
      * button, so it should not sit there waiting for a round trip — and the thread
      * is read again behind it, because the database has folded any answers written
      * under it onto the answer it answered and only the database knows that shape.
@@ -1449,7 +1449,7 @@ fun ForumThreadScreen(
             scope.launch {
                 deleteReply(reply.id)
                     .onSuccess {
-                        holder.thread = holder.thread?.without(reply.id)
+                        holder.thread = holder.thread?.with(reply.copy(isDeleted = true))
                         actionsOpen = ""
                         confirmDelete = ""
                         if (editing?.id == reply.id) closeComposer()
@@ -1789,6 +1789,43 @@ private fun ForumAnswerOrderChips(selected: String, onSelect: (String) -> Unit) 
 }
 
 /**
+ * The mark a removed answer leaves in the thread (058): who removed it, and
+ * nothing they wrote. One quiet row — the thread still reads as one argument,
+ * and nobody wonders whether the answer vanished or was never there.
+ */
+@Composable
+private fun ForumDeletedAnswer(name: String, modifier: Modifier = Modifier) {
+    val tokens = LocalEditorialTokens.current
+    Surface(
+        shape = RoundedCornerShape(EditorialShape.thumb),
+        color = tokens.surfaceSunken,
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("forum_deleted_answer")
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(EditorialSpace.xs),
+            modifier = Modifier.padding(horizontal = EditorialSpace.sm, vertical = EditorialSpace.xs)
+        ) {
+            Icon(
+                Icons.Default.DeleteOutline,
+                contentDescription = null,
+                tint = tokens.inkMuted,
+                modifier = Modifier.size(16.dp)
+            )
+            Text(
+                text = t("{1} উত্তর মুছে ফেলেছেন।", name),
+                fontFamily = Kalpurush,
+                fontSize = textSize(12.5),
+                lineHeight = leading(12.5),
+                color = tokens.inkMuted
+            )
+        }
+    }
+}
+
+/**
  * One answer, with its own answers inside it.
  *
  * The replies are drawn *within* the answer's card, indented 22 dp and behind a
@@ -1819,6 +1856,17 @@ private fun ForumAnswerCard(
     val tokens = LocalEditorialTokens.current
     val shown = if (showAll) replies else replies.takeLast(1)
     val hidden = (replies.size - shown.size).coerceAtLeast(0)
+
+    // A removed answer stands as its mark (058) — no words, no reactions,
+    // nothing to long-press. Its answers were folded onto its parent by the
+    // server, so there are no children to draw under it either.
+    if (answer.isDeleted) {
+        ForumDeletedAnswer(
+            name = answer.authorName,
+            modifier = Modifier.padding(horizontal = EditorialSpace.gutter)
+        )
+        return
+    }
 
     Surface(
         border = cardBorder(),
@@ -2006,6 +2054,10 @@ private fun ForumNestedReply(
     onReport: () -> Unit
 ) {
     val tokens = LocalEditorialTokens.current
+    if (reply.isDeleted) {
+        ForumDeletedAnswer(name = reply.authorName)
+        return
+    }
     Surface(
         shape = RoundedCornerShape(EditorialShape.thumb),
         color = tokens.surfaceSunken,

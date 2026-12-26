@@ -1266,3 +1266,5 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 — শেষ —,,ui,1,0,ListScreens.kt
 📎 পিডিএফ সংযুক্ত,,ui,1,0,UserDashboardScreen.kt
 মন্তব্য মুছে ফেলা যায়নি।,,ui,1,0,ReaderViewModels.kt
+{1} মন্তব্য মুছে ফেলেছেন।,,ui,1,0,ArticleScreen.kt
+{1} উত্তর মুছে ফেলেছেন।,,ui,1,0,ForumScreens.kt

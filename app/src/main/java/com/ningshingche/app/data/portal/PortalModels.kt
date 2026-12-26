@@ -169,7 +169,9 @@ data class CommentItem(
     val address: String,
     val avatarUrl: String = "",
     /** The account that wrote it, when the row knows; blank for guest rows. */
-    val userId: String = ""
+    val userId: String = "",
+    /** Publish / Unpublish / Deleted — a deleted row is a tombstone (057). */
+    val status: String = "Publish"
 )
 
 data class SiteSettings(
@@ -338,7 +340,9 @@ data class ForumReply(
     /** The dashboard wrote this one: the app marks it as the admin's. */
     val isOfficial: Boolean = false,
     /** This reader wrote it. What a long press offers depends on it. */
-    val isMine: Boolean = false
+    val isMine: Boolean = false,
+    /** The writer removed it (058): a tombstone with the name and no words. */
+    val isDeleted: Boolean = false
 ) {
     val isTopLevel: Boolean get() = parentId.isBlank()
 
@@ -686,7 +690,8 @@ internal fun ForumReplyDto.toModel() = ForumReply(
         else -> ""
     },
     isOfficial = isOfficial == true,
-    isMine = isMine == true
+    isMine = isMine == true,
+    isDeleted = isDeleted == true
 )
 
 /** The reaction the popup just set, as the model the card redraws from. */
@@ -1033,7 +1038,8 @@ internal fun CommentDto.toItem(): CommentItem = CommentItem(
     createdAt = createdAt.orEmpty(),
     address = address.orEmpty(),
     avatarUrl = avatarUrl.orEmpty(),
-    userId = userId.orEmpty()
+    userId = userId.orEmpty(),
+    status = status.orEmpty().ifBlank { "Publish" }
 )
 
 internal fun SettingsDto.toModel(): SiteSettings = SiteSettings(

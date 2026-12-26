@@ -780,7 +780,8 @@ class ArticleViewModel(
      * Remove one of the reader's own comments (migration 056). The card only
      * offers this on the reader's own comments, and the server checks again —
      * this guard keeps a stale tap from even making the call. On success the
-     * row leaves the list; on failure it stays and the form status says so.
+     * row stays as its tombstone (057); on failure it stands and the form
+     * status says so.
      */
     fun deleteComment(commentId: String) {
         val id = commentId.trim()
@@ -805,7 +806,9 @@ class ArticleViewModel(
                     _state.update { state ->
                         (state as? ArticleUiState.Ready)?.let { current ->
                             current.copy(
-                                comments = current.comments.filterNot { it.id == id },
+                                comments = current.comments.map {
+                                    if (it.id == id) it.copy(status = "Deleted") else it
+                                },
                                 deletingCommentId = ""
                             )
                         } ?: state

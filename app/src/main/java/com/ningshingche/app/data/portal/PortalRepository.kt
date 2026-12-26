@@ -843,12 +843,13 @@ class PortalRepository(
 
     // ------------------------------------------------------------- comments
 
+    /** Published comments, plus the tombstones their writers left (057). */
     suspend fun comments(blogId: String): Result<List<CommentItem>> = withContext(Dispatchers.IO) {
         val withAvatar = callList {
             api.comments(
                 select = PortalApi.COMMENT_COLUMNS,
                 blogId = "eq.$blogId",
-                status = "eq.Publish",
+                status = "in.(Publish,Deleted)",
                 limit = 100
             )
         }
@@ -860,7 +861,7 @@ class PortalRepository(
                 api.comments(
                     select = PortalApi.COMMENT_COLUMNS_WITHOUT_AVATAR,
                     blogId = "eq.$blogId",
-                    status = "eq.Publish",
+                    status = "in.(Publish,Deleted)",
                     limit = 100
                 )
             }.map { list -> list.map { it.toItem() } }

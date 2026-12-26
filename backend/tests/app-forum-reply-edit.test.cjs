@@ -364,16 +364,16 @@ test('an edit is written in the thread\'s own box', async (t) => {
 });
 
 // ---------------------------------------------------------------------------
-// 5. The delete: off the screen first, the truth behind it
+// 5. The delete: its tombstone first, the truth behind it
 // ---------------------------------------------------------------------------
 
-test('removing an answer takes it off the screen and reads the thread again', async (t) => {
-  await t.test('the answer goes, and the thread is asked the shape it left', () => {
+test('removing an answer leaves its tombstone and reads the thread again', async (t) => {
+  await t.test('the answer becomes its mark, and the thread is asked the shape it left', () => {
     const remove = between(FORUM_SCREENS, 'val removeAnswer: (ForumReply) -> Unit = { reply ->',
       'val replyActions = ForumReplyActions(', 'removeAnswer');
     assert.match(remove, /deleteReply\(reply\.id\)/);
-    assert.match(remove, /holder\.thread = holder\.thread\?\.without\(reply\.id\)/,
-      'off the screen at once: the reader pressed a button');
+    assert.match(remove, /holder\.thread = holder\.thread\?\.with\(reply\.copy\(isDeleted = true\)\)/,
+      'its tombstone at once: the reader pressed a button');
     assert.match(remove, /loadThread\(discussionId, false\)\.getOrNull\(\)/,
       'then read again, because only the database knows where the answers under it went');
     assert.match(remove, /loadThread\(discussionId, false\)/,
