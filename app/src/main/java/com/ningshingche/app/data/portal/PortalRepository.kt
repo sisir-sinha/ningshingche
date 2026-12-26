@@ -604,14 +604,16 @@ class PortalRepository(
     /**
      * The monthly contributor board (migration 026 RPC).
      *
-     * Signed-in readers only — the function is granted to `authenticated` alone,
-     * so a guest gets a 401/403 here rather than an empty board, and the screen
-     * turns that into its sign-in gate.
+     * Every profile stands on it (059): scorers first by points, then the
+     * readers with no points this month at zero — nobody is left off for
+     * having been quiet. Signed-in readers only — the function is granted
+     * to `authenticated` alone, so a guest gets a 401/403 here rather than
+     * an empty board, and the screen turns that into its sign-in gate.
      */
-    suspend fun contributorBoard(limit: Int = 50): Result<ContributorBoard> =
+    suspend fun contributorBoard(limit: Int = 200): Result<ContributorBoard> =
         withContext(Dispatchers.IO) {
             callOne {
-                api.contributorLeaderboard(mapOf("p_limit" to limit.coerceIn(1, 100).toString()))
+                api.contributorLeaderboard(mapOf("p_limit" to limit.coerceIn(1, 200).toString()))
             }.mapCatching { it.toModel() }
         }
 
