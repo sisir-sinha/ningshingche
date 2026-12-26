@@ -1161,6 +1161,49 @@ class SupabaseClient(
     }
 
     // ==========================================
+    // STARTUP ANNOUNCEMENTS
+    // ==========================================
+
+    /**
+     * The dashboard-controlled modal shown once a day when the app starts
+     * (migration 055). Highest priority first; the starts_at/ends_at window
+     * is re-checked here against the device clock so an expired row never
+     * reaches the screen. Any failure (table not deployed yet, offline)
+     * yields failure and the caller simply shows nothing.
+     */
+    suspend fun getStartupAnnouncement(): Result<StartupAnnouncement?> =
+        withContext(Dispatchers.IO) {
+            try {
+                val url = "${SupabaseConfig.restBaseUrl}/app_announcements?select=*&is_active=eq.true&order=priority.desc,created_at.desc&limit=5"
+                val request = createBaseRequestBuilder(url).get().build()
+                val response = httpClient.newCall(request).execute()
+                val body = response.body?.string().orEmpty()
+                if (response.isSuccessful && body.isNotBlank()) {
+                    val now = java.time.Instant.now()
+                    val rows = JSONArray(body)
+                    val list = mutableListOf<StartupAnnouncement>()
+                    for (i in 0 until rows.length()) {
+                        list.add(StartupAnnouncement.fromJson(rows.getJSONObject(i)))
+                    }
+                    Result.success(list.firstOrNull { announcement ->
+                        val starts = announcement.startsAt.takeIf { it.isNotBlank() }?.let {
+                            runCatching { java.time.Instant.parse(it) }.getOrNull()
+                        }
+                        val ends = announcement.endsAt.takeIf { it.isNotBlank() }?.let {
+                            runCatching { java.time.Instant.parse(it) }.getOrNull()
+                        }
+                        (starts == null || !now.isBefore(starts)) &&
+                            (ends == null || !now.isAfter(ends))
+                    })
+                } else {
+                    Result.failure(Exception("Supabase response: ${response.code} $body"))
+                }
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
+
+    // ==========================================
     // BLOGS CRUD
     // ==========================================
 

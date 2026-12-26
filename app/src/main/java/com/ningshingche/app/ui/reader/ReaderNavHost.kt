@@ -1,6 +1,7 @@
 package com.ningshingche.app.ui.reader
 
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.BackHandler
@@ -61,10 +62,12 @@ import com.ningshingche.app.data.model.ReaderPreferences
 import com.ningshingche.app.ui.components.TERMS_VERSION
 import com.ningshingche.app.data.model.AppThemeMode
 import com.ningshingche.app.data.portal.IssueTags
+import com.ningshingche.app.data.remote.StartupAnnouncement
 import com.ningshingche.app.data.remote.SubmittedBlogRecord
 import com.ningshingche.app.ui.navigation.ExploreTab
 import com.ningshingche.app.ui.components.PortalDrawerContent
 import com.ningshingche.app.ui.components.PortalDrawerWidth
+import com.ningshingche.app.ui.components.StartupAnnouncementModal
 import com.ningshingche.app.ui.screens.AboutScreen
 import com.ningshingche.app.ui.screens.AuthorsDirectoryScreen
 import com.ningshingche.app.ui.screens.BookmarksScreen
@@ -333,6 +336,31 @@ fun EditorialReaderApp(
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route ?: ReaderRoute.Home
+
+    // Dashboard-controlled startup announcement (migration 055): a festival
+    // greeting or notice shown once a day when the app opens. Checked once
+    // per launch, only after the splash/first-run flow is out of the way.
+    // The shown key (today's date + announcement id + its updated_at) makes
+    // the same announcement appear once per day, while an edited or replaced
+    // one shows again the same day. No announcement (or no network, or the
+    // table not deployed yet) simply shows nothing.
+    var startupAnnouncement by remember { mutableStateOf<StartupAnnouncement?>(null) }
+    var startupAnnouncementChecked by remember { mutableStateOf(false) }
+    LaunchedEffect(currentRoute) {
+        if (startupAnnouncementChecked) return@LaunchedEffect
+        if (currentRoute == ReaderRoute.Splash || currentRoute == ReaderRoute.FirstRun) {
+            return@LaunchedEffect
+        }
+        startupAnnouncementChecked = true
+        val announcement = app.supabaseClient.getStartupAnnouncement().getOrNull()
+            ?: return@LaunchedEffect
+        val shownKey = "${java.time.LocalDate.now()}|${announcement.id}|${announcement.updatedAt}"
+        val prefs = context.getSharedPreferences("startup_announcements", Context.MODE_PRIVATE)
+        if (prefs.getString("shown_key", null) != shownKey) {
+            prefs.edit().putString("shown_key", shownKey).apply()
+            startupAnnouncement = announcement
+        }
+    }
     val pendingHolder = remember { kotlinx.coroutines.flow.MutableStateFlow<String?>(null) }
     val launchRoute by (pendingRoute ?: pendingHolder).collectAsState()
     // Only the two facts this screen needs, not the whole player state: the state
@@ -1345,6 +1373,16 @@ fun EditorialReaderApp(
                 (if (showMiniBar) 56.dp else 0.dp)
         )
     )
+    startupAnnouncement?.let { announcement ->
+        StartupAnnouncementModal(
+            announcement = announcement,
+            onAction = { url ->
+                startupAnnouncement = null
+                openExternal(url)
+            },
+            onDismiss = { startupAnnouncement = null }
+        )
+    }
     pendingNavigation?.let { action ->
         AlertDialog(
             onDismissRequest = { pendingNavigation = null },

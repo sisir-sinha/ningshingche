@@ -650,3 +650,41 @@ data class SiteSettingsRecord(
         }
     }
 }
+
+/**
+ * One dashboard-controlled startup announcement (migration 055): the modal
+ * shown once a day when the app opens — a festival greeting, a notice, ...
+ * [startsAt]/[endsAt] are ISO-8601 timestamps ("" when unbounded); the
+ * client re-checks the window against the device clock before showing.
+ */
+data class StartupAnnouncement(
+    val id: String = "",
+    val kind: String = "greeting",
+    val title: String = "",
+    val body: String = "",
+    val imageUrl: String = "",
+    val actionLabel: String = "",
+    val actionUrl: String = "",
+    val priority: Int = 0,
+    val startsAt: String = "",
+    val endsAt: String = "",
+    val updatedAt: String = ""
+) {
+    companion object {
+        fun fromJson(json: JSONObject): StartupAnnouncement {
+            return StartupAnnouncement(
+                id = json.optString("id", ""),
+                kind = json.optString("kind", "greeting"),
+                title = json.optString("title", ""),
+                body = json.optString("body", ""),
+                imageUrl = json.optString("image_url", ""),
+                actionLabel = json.optString("action_label", ""),
+                actionUrl = json.optString("action_url", ""),
+                priority = json.optInt("priority", 0),
+                startsAt = json.optString("starts_at", ""),
+                endsAt = json.optString("ends_at", ""),
+                updatedAt = json.optString("updated_at", "")
+            )
+        }
+    }
+}

@@ -9,11 +9,12 @@ bengali,bishnupriya,kind,uses,slots,screens
 আবার চেষ্টা করুন,,ui,10,0,"AttachmentViewer.kt, BlockedUsersScreen.kt, EditorialComponents.kt, HomeScreen.kt, ListScreens.kt, MusicBrowseScreens.kt, MusicPlayer.kt, PdfViewerScreen.kt"
 ইতিহাস,,ui,10,0,"EditorialComponents.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
 গান,,ui,9,0,"ListScreens.kt, NewMusicScreen.kt, PublicProfileScreen.kt, UserDashboardCharts.kt, UserDashboardScreen.kt"
+বন্ধ করুন,,ui,8,0,"AttachmentViewer.kt, EditorialComponents.kt, HtmlArticleRenderer.kt, MusicPlayer.kt, StartupAnnouncementDialog.kt, UserDashboardScreen.kt, VideoPlayer.kt"
 বাতিল,,ui,8,0,"BlockedUsersScreen.kt, ContentSafetySheet.kt, ForumScreens.kt, MusicScreen.kt, ReaderNavHost.kt, SettingsScreen.kt, TermsConsentDialog.kt"
 লেখক,,ui,8,0,"EditorialComponents.kt, ListScreens.kt, NinghsingCheContentData.kt, PortalDrawer.kt, PortalPages.kt, SupabaseModels.kt"
 জীবনী,,ui,7,0,"EditorialComponents.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
 প্রবন্ধ,,ui,7,0,"NinghsingCheContentData.kt, PublicProfileScreen.kt, UserDashboardCharts.kt, UserDashboardScreen.kt"
-বন্ধ করুন,,ui,7,0,"AttachmentViewer.kt, EditorialComponents.kt, HtmlArticleRenderer.kt, MusicPlayer.kt, UserDashboardScreen.kt, VideoPlayer.kt"
+ভিডিও,,ui,7,0,"EditorialComponents.kt, HtmlArticleRenderer.kt, MusicPlayer.kt, PortalDrawer.kt, VideosScreen.kt"
 মন্তব্য,,ui,7,0,"ArticleScreen.kt, UserDashboardCharts.kt, UserDashboardScreen.kt"
 মুছুন,,ui,7,0,"BookmarksScreen.kt, ForumScreens.kt, ListScreens.kt, MusicBrowseScreens.kt, MusicScreen.kt, PdfArchiveScreen.kt, SettingsScreen.kt"
 সাইন ইন করুন,,ui,7,0,"ContentSafetySheet.kt, ContributorScreen.kt, EmailAuthForm.kt, ForumScreens.kt, HomeScreen.kt"
@@ -31,7 +32,6 @@ bengali,bishnupriya,kind,uses,slots,screens
 বার্ষিক ও উৎসব সংখ্যা,,ui,5,0,"NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
 বিজ্ঞান ও প্রযুক্তি,,ui,5,0,"NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
 ভিউ,,ui,5,0,"PublicProfileScreen.kt, SupabaseClient.kt, UserDashboardScreen.kt"
-ভিডিও,,ui,5,0,"EditorialComponents.kt, MusicPlayer.kt, PortalDrawer.kt, VideosScreen.kt"
 শর্তাবলিতে সম্মতি সংরক্ষণ করা যায়নি।,,ui,5,0,"ArticleScreen.kt, ForumScreens.kt, NewBookScreen.kt, ReaderWorkspaceViewModel.kt"
 শিল্পী,,ui,5,0,"MusicBrowseScreens.kt, MusicPlayer.kt, MusicScreen.kt, NewMusicScreen.kt"
 সম্মতি সংরক্ষিত। জমা দিতে আবার চাপুন।,,ui,5,0,"ArticleScreen.kt, ForumScreens.kt, NewArticleScreen.kt, NewBookScreen.kt, NewMusicScreen.kt"
@@ -88,6 +88,7 @@ Google সাইন-ইন সময় শেষ হয়েছে। আব�
 প্রোফাইলে যান,,ui,3,0,"NewArticleScreen.kt, NewBookScreen.kt, NewMusicScreen.kt"
 ফিচার্ড,,ui,3,0,"ExploreScreen.kt, HomeScreen.kt, PortalDrawer.kt"
 বার্তা,,ui,3,0,UserDashboardScreen.kt
+বিজ্ঞপ্তি,,ui,3,0,"AccountHeaderButton.kt, StartupAnnouncementDialog.kt, UserDashboardScreen.kt"
 বিভাগ,,ui,3,0,"ForumScreens.kt, ListScreens.kt, NewBookScreen.kt"
 বিভাগসমূহ,,ui,3,0,"PortalDrawer.kt, ReaderNavHost.kt, Screen.kt"
 বিষ্ণুপ্রিয়া মণিপুরি ডিজিটাল সাংস্কৃতিক আর্কাইভ ও সাহিত্য পত্রিকা,,ui,3,0,"PortalModels.kt, SupabaseModels.kt"
@@ -208,7 +209,6 @@ Google সাইন-ইন খোলার জন্য অ্যাপ স্�
 বার্তা লিখুন।,,ui,2,0,"ReaderWorkspaceViewModel.kt, SupabaseClient.kt"
 বার্ষিক সংখ্যা • {1} সালে প্রকাশিত লেখাসমূহ,,ui,2,0,"ExploreScreen.kt, ListScreens.kt"
 বার্ষিক সাহিত্য সংকলন,,ui,2,0,SupabaseModels.kt
-বিজ্ঞপ্তি,,ui,2,0,"AccountHeaderButton.kt, UserDashboardScreen.kt"
 বিজ্ঞপ্তি চালু করুন,,ui,2,0,WelcomeOnboardingScreen.kt
 বিরতি,,ui,2,0,MusicPlayer.kt
 বিষ্ণুপ্রিয়া মণিপুরি তথ্যকোষ,,ui,2,0,"PortalDrawer.kt, SiteFooter.kt"
@@ -431,6 +431,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 উত্তরসমূহ (৩),,ui,1,0,ForumScreens.kt
 উপর-নিচ স্ক্রল করে পুরো বই পড়ুন।,,ui,1,0,PdfViewerScreen.kt
 উপরে যান,,ui,1,0,ArticleScreen.kt
+উৎসবের শুভেচ্ছা,,ui,1,0,StartupAnnouncementDialog.kt
 এই {1}-এ কোনো গান নেই।,,ui,1,0,MusicBrowseScreens.kt
 এই অডিও ফর্ম্যাট সাপোর্টেড নয়। এমপি৩ নির্বাচন করুন।,,ui,1,0,SupabaseClient.kt
 এই আলোচনাটি রিপোর্ট করুন,,ui,1,0,ForumScreens.kt
@@ -557,6 +558,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 গ্রন্থাগার,,ui,1,0,PdfViewerScreen.kt
 ঘৃণা বা বিদ্বেষ,,ui,1,0,ContentSafetySheet.kt
 "ঘৃণা, বর্ণবাদ, ধর্মীয় বিদ্বেষ বা কোনো গোষ্ঠীকে অপমান করা যাবে না।",,ui,1,0,TermsConsentDialog.kt
+ঘোষণা,,ui,1,0,StartupAnnouncementDialog.kt
 চন্দ্র মোহন,,content,1,0,AuthorProfiles.kt
 চলচ্চিত্র,,ui,1,0,MusicGenres.kt
 চাকা ঘুরিয়ে নিজের অ্যাকসেন্ট বেছে নিন,,ui,1,0,EditorialPalettes.kt
@@ -1046,6 +1048,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 শুধু বৈধ PDF ফাইল নির্বাচন করুন।,,ui,1,0,BookPdfUploader.kt
 শুনুন,,ui,1,0,NewMusicScreen.kt
 শুভাশিস,,content,1,0,AuthorProfiles.kt
+শুভেচ্ছা,,ui,1,0,StartupAnnouncementDialog.kt
 শুরু করুন,,ui,1,0,LanguageSetupScreen.kt
 শেষ {1} দিন,,ui,1,0,UserDashboardCharts.kt
 শেষ উত্তর,,ui,1,0,PortalModels.kt
