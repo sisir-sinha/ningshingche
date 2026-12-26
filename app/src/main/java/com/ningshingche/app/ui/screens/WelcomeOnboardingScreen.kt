@@ -36,6 +36,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import com.ningshingche.app.data.auth.PasswordCredentialStore
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,6 +71,7 @@ fun WelcomeLoginScreen(
     skipLabel: String = tNow("সাইন-ইন ছাড়া এগিয়ে যান")
 ) {
     val context = LocalContext.current
+    LaunchedEffect(Unit) { PasswordCredentialStore.bindActivity(context) }
     val currentUser by viewModel.currentUser.collectAsStateWithLifecycle()
     val inProgress by viewModel.googleAuthInProgress.collectAsStateWithLifecycle()
     val message by viewModel.googleAuthMessage.collectAsStateWithLifecycle()

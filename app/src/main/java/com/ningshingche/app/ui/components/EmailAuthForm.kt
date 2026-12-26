@@ -15,12 +15,14 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -31,6 +33,7 @@ import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.theme.Kalpurush
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
+import com.ningshingche.app.data.auth.PasswordCredentialStore
 
 /**
  * Email and password, beside the Google button.
@@ -70,6 +73,21 @@ fun EmailAuthSection(
     var confirmPassword by rememberSaveable { mutableStateOf("") }
 
     val editable = !inProgress
+
+    // If the password manager has this reader's pair saved, offer it back
+    // once (the system picker): choosing it fills the form and signs in.
+    val context = LocalContext.current
+    var autofillAttempted by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (!autofillAttempted && !recovering && !passwordResetActive) {
+            autofillAttempted = true
+            PasswordCredentialStore.getSaved(context)?.let { saved ->
+                email = saved.id
+                password = saved.password
+                onSignIn(saved.id, saved.password)
+            }
+        }
+    }
 
     Column(
         modifier = Modifier.fillMaxWidth(),

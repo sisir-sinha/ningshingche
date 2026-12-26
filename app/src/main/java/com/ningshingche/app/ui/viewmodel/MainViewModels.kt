@@ -8,6 +8,7 @@ import com.ningshingche.app.data.auth.EmailAuthException
 import com.ningshingche.app.data.auth.EmailAuthMessages
 import com.ningshingche.app.data.auth.GoogleAuthException
 import com.ningshingche.app.data.auth.GoogleAuthMapper
+import com.ningshingche.app.data.auth.PasswordCredentialStore
 import com.ningshingche.app.NinghsingCheApp
 import com.ningshingche.app.data.auth.GoogleAuthRepository
 import com.ningshingche.app.data.remote.SupabaseClient
@@ -268,7 +269,7 @@ class SettingsViewModel(
     }
 
     fun signInWithEmail(email: String, password: String) {
-        runEmailAuth { supabaseClient.signInWithEmail(email, password) }
+        runEmailAuth(credential = email to password) { supabaseClient.signInWithEmail(email, password) }
     }
 
     /**
@@ -315,6 +316,7 @@ class SettingsViewModel(
                             _registrationProfileWarning.value =
                                 tNow("অ্যাকাউন্ট তৈরি হয়েছে, কিন্তু প্রোফাইলের তথ্য সার্ভারে সংরক্ষিত হয়নি। পরে প্রোফাইল সম্পাদনা করে আবার সংরক্ষণ করুন।")
                         }
+                        PasswordCredentialStore.save(email, password)
                     }
                     .onFailure { _emailAuthMessage.value = EmailAuthMessages.userMessage(it) }
             } finally {
@@ -363,6 +365,9 @@ class SettingsViewModel(
                     .onSuccess {
                         _passwordResetActive.value = false
                         _resetCodeSent.value = false
+                        currentUser.value?.email?.takeIf { it.isNotBlank() }?.let { email ->
+                            PasswordCredentialStore.save(email, newPassword)
+                        }
                     }
                     .onFailure { _emailAuthMessage.value = EmailAuthMessages.userMessage(it) }
             } finally {
@@ -380,14 +385,25 @@ class SettingsViewModel(
         supabaseClient.signOut()
     }
 
-    private fun runEmailAuth(block: suspend () -> Result<UserProfile>) {
+    private fun runEmailAuth(
+        credential: Pair<String, String>? = null,
+        block: suspend () -> Result<UserProfile>
+    ) {
         if (_emailAuthInProgress.value || _googleAuthInProgress.value) return
         _emailAuthInProgress.value = true
         viewModelScope.launch {
             _emailAuthMessage.value = null
             try {
                 block()
-                    .onSuccess { profile -> supabaseClient.upsertReaderProfile(profile) }
+                    .onSuccess { profile ->
+                        supabaseClient.upsertReaderProfile(profile)
+                        // The pair is proven good now: offer it to the system
+                        // password manager (the save prompt names the reader's
+                        // Google account on most devices).
+                        credential?.let { (email, password) ->
+                            PasswordCredentialStore.save(email, password)
+                        }
+                    }
                     .onFailure { _emailAuthMessage.value = EmailAuthMessages.userMessage(it) }
             } finally {
                 _emailAuthInProgress.value = false

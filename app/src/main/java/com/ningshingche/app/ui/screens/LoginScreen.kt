@@ -36,6 +36,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ningshingche.app.data.auth.PasswordCredentialStore
 import com.ningshingche.app.ui.components.EmailAuthSection
 import com.ningshingche.app.ui.components.RegisterForm
 import com.ningshingche.app.ui.components.RegistrationProfileWarning
@@ -55,6 +56,8 @@ fun LoginScreen(
     onSignedIn: () -> Unit
 ) {
     val context = LocalContext.current
+    // The password manager's save prompt presents from this activity.
+    LaunchedEffect(Unit) { PasswordCredentialStore.bindActivity(context) }
     val currentUser by viewModel.currentUser.collectAsStateWithLifecycle()
     val inProgress by viewModel.googleAuthInProgress.collectAsStateWithLifecycle()
     val message by viewModel.googleAuthMessage.collectAsStateWithLifecycle()
