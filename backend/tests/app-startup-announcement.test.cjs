@@ -50,3 +50,14 @@ test('reader app checks once per launch, after first-run, and shows once a day',
   assert.match(host, /getSharedPreferences\("startup_announcements", Context\.MODE_PRIVATE\)/);
   assert.match(host, /StartupAnnouncementModal\(/);
 });
+
+test('pushed html renders as-is in a scrollable WebView, never translated', () => {
+  assert.match(migration, /html text not null default '' check \(char_length\(html\) <= 200000\)/);
+  assert.match(models, /html = json\.optString\("html", ""\)/);
+  assert.match(dialog, /announcement\.html/);
+  assert.match(dialog, /WebView\(context\)/);
+  assert.match(dialog, /settings\.javaScriptEnabled = true/);
+  assert.match(dialog, /loadDataWithBaseURL\(/);
+  assert.match(dialog, /heightIn\(max = 520\.dp\)/);
+  assert.match(dialog, /verticalScroll\(rememberScrollState\(\)\)/);
+});

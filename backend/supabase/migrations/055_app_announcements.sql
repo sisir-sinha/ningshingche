@@ -5,6 +5,9 @@
 -- highest priority first. Dashboard UI and its permission seed arrive in a
 -- later change; writes here already require the 'announcements' dashboard
 -- permission, so nothing can be published until that control exists.
+-- When `html` is set, the app renders it exactly as pushed (HTML/CSS/JS in
+-- a scrollable WebView, in the language it was pushed in, never translated);
+-- title/body/image are the plain fallback for a quick text-only announcement.
 begin;
 
 create table public.app_announcements (
@@ -13,6 +16,7 @@ create table public.app_announcements (
     check (kind in ('festival', 'notice', 'greeting', 'custom')),
   title text not null check (char_length(btrim(title)) between 1 and 150),
   body text not null default '' check (char_length(body) <= 2000),
+  html text not null default '' check (char_length(html) <= 200000),
   image_url text not null default '' check (char_length(image_url) <= 2048),
   action_label text not null default '' check (char_length(action_label) <= 60),
   action_url text not null default '' check (char_length(action_url) <= 2048),
@@ -77,13 +81,23 @@ notify pgrst, 'reload schema';
 
 commit;
 
--- Example only (fill in and uncomment after deploying, or use the dashboard):
--- insert into public.app_announcements (kind, title, body, is_active, starts_at, ends_at)
+-- Example only (fill in and uncomment after deploying, or use the dashboard).
+-- `html` is rendered exactly as pushed — same markup, style and script, in
+-- the language it was pushed in; the app never translates it.
+-- insert into public.app_announcements (kind, title, html, is_active, starts_at, ends_at)
 -- values (
 --   'festival',
 --   'শুভ নববর্ষ!',
---   'নিংশিং চে পরিবারের পক্ষ থেকে সবাইকে নববর্ষের আন্তরিক শুভেচ্ছা।',
+--   '<div style="font-family:sans-serif;text-align:center;padding:24px">
+--     <h1>শুভ নববর্ষ!</h1>
+--     <p>নিংশিং চে পরিবারের পক্ষ থেকে সবাইকে নববর্ষের আন্তরিক শুভেচ্ছা।</p>
+--   </div>',
 --   true,
 --   now(),
 --   now() + interval '1 day'
 -- );
+--
+-- If this migration was deployed before the `html` column existed, run:
+-- alter table public.app_announcements
+--   add column if not exists html text not null default ''
+--   check (char_length(html) <= 200000);

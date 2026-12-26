@@ -656,12 +656,15 @@ data class SiteSettingsRecord(
  * shown once a day when the app opens — a festival greeting, a notice, ...
  * [startsAt]/[endsAt] are ISO-8601 timestamps ("" when unbounded); the
  * client re-checks the window against the device clock before showing.
+ * When [html] is set it is rendered exactly as pushed (see the dialog);
+ * everything else is the plain fallback.
  */
 data class StartupAnnouncement(
     val id: String = "",
     val kind: String = "greeting",
     val title: String = "",
     val body: String = "",
+    val html: String = "",
     val imageUrl: String = "",
     val actionLabel: String = "",
     val actionUrl: String = "",
@@ -677,6 +680,7 @@ data class StartupAnnouncement(
                 kind = json.optString("kind", "greeting"),
                 title = json.optString("title", ""),
                 body = json.optString("body", ""),
+                html = json.optString("html", ""),
                 imageUrl = json.optString("image_url", ""),
                 actionLabel = json.optString("action_label", ""),
                 actionUrl = json.optString("action_url", ""),
