@@ -133,6 +133,7 @@ fun HomeScreen(
     onSeeAllVideos: () -> Unit = {},
     onSeeAllMusic: () -> Unit = {},
     onSeeAllContributors: () -> Unit = {},
+    onSeeAllAuthors: (() -> Unit)? = null,
     onContributorClick: (String) -> Unit = {},
     /** সাম্প্রতিক আলোচনা: the five newest threads, for a signed-in reader. */
     onForumDiscussionClick: (String) -> Unit = {},
@@ -310,6 +311,7 @@ fun HomeScreen(
                     forumLatestError = forumLatestError,
                     isSignedIn = isSignedIn,
                     onSeeAllContributors = onSeeAllContributors,
+                    onSeeAllAuthors = onSeeAllAuthors,
                     onContributorClick = onContributorClick,
                     onRetryContributors = { viewModel.loadContributors(isSignedIn, force = true) },
                     onForumDiscussionClick = onForumDiscussionClick,
@@ -428,6 +430,7 @@ private fun HomeContent(
     forumLatestError: String?,
     isSignedIn: Boolean,
     onSeeAllContributors: () -> Unit,
+    onSeeAllAuthors: (() -> Unit)? = null,
     onContributorClick: (String) -> Unit,
     onRetryContributors: () -> Unit,
     onForumDiscussionClick: (String) -> Unit,
@@ -720,7 +723,13 @@ private fun HomeContent(
 
         // 10. Authors Rail
         if (feed.authors.isNotEmpty()) {
-            item { AuthorRail(authors = feed.authors, onAuthorClick = onAuthorClick) }
+            item {
+                AuthorRail(
+                    authors = feed.authors,
+                    onAuthorClick = onAuthorClick,
+                    onSeeAll = onSeeAllAuthors
+                )
+            }
         }
 
         item { Spacer(Modifier.height(EditorialSpace.xl)) }

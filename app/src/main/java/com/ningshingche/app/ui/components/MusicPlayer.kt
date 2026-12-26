@@ -271,7 +271,7 @@ private fun MiniMusicPlayer(
                     .padding(horizontal = 10.dp, vertical = 4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                CoverArt(url = track.thumbnailUrl, modifier = Modifier.size(42.dp), corner = 8.dp)
+                CoverArt(url = track.thumbnailUrl, modifier = Modifier.size(42.dp), corner = 8.dp, placeholderSize = 22.dp)
                 Spacer(Modifier.width(10.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -1302,7 +1302,7 @@ private fun QueueRow(
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        CoverArt(url = item.thumbnailUrl, modifier = Modifier.size(40.dp), corner = 8.dp)
+        CoverArt(url = item.thumbnailUrl, modifier = Modifier.size(40.dp), corner = 8.dp, placeholderSize = 20.dp)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -1561,7 +1561,12 @@ private fun TrackCoverCanvas(
 }
 
 @Composable
-private fun CoverArt(url: String, modifier: Modifier, corner: androidx.compose.ui.unit.Dp) {
+private fun CoverArt(
+    url: String,
+    modifier: Modifier,
+    corner: androidx.compose.ui.unit.Dp,
+    placeholderSize: androidx.compose.ui.unit.Dp = 150.dp
+) {
     val shape = RoundedCornerShape(corner)
     val coverUrl = url.trim()
     Box(
@@ -1573,7 +1578,7 @@ private fun CoverArt(url: String, modifier: Modifier, corner: androidx.compose.u
         if (coverUrl.isBlank()) {
             // Fixed modest size, centred by the Box: the note must never
             // swallow the whole cover the way the raw asset sizing did.
-            MusicPlaceholderArt(Modifier.size(150.dp))
+            MusicPlaceholderArt(Modifier.size(placeholderSize))
         } else {
             // Load failures land on the same small centred placeholder.
             MusicThumbImage(
@@ -1581,7 +1586,7 @@ private fun CoverArt(url: String, modifier: Modifier, corner: androidx.compose.u
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 shape = shape,
-                placeholderSize = 150.dp
+                placeholderSize = placeholderSize
             )
         }
     }

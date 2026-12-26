@@ -605,6 +605,7 @@ fun EditorialReaderApp(
                     onSeeAllVideos = { navController.navigate(ReaderRoute.Videos) },
                     onSeeAllMusic = { navController.navigate(ReaderRoute.Music) },
                     onSeeAllContributors = { navController.navigate(ReaderRoute.Contributors) },
+                    onSeeAllAuthors = { navController.navigate(ReaderRoute.AuthorsDirectory) },
                     onContributorClick = { navController.navigate(ReaderRoute.publicProfile(it)) },
                     onForumDiscussionClick = { id -> navController.navigate(ReaderRoute.forumThread(id)) },
                     onSeeAllForum = { navController.navigate(ReaderRoute.Forum) },

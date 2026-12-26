@@ -10,6 +10,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import com.ningshingche.app.ui.components.MusicThumbImage
 import com.ningshingche.app.ui.components.PortalAsyncImage
 import com.ningshingche.app.ui.components.rememberBookmarkStateFor
 import androidx.compose.foundation.layout.Arrangement
@@ -998,11 +999,16 @@ fun ArticleRail(
 @Composable
 fun AuthorRail(
     authors: List<AuthorRef>,
-    onAuthorClick: (AuthorRef) -> Unit
+    onAuthorClick: (AuthorRef) -> Unit,
+    onSeeAll: (() -> Unit)? = null
 ) {
     if (authors.isEmpty()) return
     Column(modifier = Modifier.fillMaxWidth()) {
-        SectionHeader(title = t("লেখক"))
+        SectionHeader(
+            title = t("লেখক"),
+            actionLabel = if (onSeeAll != null) t("সব") else null,
+            onAction = onSeeAll
+        )
         LazyRow(
             contentPadding = PaddingValues(horizontal = EditorialSpace.gutter),
             horizontalArrangement = Arrangement.spacedBy(EditorialSpace.md)
@@ -1350,12 +1356,14 @@ fun MusicRail(
                 ) {
                     Column(modifier = Modifier.fillMaxSize()) {
                         Box {
-                            EditorialImage(
+                            MusicThumbImage(
                                 url = track.thumbnailUrl,
                                 contentDescription = track.title,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .aspectRatio(1f)
+                                    .aspectRatio(1f),
+                                shape = RoundedCornerShape(EditorialShape.thumb),
+                                placeholderSize = 48.dp
                             )
                             Surface(
                                 shape = RoundedCornerShape(999.dp),
