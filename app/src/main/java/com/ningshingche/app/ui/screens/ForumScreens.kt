@@ -1473,10 +1473,9 @@ fun ForumThreadScreen(
         onRefreshClick = { reloadToken += 1 },
         bottomBar = {
             if (isSignedIn) {
-                // One seat, two occupants: a Box, not a Column, so the button on
-                // its way out and the box on its way in overlap instead of
-                // stacking — the bottom bar never grows to twice its size while
-                // the two trade places.
+                // Only the composer lives in the bottom bar. The button that
+                // opens it floats over the thread itself (see the content
+                // below), so no full-width strip is ever reserved for a button.
                 Box(contentAlignment = Alignment.BottomCenter) {
                     // The box grows out of the bottom of the screen while the
                     // button that asked for it shrinks away, and back on the way
@@ -1513,13 +1512,6 @@ fun ForumThreadScreen(
                             controller = editor
                         )
                     }
-                    AnimatedVisibility(
-                        visible = !composerOpen,
-                        enter = expandVertically(expandFrom = Alignment.Bottom) + fadeIn(),
-                        exit = shrinkVertically(shrinkTowards = Alignment.Bottom) + fadeOut()
-                    ) {
-                        ForumReplyLauncher(onClick = { openComposer("") })
-                    }
                 }
             } else {
                 ForumSignInPrompt(onSignInClick)
@@ -1543,6 +1535,7 @@ fun ForumThreadScreen(
             )
             else -> {
                 val loaded = thread ?: return@ForumScaffold
+                Box(Modifier.fillMaxSize()) {
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxSize()
@@ -1556,7 +1549,10 @@ fun ForumThreadScreen(
                         .testTag("forum_thread_screen"),
                     contentPadding = PaddingValues(
                         top = FORUM_TOP_SPACE,
-                        bottom = EditorialSpace.lg
+                        // Room for the floating reply button while it is up; the
+                        // open composer reserves its own height through the
+                        // scaffold padding instead.
+                        bottom = EditorialSpace.lg + if (composerOpen) 0.dp else 76.dp
                     ),
                     // The gaps between one answer and the next come down a step:
                     // with the dividers, the faces and the reply rows all brought
@@ -1641,6 +1637,17 @@ fun ForumThreadScreen(
                     }
 
                     item { Spacer(Modifier.height(EditorialSpace.sm)) }
+                }
+                    if (isSignedIn) {
+                        AnimatedVisibility(
+                            visible = !composerOpen,
+                            enter = expandVertically(expandFrom = Alignment.Bottom) + fadeIn(),
+                            exit = shrinkVertically(shrinkTowards = Alignment.Bottom) + fadeOut(),
+                            modifier = Modifier.align(Alignment.BottomEnd)
+                        ) {
+                            ForumReplyLauncher(onClick = { openComposer("") })
+                        }
+                    }
                 }
             }
         }
