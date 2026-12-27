@@ -39,6 +39,11 @@ jobs:
         run: |
           python3 i18n/refresh_inventory.py --check
           python3 i18n/build_language_templates.py --check
+      # Same rule for the Database map: it is compiled from backend/supabase/*.sql,
+      # and a migration that lands without a rebuild leaves the page describing a
+      # database that no longer exists.
+      - name: Ensure the database map matches the migrations
+        run: python3 schema/build_database_map.py --check
       - name: Build backend dashboard with Jekyll
         uses: actions/jekyll-build-pages@v1
         with:

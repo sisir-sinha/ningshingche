@@ -135,6 +135,9 @@
       // can open Settings can edit language files, and there is no separate
       // 'languages' key for the database to validate.
       { id: 'languages', label: 'Languages', icon: 'fa-language', group: 'system', permission: 'settings' },
+      // Read-only-by-default view of the whole database: every table, every field,
+      // the RLS policy that guards it, and the rows where a policy allows edits.
+      { id: 'schema', label: 'Database map', icon: 'fa-diagram-project', group: 'system', permission: 'settings' },
       { id: 'access-control', label: 'Users & Roles', icon: 'fa-user-shield', group: 'system' }
     ])
   });
