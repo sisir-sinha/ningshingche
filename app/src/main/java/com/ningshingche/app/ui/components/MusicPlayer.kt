@@ -674,7 +674,7 @@ private fun FullMusicPlayer(
                                     }
                                 }
                             }
-                        }
+                        },
                         tutorialAnchors = tutorialTargets,
                     )
                 }

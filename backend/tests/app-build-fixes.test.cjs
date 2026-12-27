@@ -19,11 +19,13 @@ test('the player icon rows separate their named arguments', () => {
     'the tutorial finish button is imported');
 });
 
-test('the comment card imports the intrinsicSize it uses', () => {
+test('the comment card imports the intrinsicHeight it uses', () => {
   assert.match(ARTICLE, /import androidx\.compose\.foundation\.layout\.IntrinsicSize/,
     'the size enum');
-  assert.match(ARTICLE, /import androidx\.compose\.foundation\.layout\.intrinsicSize/,
+  assert.match(ARTICLE, /import androidx\.compose\.foundation\.layout\.intrinsicHeight/,
     'and the modifier extension itself — importing the enum alone does not resolve it');
+  assert.match(ARTICLE, /\.intrinsicHeight\(IntrinsicSize\.Max\)/,
+    'the height variant, which is the one that exists');
 });
 
 test('the dashboard steps list is closed before it returns', () => {

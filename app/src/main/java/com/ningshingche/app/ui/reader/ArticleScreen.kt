@@ -29,7 +29,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.intrinsicSize
+import androidx.compose.foundation.layout.intrinsicHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -1136,7 +1136,7 @@ private fun ModernCommentCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .intrinsicSize(IntrinsicSize.Max)
+                .intrinsicHeight(IntrinsicSize.Max)
         ) {
             // Left accent highlight strip
             Box(
