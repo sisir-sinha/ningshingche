@@ -83,6 +83,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.Button
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -695,7 +696,7 @@ private fun FullMusicPlayer(
                 PlayerIcon(
                     icon = if (state.liked) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                     tint = if (state.liked) Color(0xFFFF6B81) else Color.White,
-                    label = t("পছন্দ")
+                    label = t("পছন্দ"),
                     modifier = Modifier.tutorialAnchor("like", tutorialTargets),
                 ) { controller.toggleLike() }
                 PlayerIcon(
@@ -716,13 +717,13 @@ private fun FullMusicPlayer(
                 PlayerIcon(
                     icon = Icons.Default.Download,
                     tint = if (state.offline) BrandGoldLight else Color.White.copy(alpha = 0.7f),
-                    label = t("ডাউনলোড")
+                    label = t("ডাউনলোড"),
                     modifier = Modifier.tutorialAnchor("download", tutorialTargets),
                 ) { controller.saveCurrentOffline() }
                 PlayerIcon(
                     icon = Icons.Default.Lyrics,
                     tint = if (state.showLyrics) BrandGoldLight else Color.White.copy(alpha = 0.7f),
-                    label = t("লিরিক")
+                    label = t("লিরিক"),
                     modifier = Modifier.tutorialAnchor("lyrics", tutorialTargets),
                 ) { controller.toggleLyrics() }
             }

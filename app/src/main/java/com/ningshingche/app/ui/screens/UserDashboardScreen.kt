@@ -661,6 +661,7 @@ private fun dashboardTutorialSteps(): List<SpotlightTutorialStep> {
         tNow("সব তৈরি!"),
         tNow("গাইড শেষ। এখান থেকে জমা দেওয়া, হিসাব দেখা আর সাড়া পাওয়া — সবই এক জায়গায়।")
     )
+    )
     return steps
 }
 
