@@ -29,6 +29,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 {1} আপনার প্রবন্ধে মন্তব্য করেছেন,{1} commented on your article
 {1} উত্তর মুছে ফেলেছেন।,{1} deleted a reply.
 {1} একটি উত্তর সম্পাদনা করেছেন,{1} edited a reply
+{1} একটি নতুন প্রবন্ধ প্রকাশ করেছেন,{1} published a new article
 {1} একটি মন্তব্য সম্পাদনা করেছেন,{1} edited a comment
 {1} কে উত্তর,Answer to {1}
 {1} টি প্রবন্ধ,{1} articles
@@ -79,6 +80,9 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 অনুমোদিত ({1}),Approved ({1})
 অনুসন্ধান,Search
 অনুসন্ধানের ফল,Search results
+অনুসরণ করছেন,Following
+অনুসরণ করা লেখকের নতুন প্রবন্ধ এসেছে,New article from a writer you follow
+অনুসরণ করুন,Follow
 অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।,Too many attempts. Try again in a little while.
 অন্তত {1} অক্ষর,At least {1} characters
 "অন্তত দুই অক্ষর লিখুন। শিরোনাম, উপশিরোনাম, লেখক, ট্যাগ ও লেখার ভেতরে খোঁজা হয়।","Type at least two letters. Titles, subtitles, authors, tags and the writing itself are searched."

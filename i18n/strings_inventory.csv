@@ -1305,3 +1305,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 {1}টি মন্তব্যের খবর,,ui,1,0,LiveNotifications.kt
 আলোচনা ও মন্তব্য,,ui,1,0,LiveNotifications.kt
 "উত্তর, জবাব, প্রতিক্রিয়া আর মন্তব্য এলে",,ui,1,0,LiveNotifications.kt
+{1} একটি নতুন প্রবন্ধ প্রকাশ করেছেন,,ui,1,0,LiveNoticeText.kt
+অনুসরণ করা লেখকের নতুন প্রবন্ধ এসেছে,,ui,1,0,LiveNoticeText.kt
+অনুসরণ করুন,,ui,1,0,Follows.kt
+অনুসরণ করছেন,,ui,1,0,Follows.kt

@@ -154,10 +154,16 @@ fun HomeScreen(
     liveNotifications: List<UserNotificationRecord> = emptyList(),
     /** A bell row tapped: jump straight to what it announces. */
     onLiveNotificationOpen: (UserNotificationRecord) -> Unit = {},
+    /** Writers this reader follows (063), for the rail's follow buttons. */
+    followingAuthorIds: Set<String> = emptySet(),
+    onToggleAuthorFollow: ((String) -> Unit)? = null,
+    followingUserIds: Set<String> = emptySet(),
+    onToggleUserFollow: ((String) -> Unit)? = null,
     // The forum sits in the account menu, next to the dashboard it belongs to.
     onForumClick: () -> Unit = {},
     onLogoutClick: () -> Unit = {},
     isSignedIn: Boolean = false,
+    currentUserId: String? = null,
     avatarUrl: String = "",
     onNavigate: (String) -> Unit = {},
     onOpenLink: (String) -> Unit = {},
@@ -798,7 +804,10 @@ private fun HomeContent(
                         if (contributors.isNotEmpty()) {
                             ContributorList(
                                 contributors = contributors,
-                                onContributorClick = onContributorClick
+                                onContributorClick = onContributorClick,
+                                followingUserIds = followingUserIds,
+                                onToggleUserFollow = onToggleUserFollow,
+                                currentUserId = currentUserId
                             )
                         } else {
                             // An empty board and a failed request look identical
@@ -822,7 +831,9 @@ private fun HomeContent(
                 AuthorRail(
                     authors = feed.authors,
                     onAuthorClick = onAuthorClick,
-                    onSeeAll = onSeeAllAuthors
+                    onSeeAll = onSeeAllAuthors,
+                    followingAuthorIds = followingAuthorIds,
+                    onToggleAuthorFollow = onToggleAuthorFollow
                 )
             }
         }

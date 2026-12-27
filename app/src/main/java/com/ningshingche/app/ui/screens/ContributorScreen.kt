@@ -55,6 +55,7 @@ import com.ningshingche.app.data.portal.ContributionStats
 import com.ningshingche.app.data.portal.Contributor
 import com.ningshingche.app.data.portal.ContributorBoard
 import com.ningshingche.app.data.portal.PortalError
+import com.ningshingche.app.ui.components.FollowButton
 import com.ningshingche.app.ui.components.PortalAsyncImage
 import com.ningshingche.app.ui.editorial.EditorialShape
 import com.ningshingche.app.ui.editorial.EditorialSpace
@@ -88,7 +89,10 @@ fun ContributorScreen(
     loadOwnScore: suspend () -> ContributionStats?,
     onBackClick: () -> Unit,
     onSignInClick: () -> Unit,
-    onContributorClick: (String) -> Unit
+    onContributorClick: (String) -> Unit,
+    /** Readers already followed (063); null toggle hides the buttons. */
+    followingUserIds: Set<String> = emptySet(),
+    onToggleUserFollow: ((String) -> Unit)? = null
 ) {
     var board by remember { mutableStateOf<ContributorBoard?>(null) }
     var own by remember { mutableStateOf<ContributionStats?>(null) }
@@ -201,6 +205,10 @@ fun ContributorScreen(
                                 rank = index + 1,
                                 contributor = row,
                                 highlight = currentUserId != null && row.userId == currentUserId,
+                                following = row.userId in followingUserIds,
+                                onToggleFollow = if (onToggleUserFollow != null && row.userId != currentUserId) {
+                                    { onToggleUserFollow(row.userId) }
+                                } else null,
                                 onClick = { onContributorClick(row.userId) }
                             )
                         }
@@ -323,6 +331,8 @@ private fun ContributorCard(
     rank: Int,
     contributor: Contributor,
     highlight: Boolean = false,
+    following: Boolean = false,
+    onToggleFollow: (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
     val tokens = LocalEditorialTokens.current
@@ -441,7 +451,10 @@ private fun ContributorCard(
                     lineHeight = leading(12.5),
                     color = tokens.inkMuted
                 )
-                if (highlight) {
+                if (onToggleFollow != null) {
+                    Spacer(Modifier.weight(1f))
+                    FollowButton(following = following, onToggle = onToggleFollow, compact = true)
+                } else if (highlight) {
                     Spacer(Modifier.weight(1f))
                     Text(
                         text = t("আপনি"),
@@ -522,7 +535,13 @@ internal fun monthLabel(monthKey: String): String {
  * earned: the name, and the points as the one number on the row.
  */
 @Composable
-internal fun ContributorMiniRow(contributor: Contributor, rank: Int, onClick: () -> Unit) {
+internal fun ContributorMiniRow(
+    contributor: Contributor,
+    rank: Int,
+    following: Boolean = false,
+    onToggleFollow: (() -> Unit)? = null,
+    onClick: () -> Unit
+) {
     val tokens = LocalEditorialTokens.current
     Row(
         modifier = Modifier
@@ -605,6 +624,10 @@ internal fun ContributorMiniRow(contributor: Contributor, rank: Int, onClick: ()
                 color = tokens.inkMuted
             )
         }
+        if (onToggleFollow != null) {
+            Spacer(Modifier.width(EditorialSpace.sm))
+            FollowButton(following = following, onToggle = onToggleFollow, compact = true)
+        }
     }
 }
 
@@ -613,7 +636,10 @@ internal fun ContributorMiniRow(contributor: Contributor, rank: Int, onClick: ()
 internal fun ContributorList(
     contributors: List<Contributor>,
     onContributorClick: (String) -> Unit,
-    header: (@Composable () -> Unit)? = null
+    header: (@Composable () -> Unit)? = null,
+    followingUserIds: Set<String> = emptySet(),
+    onToggleUserFollow: ((String) -> Unit)? = null,
+    currentUserId: String? = null
 ) {
     Column(Modifier.fillMaxWidth()) {
         header?.invoke()
@@ -622,6 +648,10 @@ internal fun ContributorList(
             ContributorMiniRow(
                 contributor = contributor,
                 rank = index + 1,
+                following = contributor.userId in followingUserIds,
+                onToggleFollow = if (onToggleUserFollow != null && contributor.userId != currentUserId) {
+                    { onToggleUserFollow(contributor.userId) }
+                } else null,
                 onClick = { onContributorClick(contributor.userId) }
             )
         }

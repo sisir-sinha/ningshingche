@@ -52,6 +52,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 private const val LIVE_POLL_MS = 8_000L
+private const val LIVE_BACKGROUND_MS = 45_000L
 private const val LIVE_TOAST_MS = 5_000L
 private const val LIVE_TOAST_VISIBLE = 3
 
@@ -69,7 +70,9 @@ private const val LIVE_TOAST_VISIBLE = 3
 class LiveNotificationCenter(
     private val fetchUnread: suspend () -> List<UserNotificationRecord>,
     private val markRead: suspend (String) -> Unit,
-    private val scope: CoroutineScope
+    private val scope: CoroutineScope,
+    /** Every arrival also becomes an Android tray notice at once (063+). */
+    private val announceTray: (List<UserNotificationRecord>) -> Unit = {}
 ) {
     /** Toasts on screen or waiting their turn, oldest first. */
     var toasts by mutableStateOf<List<UserNotificationRecord>>(emptyList())
@@ -83,7 +86,7 @@ class LiveNotificationCenter(
     private var baselined = false
     private val gate = Mutex()
 
-    suspend fun refresh() = gate.withLock {
+    suspend fun refresh(inForeground: Boolean) = gate.withLock {
         val fresh = runCatching { fetchUnread() }.getOrDefault(emptyList())
         unseen = fresh
         val arrivals = fresh.filter { it.id.isNotBlank() && it.id !in knownIds }
@@ -91,9 +94,16 @@ class LiveNotificationCenter(
         if (!baselined) {
             baselined = true
         } else if (arrivals.isNotEmpty()) {
-            val toastable = arrivals.filter { it.isForumLive || it.isArticleLive }
-            if (toastable.isNotEmpty()) {
-                toasts = toasts + toastable
+            val live = arrivals.filter {
+                it.isForumLive || it.isArticleLive || it.isFollowedArticle
+            }
+            if (live.isNotEmpty()) {
+                // The tray sees every arrival at once, in front or away;
+                // the in-app toast joins only while the reader is looking.
+                announceTray(live)
+                if (inForeground) {
+                    toasts = toasts + live
+                }
             }
         }
     }
@@ -154,16 +164,19 @@ fun LiveNotificationHost(
     val resumedNow = rememberUpdatedState(resumed)
 
     LaunchedEffect(center) {
-        center.refresh()
+        center.refresh(resumedNow.value)
         while (true) {
-            delay(LIVE_POLL_MS)
-            if (resumedNow.value) center.refresh()
+            // In front: a few seconds. Away but still alive: a slower read,
+            // so the tray still lands promptly without a constant vigil;
+            // the periodic worker backstops a process the system has gone.
+            delay(if (resumedNow.value) LIVE_POLL_MS else LIVE_BACKGROUND_MS)
+            center.refresh(resumedNow.value)
         }
     }
     // Back in front: read at once, so nothing that arrived while away
     // waits for the next tick to be noticed.
     LaunchedEffect(resumed) {
-        if (resumed) center.refresh()
+        if (resumed) center.refresh(true)
     }
 
     Column(

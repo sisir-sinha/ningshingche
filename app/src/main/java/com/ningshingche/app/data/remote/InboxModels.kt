@@ -40,9 +40,13 @@ data class UserNotificationRecord(
     val isArticleLive: Boolean
         get() = kind == KIND_ARTICLE_COMMENT || kind == KIND_ARTICLE_COMMENT_EDITED
 
+    /** A followed reader or author published (063): the notice opens the article. */
+    val isFollowedArticle: Boolean
+        get() = kind == KIND_FOLLOWED_ARTICLE
+
     /** Kinds that raise a live toast (and a tray notice) the moment they land. */
     val isLiveKind: Boolean
-        get() = isForumLive || isArticleLive || isAdminMessage || kind == "staff_notice"
+        get() = isForumLive || isArticleLive || isFollowedArticle || isAdminMessage || kind == "staff_notice"
 
     /** Where the notice points: the column first, then related_id's head. */
     val liveTargetId: String get() = targetId.ifBlank { relatedId.substringBefore(':') }
@@ -85,6 +89,9 @@ data class UserNotificationRecord(
         const val KIND_FORUM_REACTION = "forum_reaction"
         const val KIND_ARTICLE_COMMENT = "article_comment"
         const val KIND_ARTICLE_COMMENT_EDITED = "article_comment_edited"
+
+        /** Someone this reader follows published a new article (063). */
+        const val KIND_FOLLOWED_ARTICLE = "followed_article"
 
         fun fromJson(json: JSONObject): UserNotificationRecord = UserNotificationRecord(
             id = json.optString("id", UUID.randomUUID().toString()),

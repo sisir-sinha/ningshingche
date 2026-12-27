@@ -76,6 +76,8 @@ import com.ningshingche.app.data.portal.PortalError
 import com.ningshingche.app.data.portal.PublicArticle
 import com.ningshingche.app.data.portal.PublicProfile
 import com.ningshingche.app.ui.components.ContentReportDialog
+import com.ningshingche.app.ui.components.FollowButton
+import androidx.compose.material3.OutlinedButton
 import com.ningshingche.app.ui.components.LocalMusicController
 import com.ningshingche.app.ui.components.PortalAsyncImage
 import com.ningshingche.app.ui.editorial.EditorialImage
@@ -124,7 +126,10 @@ fun PublicProfileScreen(
     onArticleClick: (String) -> Unit,
     onDiscussionClick: (String) -> Unit = {},
     reportUser: (suspend (String, String, String) -> Result<Boolean>)? = null,
-    blockUser: (suspend (String) -> Result<Boolean>)? = null
+    blockUser: (suspend (String) -> Result<Boolean>)? = null,
+    /** This reader is followed by the viewer (063); null toggle hides it. */
+    following: Boolean = false,
+    onToggleFollow: (() -> Unit)? = null
 ) {
     var showReport by remember(userId) { mutableStateOf(false) }
     var profile by remember(userId) { mutableStateOf<PublicProfile?>(null) }
@@ -246,13 +251,6 @@ fun PublicProfileScreen(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tNow("পেছনে"))
                     }
                 },
-                actions = {
-                    if (reportUser != null && profile != null) {
-                        IconButton(onClick = { showReport = true }) {
-                            Icon(Icons.Default.Flag, contentDescription = tNow("ব্যবহারকারী রিপোর্ট করুন"))
-                        }
-                    }
-                },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.background
                 )
@@ -300,7 +298,14 @@ fun PublicProfileScreen(
                         contentPadding = PaddingValues(top = EditorialSpace.sm, bottom = 96.dp),
                         verticalArrangement = Arrangement.spacedBy(EditorialSpace.sm)
                     ) {
-                        item { ProfileHeader(person) }
+                        item {
+                            ProfileHeader(
+                                person,
+                                following = following,
+                                onToggleFollow = onToggleFollow,
+                                onReport = if (reportUser != null) ({ showReport = true }) else null
+                            )
+                        }
 
                         item { ProfileStatistics(person) }
 
@@ -737,7 +742,12 @@ private fun profileExcerpt(text: String, limit: Int = PROFILE_EXCERPT_CHARS): St
 
 /** Name, then what they do, then where they are — in that order, and only real. */
 @Composable
-private fun ProfileHeader(profile: PublicProfile) {
+private fun ProfileHeader(
+    profile: PublicProfile,
+    following: Boolean = false,
+    onToggleFollow: (() -> Unit)? = null,
+    onReport: (() -> Unit)? = null
+) {
     val tokens = LocalEditorialTokens.current
     Surface(
         color = MaterialTheme.colorScheme.surface,
@@ -809,6 +819,44 @@ private fun ProfileHeader(profile: PublicProfile) {
                     muted = false,
                     testTag = "public_profile_address"
                 )
+            }
+
+            // Follow and report, as labelled buttons (063): the lone flag in
+            // the top bar said neither what it did nor what it cost to tap.
+            if (onToggleFollow != null || onReport != null) {
+                Spacer(Modifier.height(EditorialSpace.md))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(EditorialSpace.sm),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (onToggleFollow != null) {
+                        FollowButton(
+                            following = following,
+                            onToggle = onToggleFollow,
+                            modifier = Modifier.testTag("public_profile_follow")
+                        )
+                    }
+                    if (onReport != null) {
+                        OutlinedButton(
+                            onClick = onReport,
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                            modifier = Modifier.testTag("public_profile_report")
+                        ) {
+                            Icon(
+                                Icons.Default.Flag,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = tNow("রিপোর্ট"),
+                                fontFamily = Kalpurush,
+                                fontSize = textSize(13),
+                                lineHeight = leading(13)
+                            )
+                        }
+                    }
+                }
             }
         }
     }

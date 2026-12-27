@@ -936,6 +936,82 @@ class SupabaseClient(
             }
         }
 
+    /** The reader's follows (063): who they follow, by kind. Fail-open empty. */
+    suspend fun getMyFollows(): Result<List<UserFollowRecord>> = withContext(Dispatchers.IO) {
+        val token = authToken
+        val me = _currentUser.value?.id.orEmpty()
+        if (!GoogleAuthMapper.isSupabaseJwt(token) || token == null || me.isBlank()) {
+            return@withContext Result.success(emptyList())
+        }
+        try {
+            val url = "${SupabaseConfig.restBaseUrl}/user_follows?select=target_type,target_id" +
+                "&follower_id=eq.$me&order=created_at.desc&limit=500"
+            val request = createUserAuthedRequestBuilder(url, token).get().build()
+            val response = httpClient.newCall(request).execute()
+            val body = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                return@withContext Result.success(emptyList())
+            }
+            val array = JSONArray(body.ifBlank { "[]" })
+            val list = mutableListOf<UserFollowRecord>()
+            for (i in 0 until array.length()) {
+                UserFollowRecord.fromJson(array.getJSONObject(i))?.let { list.add(it) }
+            }
+            Result.success(list)
+        } catch (_: Exception) {
+            Result.success(emptyList())
+        }
+    }
+
+    /** Follow a reader or an editorial author (063). Already-following is success. */
+    suspend fun followTarget(targetType: String, targetId: String): Result<Boolean> =
+        withContext(Dispatchers.IO) {
+            val token = authToken
+            val me = _currentUser.value?.id.orEmpty()
+            if (!GoogleAuthMapper.isSupabaseJwt(token) || token == null || me.isBlank() || targetId.isBlank()) {
+                return@withContext Result.success(false)
+            }
+            try {
+                val payload = JSONObject()
+                    .put("follower_id", me)
+                    .put("target_type", targetType)
+                    .put("target_id", targetId)
+                    .toString()
+                val request = createUserAuthedRequestBuilder(
+                    "${SupabaseConfig.restBaseUrl}/user_follows", token
+                )
+                    .addHeader("Prefer", "resolution=ignore-duplicates,return=minimal")
+                    .post(payload.toRequestBody(jsonMediaType))
+                    .build()
+                val response = httpClient.newCall(request).execute()
+                response.close()
+                Result.success(response.isSuccessful || response.code == 409)
+            } catch (_: Exception) {
+                Result.success(false)
+            }
+        }
+
+    /** Unfollow a reader or an editorial author (063). */
+    suspend fun unfollowTarget(targetType: String, targetId: String): Result<Boolean> =
+        withContext(Dispatchers.IO) {
+            val token = authToken
+            val me = _currentUser.value?.id.orEmpty()
+            if (!GoogleAuthMapper.isSupabaseJwt(token) || token == null || me.isBlank() || targetId.isBlank()) {
+                return@withContext Result.success(false)
+            }
+            try {
+                val type = java.net.URLEncoder.encode(targetType, "UTF-8")
+                val url = "${SupabaseConfig.restBaseUrl}/user_follows" +
+                    "?follower_id=eq.$me&target_type=eq.$type&target_id=eq.$targetId"
+                val request = createUserAuthedRequestBuilder(url, token).delete().build()
+                val response = httpClient.newCall(request).execute()
+                response.close()
+                Result.success(response.isSuccessful)
+            } catch (_: Exception) {
+                Result.success(false)
+            }
+        }
+
     suspend fun markNotificationRead(id: String): Result<Boolean> = withContext(Dispatchers.IO) {
         val token = authToken
         if (!GoogleAuthMapper.isSupabaseJwt(token) || token == null || id.isBlank()) {

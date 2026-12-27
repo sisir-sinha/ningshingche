@@ -10,6 +10,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import com.ningshingche.app.ui.components.FollowButton
 import com.ningshingche.app.ui.components.MusicThumbImage
 import com.ningshingche.app.ui.components.PortalAsyncImage
 import com.ningshingche.app.ui.components.rememberBookmarkStateFor
@@ -1000,7 +1001,10 @@ fun ArticleRail(
 fun AuthorRail(
     authors: List<AuthorRef>,
     onAuthorClick: (AuthorRef) -> Unit,
-    onSeeAll: (() -> Unit)? = null
+    onSeeAll: (() -> Unit)? = null,
+    /** Writers already followed (063); only drawn when a toggle is supplied. */
+    followingAuthorIds: Set<String> = emptySet(),
+    onToggleAuthorFollow: ((String) -> Unit)? = null
 ) {
     if (authors.isEmpty()) return
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -1014,7 +1018,17 @@ fun AuthorRail(
             horizontalArrangement = Arrangement.spacedBy(EditorialSpace.md)
         ) {
             items(authors, key = { it.id }) { author ->
-                AuthorChip(author = author, onClick = { onAuthorClick(author) })
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    AuthorChip(author = author, onClick = { onAuthorClick(author) })
+                    if (onToggleAuthorFollow != null) {
+                        Spacer(Modifier.height(EditorialSpace.xs))
+                        FollowButton(
+                            following = author.id in followingAuthorIds,
+                            onToggle = { onToggleAuthorFollow(author.id) },
+                            compact = true
+                        )
+                    }
+                }
             }
         }
     }

@@ -84,7 +84,8 @@ test('the toast is at the top, 90% wide, five in-view seconds, cross to dismiss'
   assert.match(LIVE_UI, /resumedNow\.value/, 'the five seconds count only while in view');
   assert.match(LIVE_UI, /Icons\.Default\.Close/, 'a small cross dismisses');
   assert.match(LIVE_UI, /LIVE_TOAST_VISIBLE = 3/, 'several can show at once');
-  assert.match(LIVE_UI, /delay\(LIVE_POLL_MS\)/, 'the channel polls while open');
+  assert.match(LIVE_UI, /LIVE_POLL_MS/, 'the channel polls while open');
+  assert.match(LIVE_UI, /LIVE_BACKGROUND_MS/, 'and keeps reading, slower, while away');
   assert.match(LIVE_UI, /getUnreadNotifications|fetchUnread/, 'it reads the unread rows');
   assert.match(HOST, /LiveNotificationHost\(/, 'the host is mounted on every page');
 });

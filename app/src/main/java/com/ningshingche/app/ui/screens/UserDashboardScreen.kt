@@ -199,6 +199,8 @@ fun UserDashboardScreen(
     onOpenForumThread: (String, String) -> Unit = { _, _ -> },
     /** An article-comment notice opens the article at that comment (060+). */
     onOpenArticleComment: (String, String) -> Unit = { _, _ -> },
+    /** A followed-article notice opens the article itself (063). */
+    onOpenArticleById: (String) -> Unit = {},
     onOpenForum: () -> Unit = {},
     initialTab: Int = 0,
     focusMessageId: String = "",
@@ -308,6 +310,8 @@ fun UserDashboardScreen(
             onOpenForumThread(notice.liveTargetId, notice.liveSubjectId)
         } else if (notice.isArticleLive && notice.liveTargetId.isNotBlank()) {
             onOpenArticleComment(notice.liveTargetId, notice.liveSubjectId)
+        } else if (notice.isFollowedArticle && notice.liveTargetId.isNotBlank()) {
+            onOpenArticleById(notice.liveTargetId)
         } else {
         val targetTab = when {
             notice.isAdminMessage || notice.kind == "staff_notice" -> TAB_MESSAGES
@@ -2080,6 +2084,7 @@ private fun NotificationCard(
                     when {
                         notice.isForumLive -> t("ফোরাম")
                         notice.isArticleLive -> t("মন্তব্য")
+                        notice.isFollowedArticle -> t("প্রবন্ধ")
                         notice.isForumReply -> t("ফোরাম · উত্তর")
                         notice.isForumThread -> t("ফোরাম · আলোচনা")
                         notice.isComment -> t("মন্তব্য")

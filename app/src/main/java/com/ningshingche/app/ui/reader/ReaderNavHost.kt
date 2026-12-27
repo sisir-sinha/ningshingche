@@ -67,6 +67,7 @@ import com.ningshingche.app.data.remote.SubmittedBlogRecord
 import com.ningshingche.app.data.remote.UserNotificationRecord
 import androidx.compose.ui.Alignment
 import com.ningshingche.app.ui.components.LiveNotificationCenter
+import com.ningshingche.app.ui.components.FollowController
 import com.ningshingche.app.ui.components.LiveNotificationHost
 import com.ningshingche.app.ui.navigation.ExploreTab
 import com.ningshingche.app.ui.components.PortalDrawerContent
@@ -314,7 +315,14 @@ fun EditorialReaderApp(
         LiveNotificationCenter(
             fetchUnread = { app.supabaseClient.getUnreadNotifications().getOrDefault(emptyList()) },
             markRead = { id -> app.supabaseClient.markNotificationRead(id) },
-            scope = coroutineScope
+            scope = coroutineScope,
+            // An arrival becomes an Android tray notice at once, in front or
+            // away; the periodic worker backstops a dead process.
+            announceTray = { records ->
+                coroutineScope.launch {
+                    runCatching { app.contentUpdateNotifier.announceLive(records) }
+                }
+            }
         )
     }
     val openNotification: (UserNotificationRecord) -> Unit = { record ->
@@ -323,16 +331,37 @@ fun EditorialReaderApp(
                 navController.navigate(ReaderRoute.forumThread(record.liveTargetId, record.liveSubjectId))
             record.isArticleLive ->
                 navController.navigate(ReaderRoute.article(record.liveTargetId, "comment:${record.liveSubjectId}"))
+            record.isFollowedArticle ->
+                navController.navigate(ReaderRoute.article(record.liveTargetId))
             record.isArticle ->
                 navController.navigate(ReaderRoute.article(record.liveTargetId))
             else -> navController.navigate(ReaderRoute.dashboard("notices"))
         }
+    }
+    // Whom this reader follows (063): one holder for every surface, reset
+    // with the account like the notification center above.
+    val followController = remember {
+        FollowController(
+            fetchMine = { app.supabaseClient.getMyFollows().getOrDefault(emptyList()) },
+            follow = { type, id -> app.supabaseClient.followTarget(type, id).getOrDefault(false) },
+            unfollow = { type, id -> app.supabaseClient.unfollowTarget(type, id).getOrDefault(false) },
+            scope = coroutineScope
+        )
+    }
+    val toggleUserFollow: (String) -> Unit = { id ->
+        if (!isSignedIn) navController.navigate(ReaderRoute.Login)
+        else followController.toggleUser(id)
+    }
+    val toggleAuthorFollow: (String) -> Unit = { id ->
+        if (!isSignedIn) navController.navigate(ReaderRoute.Login)
+        else followController.toggleAuthor(id)
     }
     var lastAccountId by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(currentUser?.id) {
         val uid = currentUser?.id
         if (uid != lastAccountId) {
             notificationCenter.reset()
+            followController.setAccount(uid)
             lastAccountId = uid
         }
     }
@@ -653,6 +682,11 @@ fun EditorialReaderApp(
                     unreadCount = unreadCount,
                     liveNotifications = notificationCenter.unseen,
                     onLiveNotificationOpen = openNotification,
+                    followingAuthorIds = followController.followingAuthors,
+                    onToggleAuthorFollow = toggleAuthorFollow,
+                    followingUserIds = followController.followingUsers,
+                    onToggleUserFollow = toggleUserFollow,
+                    currentUserId = currentUser?.id,
                     onForumClick = { navController.navigate(ReaderRoute.Forum) },
                     onLogoutClick = { workspaceViewModel.signOut() },
                     isSignedIn = isSignedIn,
@@ -858,7 +892,9 @@ fun EditorialReaderApp(
                 AuthorScreen(
                     viewModel = authorViewModel,
                     onBackClick = { navController.popBackStack() },
-                    onArticleClick = { navController.navigate(ReaderRoute.article(it)) }
+                    onArticleClick = { navController.navigate(ReaderRoute.article(it)) },
+                    following = authorId in followController.followingAuthors,
+                    onToggleFollow = { toggleAuthorFollow(authorId) }
                 )
             }
 
@@ -950,6 +986,7 @@ fun EditorialReaderApp(
                     onOpenArticleComment = { id, commentId ->
                         navController.navigate(ReaderRoute.article(id, "comment:$commentId"))
                     },
+                    onOpenArticleById = { id -> navController.navigate(ReaderRoute.article(id)) },
                     onOpenForum = { navController.navigate(ReaderRoute.Forum) },
                     // First-time guide, shown only here on the dashboard itself.
                     dashboardTutorialComplete = readerPreferences.dashboardTutorialComplete,
@@ -978,6 +1015,12 @@ fun EditorialReaderApp(
                     },
                     onBackClick = { navController.popBackStack() },
                     onArticleClick = { articleId -> navController.navigate(ReaderRoute.article(articleId)) },
+                    following = entry.arguments?.getString("userId").orEmpty() in followController.followingUsers,
+                    onToggleFollow = if (currentUser?.id == entry.arguments?.getString("userId")) {
+                        null
+                    } else {
+                        { toggleUserFollow(entry.arguments?.getString("userId").orEmpty()) }
+                    },
                     onDiscussionClick = { id -> navController.navigate(ReaderRoute.forumThread(id)) },
                     reportUser = if (isSignedIn && currentUser?.id != entry.arguments?.getString("userId")) {
                         { id, reason, note -> app.portalRepository.reportContent("profile", id, reason, note) }
@@ -1027,6 +1070,7 @@ fun EditorialReaderApp(
                     onOpenArticleComment = { id, commentId ->
                         navController.navigate(ReaderRoute.article(id, "comment:$commentId"))
                     },
+                    onOpenArticleById = { id -> navController.navigate(ReaderRoute.article(id)) },
                     onOpenForum = { navController.navigate(ReaderRoute.Forum) },
                     // First-time guide, shown only here on the dashboard itself.
                     dashboardTutorialComplete = readerPreferences.dashboardTutorialComplete,
@@ -1278,7 +1322,9 @@ fun EditorialReaderApp(
                     },
                     onBackClick = { navController.popBackStack() },
                     onSignInClick = { navController.navigate(ReaderRoute.Login) },
-                    onContributorClick = { navController.navigate(ReaderRoute.publicProfile(it)) }
+                    onContributorClick = { navController.navigate(ReaderRoute.publicProfile(it)) },
+                    followingUserIds = followController.followingUsers,
+                    onToggleUserFollow = toggleUserFollow
                 )
             }
 

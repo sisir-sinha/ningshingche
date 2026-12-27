@@ -65,6 +65,8 @@ import com.ningshingche.app.data.portal.AuthorRef
 import com.ningshingche.app.data.portal.CategoryRef
 import com.ningshingche.app.data.portal.IssueTags
 import com.ningshingche.app.data.portal.stripHtml
+import com.ningshingche.app.ui.components.FollowButton
+import androidx.compose.ui.platform.testTag
 import com.ningshingche.app.ui.components.HtmlFormattedText
 import com.ningshingche.app.ui.components.VerifiedBadge
 import com.ningshingche.app.ui.editorial.ArticleRow
@@ -577,7 +579,10 @@ fun AuthorScreen(
     viewModel: AuthorViewModel,
     onBackClick: () -> Unit,
     onArticleClick: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** This writer is followed (063); a null toggle hides the button. */
+    following: Boolean = false,
+    onToggleFollow: (() -> Unit)? = null
 ) {
     val state by viewModel.state.collectAsState()
     val author by viewModel.author.collectAsState()
@@ -605,13 +610,17 @@ fun AuthorScreen(
             onRetry = { viewModel.load() },
             modifier = Modifier.padding(padding)
         ) {
-            AuthorHeader(author = author)
+            AuthorHeader(author = author, following = following, onToggleFollow = onToggleFollow)
         }
     }
 }
 
 @Composable
-private fun AuthorHeader(author: AuthorRef?) {
+private fun AuthorHeader(
+    author: AuthorRef?,
+    following: Boolean = false,
+    onToggleFollow: (() -> Unit)? = null
+) {
     if (author == null) return
     val isVerified = com.ningshingche.app.data.remote.AuthorProfiles.isOfficial(author.imageUrl) || author.isVerified
     val tokens = LocalEditorialTokens.current
@@ -706,6 +715,15 @@ private fun AuthorHeader(author: AuthorRef?) {
                             textAlign = TextAlign.Center
                         )
                     }
+                }
+
+                if (onToggleFollow != null) {
+                    Spacer(Modifier.height(EditorialSpace.md))
+                    FollowButton(
+                        following = following,
+                        onToggle = onToggleFollow,
+                        modifier = Modifier.testTag("author_follow_button")
+                    )
                 }
 
                 // Formatted HTML Description from WYSIWYG Editor with See more / See less toggle

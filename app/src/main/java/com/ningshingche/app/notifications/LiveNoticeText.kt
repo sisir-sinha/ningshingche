@@ -27,6 +27,9 @@ fun liveNotificationText(record: UserNotificationRecord): String {
         UserNotificationRecord.KIND_ARTICLE_COMMENT ->
             if (name.isNotBlank()) tNow("{1} আপনার প্রবন্ধে মন্তব্য করেছেন", name)
             else tNow("আপনার প্রবন্ধে নতুন মন্তব্য এসেছে")
+        UserNotificationRecord.KIND_FOLLOWED_ARTICLE ->
+            if (name.isNotBlank()) tNow("{1} একটি নতুন প্রবন্ধ প্রকাশ করেছেন", name)
+            else tNow("অনুসরণ করা লেখকের নতুন প্রবন্ধ এসেছে")
         UserNotificationRecord.KIND_ARTICLE_COMMENT_EDITED ->
             if (name.isNotBlank()) tNow("{1} একটি মন্তব্য সম্পাদনা করেছেন", name)
             else tNow("একটি মন্তব্য সম্পাদনা করা হয়েছে")

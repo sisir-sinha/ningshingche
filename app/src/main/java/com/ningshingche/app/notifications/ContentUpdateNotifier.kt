@@ -133,17 +133,49 @@ class ContentUpdateNotifier(
                 uri = item.relatedId
             )
         }
-        val fromLive = notices.filter { it.isForumLive || it.isArticleLive }.map { item ->
+        val fromLive = liveNotices(notices)
+        return (fromChat + fromNotices + fromArticles + fromComments + fromLive).distinctBy { it.id }
+    }
+
+    /**
+     * The live kinds (060–064) as tray notices, shared by the periodic inbox
+     * ingest and by the live channel, which announces an arrival the moment
+     * it is read back — one seen-store for both, so neither repeats the other.
+     */
+    private fun liveNotices(records: List<UserNotificationRecord>): List<ContentNotice> =
+        records.filter { it.isForumLive || it.isArticleLive || it.isFollowedArticle }.map { item ->
             ContentNotice(
-                kind = if (item.isForumLive) NotificationKind.DISCUSSION else NotificationKind.COMMENT,
+                kind = when {
+                    item.isForumLive -> NotificationKind.DISCUSSION
+                    item.isFollowedArticle -> NotificationKind.ARTICLE
+                    else -> NotificationKind.COMMENT
+                },
                 id = "live-${item.id}",
                 title = liveNotificationText(item),
                 body = item.body.take(180).ifBlank { item.title.take(180) },
                 uri = item.liveTargetId,
-                subjectId = item.liveSubjectId
+                subjectId = if (item.isFollowedArticle) "" else item.liveSubjectId
             )
         }
-        return (fromChat + fromNotices + fromArticles + fromComments + fromLive).distinctBy { it.id }
+
+    /**
+     * Post tray notices for live arrivals the channel has just read back, at
+     * once — the periodic worker remains the backstop for a phone whose app
+     * process is gone, and the shared seen-store keeps the two from doubling.
+     */
+    suspend fun announceLive(records: List<UserNotificationRecord>) = mutex.withLock {
+        if (records.isEmpty()) return
+        val prefs = preferencesRepository.readerPreferences.first()
+        val incoming = liveNotices(records)
+        if (incoming.isEmpty()) return
+        val seen = seenStore.seenKeys()
+        val fresh = incoming.filter { it.seenKey !in seen && enabledFor(it.kind, prefs) }
+        if (fresh.isNotEmpty() && prefs.notificationsEnabled) {
+            ContentUpdatePolicy.drafts(hasBaseline = true, unseen = fresh).forEach { draft ->
+                notifications.post(draft)
+            }
+        }
+        seenStore.markSeen(keys = incoming.map { it.seenKey } + fresh.map { it.seenKey })
     }
 
     private fun noticesFrom(
