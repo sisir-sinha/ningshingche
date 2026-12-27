@@ -28,6 +28,7 @@ class AppNotificationManager(private val context: Context) {
         const val CHANNEL_SYSTEM = "nsc_system"
         const val CHANNEL_GENERAL = "nsc_general"
         const val CHANNEL_MESSAGES = "nsc_messages"
+        const val CHANNEL_DISCUSSIONS = "nsc_discussions"
 
         const val EXTRA_ROUTE = "nsc_route"
         const val EXTRA_TARGET_ID = "nsc_target_id"
@@ -39,6 +40,8 @@ class AppNotificationManager(private val context: Context) {
         const val ROUTE_VIDEOS = "videos"
         const val ROUTE_MUSIC = "music"
         const val ROUTE_COMMENT = "comment"
+        const val ROUTE_FORUM = "forum_discussion"
+        const val EXTRA_SUBJECT_ID = "nsc_subject_id"
     }
 
     fun createChannels() {
@@ -62,6 +65,9 @@ class AppNotificationManager(private val context: Context) {
             },
             NotificationChannel(CHANNEL_MESSAGES, tNow("অ্যাডমিন বার্তা"), NotificationManager.IMPORTANCE_HIGH).apply {
                 description = tNow("অ্যাডমিন নতুন বার্তা পাঠালে")
+            },
+            NotificationChannel(CHANNEL_DISCUSSIONS, tNow("আলোচনা ও মন্তব্য"), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = tNow("উত্তর, জবাব, প্রতিক্রিয়া আর মন্তব্য এলে")
             }
         )
         manager.createNotificationChannels(channels)
@@ -97,10 +103,12 @@ class AppNotificationManager(private val context: Context) {
         NotificationKind.SYSTEM -> CHANNEL_SYSTEM
         NotificationKind.GALLERY -> CHANNEL_GENERAL
         NotificationKind.MESSAGE -> CHANNEL_MESSAGES
+        NotificationKind.DISCUSSION, NotificationKind.COMMENT -> CHANNEL_DISCUSSIONS
     }
 
     private fun priorityFor(kind: NotificationKind): Int = when (kind) {
-        NotificationKind.ARTICLE, NotificationKind.FEATURED, NotificationKind.SYSTEM, NotificationKind.MESSAGE ->
+        NotificationKind.ARTICLE, NotificationKind.FEATURED, NotificationKind.SYSTEM, NotificationKind.MESSAGE,
+        NotificationKind.DISCUSSION, NotificationKind.COMMENT ->
             NotificationCompat.PRIORITY_HIGH
         else -> NotificationCompat.PRIORITY_DEFAULT
     }
@@ -112,6 +120,9 @@ class AppNotificationManager(private val context: Context) {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra(EXTRA_ROUTE, route)
             putExtra(EXTRA_TARGET_ID, target)
+            if (draft.subjectId.isNotBlank()) {
+                putExtra(EXTRA_SUBJECT_ID, draft.subjectId)
+            }
             if (route == ROUTE_ARTICLE && target.isNotBlank()) {
                 data = Uri.parse("https://ningshingche.com/article/$target")
             }
@@ -135,6 +146,8 @@ class AppNotificationManager(private val context: Context) {
         NotificationKind.PDF -> ROUTE_PDF
         NotificationKind.SYSTEM -> ROUTE_SETTINGS
         NotificationKind.MESSAGE -> ROUTE_INBOX
+        NotificationKind.DISCUSSION -> ROUTE_FORUM
+        NotificationKind.COMMENT -> ROUTE_COMMENT
         NotificationKind.VIDEO -> ROUTE_VIDEOS
         NotificationKind.GALLERY -> ROUTE_HOME
     }

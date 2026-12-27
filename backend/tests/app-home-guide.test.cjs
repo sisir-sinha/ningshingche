@@ -46,8 +46,8 @@ test('the steps name the real home controls, in reading order', () => {
     'the steps are built on this screen');
   assert.match(HOME, /spotlightAnchor\("account", homeTutorialTargets\)/,
     'the avatar button in the top bar');
-  assert.match(HOME, /spotlightAnchor\("search", homeTutorialTargets\)/,
-    'the search button beside it');
+  assert.match(HOME, /spotlightAnchor\("notifications", homeTutorialTargets\)/,
+    'the notifications bell beside it (home search was replaced by the bell)');
   assert.match(HOME, /spotlightAnchor\("hero", tutorialTargets\)/,
     'the cover-story carousel');
   assert.match(HOME, /spotlightAnchor\("categories", tutorialTargets\)/,

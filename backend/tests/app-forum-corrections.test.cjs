@@ -406,13 +406,13 @@ test('a new thread and a new answer reach the bell', async (t) => {
   });
 
   await t.test('a forum notice is a thread to open, not a tab to scroll', () => {
-    assert.match(DASHBOARD, /if \(notice\.isForum && notice\.forumDiscussionId\.isNotBlank\(\)\) \{/,
+    assert.match(DASHBOARD, /if \(\(notice\.isForum \|\| notice\.isForumLive\) && notice\.liveTargetId\.isNotBlank\(\)\) \{/,
       'openNotice hands forum notices their own route');
-    assert.match(DASHBOARD, /onOpenForumThread\(notice\.forumDiscussionId\)/);
-    assert.match(DASHBOARD, /notice\.isForum -> Icons\.Default\.Forum/, 'with its own icon');
+    assert.match(DASHBOARD, /onOpenForumThread\(notice\.liveTargetId, notice\.liveSubjectId\)/);
+    assert.match(DASHBOARD, /notice\.isForum \|\| notice\.isForumLive -> Icons\.Default\.Forum/, 'with its own icon');
     assert.match(DASHBOARD, /notice\.isForumReply -> "ফোরাম · উত্তর"/, 'and its own label');
     assert.match(DASHBOARD, /notice\.isForumThread -> "ফোরাম · আলোচনা"/);
-    assert.match(NAV_HOST, /onOpenForumThread = \{ id -> navController\.navigate\(ReaderRoute\.forumThread\(id\)\) \}/,
+    assert.match(NAV_HOST, /onOpenForumThread = \{ id, subject -> navController\.navigate\(ReaderRoute\.forumThread\(id, subject\)\) \}/,
       'and the route is wired');
   });
 });

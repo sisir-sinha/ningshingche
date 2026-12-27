@@ -133,7 +133,17 @@ class ContentUpdateNotifier(
                 uri = item.relatedId
             )
         }
-        return (fromChat + fromNotices + fromArticles + fromComments).distinctBy { it.id }
+        val fromLive = notices.filter { it.isForumLive || it.isArticleLive }.map { item ->
+            ContentNotice(
+                kind = if (item.isForumLive) NotificationKind.DISCUSSION else NotificationKind.COMMENT,
+                id = "live-${item.id}",
+                title = liveNotificationText(item),
+                body = item.body.take(180).ifBlank { item.title.take(180) },
+                uri = item.liveTargetId,
+                subjectId = item.liveSubjectId
+            )
+        }
+        return (fromChat + fromNotices + fromArticles + fromComments + fromLive).distinctBy { it.id }
     }
 
     private fun noticesFrom(
@@ -223,6 +233,8 @@ class ContentUpdateNotifier(
         NotificationKind.SYSTEM -> prefs.notificationSystem
         NotificationKind.GALLERY -> prefs.notificationOther
         NotificationKind.MESSAGE -> prefs.notificationOther || prefs.notificationSystem
+        NotificationKind.DISCUSSION -> prefs.notificationsEnabled
+        NotificationKind.COMMENT -> prefs.notificationsEnabled
     }
 
     private fun settingsHash(feed: HomeFeed): String {

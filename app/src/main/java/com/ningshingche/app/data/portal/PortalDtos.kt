@@ -146,6 +146,8 @@ data class CommentDto(
     val content: String,
     val status: String? = null,
     @Json(name = "created_at") val createdAt: String? = null,
+    // When the words last changed; differs from created_at once edited.
+    @Json(name = "updated_at") val updatedAt: String? = null,
     @Json(name = "avatar_url") val avatarUrl: String? = null,
     @Json(name = "user_id") val userId: String? = null
 )
@@ -422,6 +424,8 @@ data class ForumReplyDto(
     @Json(name = "author_avatar_url") val authorAvatarUrl: String? = null,
     val body: String? = null,
     @Json(name = "created_at") val createdAt: String? = null,
+    // When the words last changed (060); absent until edited or on older databases.
+    @Json(name = "edited_at") val editedAt: String? = null,
     @Json(name = "like_count") val likes: Int? = null,
     @Json(name = "dislike_count") val dislikes: Int? = null,
     @Json(name = "agree_count") val agrees: Int? = null,

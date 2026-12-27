@@ -58,7 +58,7 @@ interface PortalApi {
         /** Love count plus the uploader and the public play count (migrations 024-025). */
         const val MUSIC_COLUMNS_WITH_VIEWS =
             "$MUSIC_COLUMNS_WITH_LOVE,user_id,uploader_name,views_count"
-        const val COMMENT_COLUMNS = "id,blog_id,blog_title,name,address,content,status,created_at,avatar_url,user_id"
+        const val COMMENT_COLUMNS = "id,blog_id,blog_title,name,address,content,status,created_at,avatar_url,user_id,updated_at"
         const val COMMENT_COLUMNS_WITHOUT_AVATAR = "id,blog_id,blog_title,name,address,content,status,created_at"
         const val SETTINGS_COLUMNS =
             "id,site_title,site_description,logo_url,contact_email,contact_phone," +

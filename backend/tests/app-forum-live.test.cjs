@@ -48,11 +48,11 @@ test('open discussion tracks the server: every few seconds the thread is re-read
 
 test('the top notice, tapped, scrolls straight to the answer, reply or reaction and lights it', () => {
   const src = fs.readFileSync(FILE, 'utf8');
-  const jumpAt = sourceExcerptStart(src, 'val jumpToLiveNotice');
+  const jumpAt = sourceExcerptStart(src, 'val scrollToReply');
   const jump = src.slice(jumpAt, jumpAt + 1600);
   assert.match(jump, /expandedThreads = expandedThreads \+ ancestor\.id/, 'a nested reply opens its hiding thread first');
   assert.match(jump, /threadListState\.animateScrollToItem\(index \+ 2\)/, 'the page scrolls to the answer line');
-  assert.match(jump, /highlightId = notice\.reply\.id/, 'the arrival is lit after arrival');
+  assert.match(jump, /highlightId = target\.id/, 'the arrival is lit after arrival');
 
   assert.match(src, /\.testTag\("forum_live_notice"\)/);
   assert.match(src, /private fun ForumLiveNotice\(/);
@@ -60,11 +60,11 @@ test('the top notice, tapped, scrolls straight to the answer, reply or reaction 
   assert.match(readSourceExcerpt(src, 'private fun ForumLiveNotice(', 'ForumDeletedAnswer'), /onClick = onClick/);
 
   const card = readSourceExcerpt(src, 'private fun ForumAnswerCard(', 'private fun ForumNestedReply');
-  assert.match(card, /accentSoft else MaterialTheme\.colorScheme\.surface/, 'the answer div lights in a different colour');
+  assert.match(card, /tokens\.accentSoft else MaterialTheme\.colorScheme\.surface/, 'the answer div lights in a different colour');
   assert.match(card, /highlighted = highlightId == nested\.id/, 'the reply div lights in a different colour');
 
   const nested = readSourceExcerpt(src, 'private fun ForumNestedReply(', 'private fun ForumAnswerActions');
-  assert.match(nested, /if \(highlighted\) tokens\.accentSoft else tokens\.surfaceSunken/, 'the reply div is the lit line');
+  assert.match(nested, /tokens\.accentSoft else tokens\.surfaceSunken/, 'the reply div is the lit line');
 
   // The highlight stands for a measured while, then the page looks normal again.
   const expiry = readSourceExcerpt(src, 'LaunchedEffect(highlightId)', 'val jumpToLiveNotice');

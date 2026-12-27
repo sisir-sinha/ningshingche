@@ -17,11 +17,24 @@ fun routeFromLaunchIntent(intent: Intent?): String? {
         if (isArticle) segment.removeSuffix(".kehem") else segment
     }
     when (extraRoute) {
-        AppNotificationManager.ROUTE_ARTICLE,
-        AppNotificationManager.ROUTE_COMMENT ->
+        AppNotificationManager.ROUTE_ARTICLE ->
             if (target.isNotBlank() && target != AppNotificationManager.ROUTE_INBOX) {
                 return ReaderRoute.article(target)
             }
+        AppNotificationManager.ROUTE_COMMENT -> {
+            val subject = intent.getStringExtra(AppNotificationManager.EXTRA_SUBJECT_ID).orEmpty()
+            if (target.isNotBlank()) {
+                return if (subject.isNotBlank()) {
+                    ReaderRoute.article(target, "comment:$subject")
+                } else {
+                    ReaderRoute.article(target)
+                }
+            }
+        }
+        AppNotificationManager.ROUTE_FORUM -> {
+            val subject = intent.getStringExtra(AppNotificationManager.EXTRA_SUBJECT_ID).orEmpty()
+            if (target.isNotBlank()) return ReaderRoute.forumThread(target, subject)
+        }
         AppNotificationManager.ROUTE_PDF ->
             if (target.isNotBlank()) return ReaderRoute.pdfViewer(target)
         AppNotificationManager.ROUTE_INBOX -> return ReaderRoute.dashboard("messages")

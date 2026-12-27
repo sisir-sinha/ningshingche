@@ -11,6 +11,9 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import kotlinx.coroutines.delay
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -178,6 +181,8 @@ fun ArticleScreen(
     isSignedIn: Boolean = false,
     onSignInClick: () -> Unit = {},
     scrollToComments: Boolean = false,
+    /** Arriving from a notice (060+): the comment to light, "" = none. */
+    highlightCommentId: String = "",
     /**
      * Play's UGC policy: the terms are accepted before anything is written. A
      * comment is UGC like a forum answer, so the same gate stands in front of the
@@ -402,6 +407,7 @@ fun ArticleScreen(
                             lineSpacingMultiplier = lineSpacingMultiplier,
                             listState = listState,
                             scrollToComments = scrollToComments,
+                            highlightCommentId = highlightCommentId,
                             onRelatedClick = onRelatedClick,
                             onCategoryClick = onCategoryClick,
                             onAuthorClick = onAuthorClick,
@@ -554,6 +560,7 @@ private fun ArticleReaderContent(
     lineSpacingMultiplier: Float,
     listState: LazyListState = rememberLazyListState(),
     scrollToComments: Boolean = false,
+    highlightCommentId: String = "",
     onRelatedClick: (String) -> Unit,
     onCategoryClick: (String) -> Unit,
     onAuthorClick: (String) -> Unit,
@@ -585,9 +592,36 @@ private fun ArticleReaderContent(
         index
     }
     LaunchedEffect(scrollToComments, commentsIndex, article.id) {
-        if (!scrollToComments) return@LaunchedEffect
+        if (!scrollToComments || highlightCommentId.isNotBlank()) return@LaunchedEffect
         kotlinx.coroutines.delay(400)
         listState.animateScrollToItem(commentsIndex.coerceAtLeast(0))
+    }
+
+    // A notice-arrived comment lights with a soft pulse for a few
+    // seconds (060+); the list scroll lands on the comment itself.
+    var highlightedComment by remember { mutableStateOf("") }
+    var consumedComment by remember { mutableStateOf("") }
+    val highlightDue = highlightCommentId.isNotBlank() &&
+        comments.any { it.id == highlightCommentId }
+    LaunchedEffect(highlightCommentId, comments) {
+        val target = highlightCommentId
+        if (target.isBlank() || target == consumedComment) return@LaunchedEffect
+        val at = comments.indexOfFirst { it.id == target }
+        if (at < 0) {
+            if (scrollToComments) listState.animateScrollToItem(commentsIndex.coerceAtLeast(0))
+            return@LaunchedEffect
+        }
+        consumedComment = target
+        highlightedComment = target
+        listState.animateScrollToItem(commentsIndex + at + 1)
+        delay(3500)
+        if (highlightedComment == target) highlightedComment = ""
+    }
+    LaunchedEffect(highlightDue) {
+        if (highlightDue) {
+            delay(3500)
+            highlightedComment = ""
+        }
     }
 
     LazyColumn(
@@ -879,6 +913,7 @@ private fun ArticleReaderContent(
         } else {
             items(comments, key = { it.id }) { comment ->
                 ModernCommentCard(
+                    highlighted = comment.id == highlightedComment || comment.id == highlightCommentId,
                     comment = comment,
                     mine = viewerId.isNotBlank() && comment.userId == viewerId,
                     deleting = deletingCommentId == comment.id,
@@ -1089,6 +1124,7 @@ internal fun CommentSignInPrompt(onSignInClick: () -> Unit) {
 private fun ModernCommentCard(
     comment: CommentItem,
     mine: Boolean = false,
+    highlighted: Boolean = false,
     deleting: Boolean = false,
     onDeleteComment: (String) -> Unit = {}
 ) {
@@ -1125,9 +1161,24 @@ private fun ModernCommentCard(
         return
     }
 
+    var commentPulse by remember(comment.id) { mutableStateOf(false) }
+    LaunchedEffect(highlighted) {
+        if (highlighted) {
+            while (true) {
+                commentPulse = !commentPulse
+                delay(280)
+            }
+        }
+    }
+    val commentTint by animateColorAsState(
+        targetValue = if (highlighted && commentPulse) tokens.accentSoft else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        animationSpec = tween(280),
+        label = "commentHighlight"
+    )
+
     Surface(
         shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+        color = commentTint,
         border = BorderStroke(1.2.dp, tokens.accent.copy(alpha = 0.25f)),
         modifier = Modifier
             .fillMaxWidth()
@@ -1187,14 +1238,14 @@ private fun ModernCommentCard(
                         }
                     }
 
-                    if (comment.createdAt.isNotBlank()) {
+                    if (comment.createdAt.isNotBlank() || comment.isEdited) {
                         Surface(
                             shape = RoundedCornerShape(6.dp),
                             color = tokens.surfaceSunken,
                             border = BorderStroke(0.8.dp, tokens.rule)
                         ) {
                             Text(
-                                text = formatBengaliDate(comment.createdAt),
+                                text = (formatBengaliDate(comment.createdAt) + if (comment.isEdited) " · " + tNow("সম্পাদিত") else ""),
                                 fontFamily = Kalpurush,
                                 fontSize = textSize(11.5),
                                 lineHeight = leading(11.5),

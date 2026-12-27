@@ -1,0 +1,35 @@
+package com.ningshingche.app.notifications
+
+import com.ningshingche.app.data.remote.UserNotificationRecord
+import com.ningshingche.app.ui.i18n.tNow
+
+/**
+ * The words a live notice carries on this device, in the reader's language.
+ * The database stamps Bengali titles for the web dashboard; the phone
+ * rebuilds the sentence from the kind and who acted, and keeps the stamp
+ * only when neither is known.
+ */
+fun liveNotificationText(record: UserNotificationRecord): String {
+    val name = record.actorName
+    return when (record.kind) {
+        UserNotificationRecord.KIND_FORUM_ANSWER ->
+            if (name.isNotBlank()) tNow("{1} আপনার আলোচনায় উত্তর দিয়েছেন", name)
+            else tNow("আপনার আলোচনায় নতুন উত্তর এসেছে")
+        UserNotificationRecord.KIND_FORUM_REPLY_MINE ->
+            if (name.isNotBlank()) tNow("{1} আপনার উত্তরে জবাব দিয়েছেন", name)
+            else tNow("আপনার উত্তরে নতুন জবাব এসেছে")
+        UserNotificationRecord.KIND_FORUM_EDITED ->
+            if (name.isNotBlank()) tNow("{1} একটি উত্তর সম্পাদনা করেছেন", name)
+            else tNow("একটি উত্তর সম্পাদনা করা হয়েছে")
+        UserNotificationRecord.KIND_FORUM_REACTION ->
+            if (name.isNotBlank()) tNow("{1} আপনার উত্তরে প্রতিক্রিয়া দিয়েছেন", name)
+            else tNow("আপনার উত্তরে নতুন প্রতিক্রিয়া এসেছে")
+        UserNotificationRecord.KIND_ARTICLE_COMMENT ->
+            if (name.isNotBlank()) tNow("{1} আপনার প্রবন্ধে মন্তব্য করেছেন", name)
+            else tNow("আপনার প্রবন্ধে নতুন মন্তব্য এসেছে")
+        UserNotificationRecord.KIND_ARTICLE_COMMENT_EDITED ->
+            if (name.isNotBlank()) tNow("{1} একটি মন্তব্য সম্পাদনা করেছেন", name)
+            else tNow("একটি মন্তব্য সম্পাদনা করা হয়েছে")
+        else -> record.title.ifBlank { record.body }
+    }
+}

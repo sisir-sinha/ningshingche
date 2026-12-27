@@ -139,6 +139,7 @@ import com.ningshingche.app.data.remote.ImgBbUploader
 import com.ningshingche.app.data.remote.SubmittedBlogRecord
 import com.ningshingche.app.data.remote.SubmittedMusicRecord
 import com.ningshingche.app.data.remote.UserNotificationRecord
+import com.ningshingche.app.notifications.liveNotificationText
 import com.ningshingche.app.data.portal.MusicTrack
 import com.ningshingche.app.data.portal.ContributionStats
 import com.ningshingche.app.data.portal.ContributorScore
@@ -193,7 +194,11 @@ fun UserDashboardScreen(
     onOpenArticle: suspend (SubmittedBlogRecord) -> Boolean = { false },
     onOpenComment: (CommentRecord) -> Unit = {},
     // A forum notice opens its thread; the forum itself is one tap away too.
-    onOpenForumThread: (String) -> Unit = {},
+    // The second argument is the subject (060+): the answer/reply to light,
+    // blank for the older rolling kinds.
+    onOpenForumThread: (String, String) -> Unit = { _, _ -> },
+    /** An article-comment notice opens the article at that comment (060+). */
+    onOpenArticleComment: (String, String) -> Unit = { _, _ -> },
     onOpenForum: () -> Unit = {},
     initialTab: Int = 0,
     focusMessageId: String = "",
@@ -299,8 +304,10 @@ fun UserDashboardScreen(
     val openNotice: (UserNotificationRecord) -> Unit = { notice ->
         viewModel.markNotificationRead(notice.id)
         // A forum notice is not a card in a tab — it is a thread to open.
-        if (notice.isForum && notice.forumDiscussionId.isNotBlank()) {
-            onOpenForumThread(notice.forumDiscussionId)
+        if ((notice.isForum || notice.isForumLive) && notice.liveTargetId.isNotBlank()) {
+            onOpenForumThread(notice.liveTargetId, notice.liveSubjectId)
+        } else if (notice.isArticleLive && notice.liveTargetId.isNotBlank()) {
+            onOpenArticleComment(notice.liveTargetId, notice.liveSubjectId)
         } else {
         val targetTab = when {
             notice.isAdminMessage || notice.kind == "staff_notice" -> TAB_MESSAGES
@@ -888,7 +895,7 @@ private fun HomePane(
     forumLoadingMore: Boolean,
     onLoadMoreForum: () -> Unit,
     onOpenForum: () -> Unit,
-    onOpenForumThread: (String) -> Unit,
+    onOpenForumThread: (String, String) -> Unit,
     onEditProfile: () -> Unit,
     booksCount: Int?,
     guideTargets: MutableMap<String, Rect>,
@@ -2052,8 +2059,8 @@ private fun NotificationCard(
         Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Icon(
                 imageVector = when {
-                    notice.isForum -> Icons.Default.Forum
-                    notice.isComment -> Icons.Default.Comment
+                    notice.isForum || notice.isForumLive -> Icons.Default.Forum
+                    notice.isArticleLive || notice.isComment -> Icons.Default.Comment
                     notice.isAdminMessage || notice.kind == "staff_notice" -> Icons.Default.Mail
                     else -> Icons.AutoMirrored.Filled.Article
                 },
@@ -2061,12 +2068,18 @@ private fun NotificationCard(
                 tint = MaterialTheme.colorScheme.primary
             )
             Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
-                Text(notice.title, fontFamily = Kalpurush, fontWeight = FontWeight.Bold)
+                Text(
+                    text = if (notice.isLiveKind) liveNotificationText(notice) else notice.title,
+                    fontFamily = Kalpurush,
+                    fontWeight = FontWeight.Bold
+                )
                 if (notice.body.isNotBlank()) {
                     Text(notice.body, fontFamily = Kalpurush, fontSize = textSize(13), lineHeight = leading(13), maxLines = 3, overflow = TextOverflow.Ellipsis)
                 }
                 Text(
                     when {
+                        notice.isForumLive -> t("ফোরাম")
+                        notice.isArticleLive -> t("মন্তব্য")
                         notice.isForumReply -> t("ফোরাম · উত্তর")
                         notice.isForumThread -> t("ফোরাম · আলোচনা")
                         notice.isComment -> t("মন্তব্য")

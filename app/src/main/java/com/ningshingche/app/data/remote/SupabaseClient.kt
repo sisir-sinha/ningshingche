@@ -879,6 +879,36 @@ class SupabaseClient(
         }
     }
 
+    /**
+     * Only what the reader has not seen yet, newest first — the live
+     * channel's small, frequent read (060). The full inbox stays
+     * [getMyNotifications]'s job.
+     */
+    suspend fun getUnreadNotifications(limit: Int = 40): Result<List<UserNotificationRecord>> = withContext(Dispatchers.IO) {
+        val token = authToken
+        if (!GoogleAuthMapper.isSupabaseJwt(token) || token == null) {
+            return@withContext Result.success(emptyList())
+        }
+        val capped = limit.coerceIn(1, 100)
+        try {
+            val url = "${SupabaseConfig.restBaseUrl}/user_notifications?select=*&is_read=eq.false&order=created_at.desc&limit=$capped"
+            val request = createUserAuthedRequestBuilder(url, token).get().build()
+            val response = httpClient.newCall(request).execute()
+            val body = response.body?.string().orEmpty()
+            if (!response.isSuccessful) {
+                return@withContext Result.success(emptyList())
+            }
+            val array = JSONArray(body.ifBlank { "[]" })
+            val list = mutableListOf<UserNotificationRecord>()
+            for (i in 0 until array.length()) {
+                list.add(UserNotificationRecord.fromJson(array.getJSONObject(i)))
+            }
+            Result.success(list)
+        } catch (_: Exception) {
+            Result.success(emptyList())
+        }
+    }
+
     suspend fun upsertNotification(notice: UserNotificationRecord): Result<UserNotificationRecord> =
         withContext(Dispatchers.IO) {
             val token = authToken

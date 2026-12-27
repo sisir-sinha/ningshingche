@@ -23,7 +23,13 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 {1} ({2}) — বিষ্ণুপ্রিয়া মণিপুরি ডিজিটাল তথ্যকোষ 'নিংশিং চে' থেকে সংগৃহীত। https://ningshingche.com,{1} ({2}) — from the Bishnupriya Manipuri digital encyclopedia 'Ningshing Che'. https://ningshingche.com
 {1} {2} {3}  নিংশিং চে,{1} {2} {3}  Ningshing Che
 {1} অক্ষর,{1} characters
+{1} আপনার আলোচনায় উত্তর দিয়েছেন,{1} replied in your discussion
+{1} আপনার উত্তরে জবাব দিয়েছেন,{1} replied to your answer
+{1} আপনার উত্তরে প্রতিক্রিয়া দিয়েছেন,{1} reacted to your reply
+{1} আপনার প্রবন্ধে মন্তব্য করেছেন,{1} commented on your article
 {1} উত্তর মুছে ফেলেছেন।,{1} deleted a reply.
+{1} একটি উত্তর সম্পাদনা করেছেন,{1} edited a reply
+{1} একটি মন্তব্য সম্পাদনা করেছেন,{1} edited a comment
 {1} কে উত্তর,Answer to {1}
 {1} টি প্রবন্ধ,{1} articles
 {1} পয়েন্ট,{1} points
@@ -38,6 +44,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 {1} — নিংশিং চে PDF আর্কাইভ,{1} — Ningshing Che PDF archive
 {1}-এর তালিকা,List of {1}
 {1}টি,{1}
+{1}টি আলোচনার খবর,{1} discussion updates
 {1}টি গান,{1} songs
 {1}টি নতুন PDF বই,{1} new PDF books
 {1}টি নতুন ছবি,{1} new photos
@@ -47,6 +54,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 {1}টি নির্বাচিত প্রবন্ধ,{1} featured articles
 {1}টি প্রবন্ধ,{1} articles
 {1}টি মন্তব্য,{1} comments
+{1}টি মন্তব্যের খবর,{1} comment updates
 {1}টি মিল,{1} matches
 {1}টি লেখা সংরক্ষিত,{1} texts saved
 © ২০২৬ {1} | সাইট উন্নয়ন,© 2026 {1} | site development
@@ -140,13 +148,17 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 আপনার অ্যাকাউন্ট,Your account
 আপনার অ্যাকাউন্ট ও সংশ্লিষ্ট তথ্য মুছে ফেলা হয়েছে।,Your account and its associated data have been deleted.
 "আপনার অ্যাকাউন্ট, প্রোফাইল, পয়েন্ট, সংরক্ষিত তালিকা, মন্তব্য ও ফোরামের উত্তর স্থায়ীভাবে মুছে যাবে। এটি ফেরানো যাবে না।","Your account, profile, points, saved lists, comments and forum answers will be permanently deleted. This cannot be undone."
+আপনার আলোচনায় নতুন উত্তর এসেছে,New reply in your discussion
 আপনার উত্তর,Your answer
+আপনার উত্তরে নতুন জবাব এসেছে,New reply to your answer
+আপনার উত্তরে নতুন প্রতিক্রিয়া এসেছে,New reaction to your reply
 আপনার কোনো মন্তব্য পাওয়া যায়নি।,No comment of yours was found.
 আপনার গানে শ্রোতাদের মোট শোনার সময় (মিনিট),Total time listeners spent on your songs (minutes)
 আপনার ড্যাশবোর্ডে স্বাগতম,Welcome to your dashboard
 আপনার পছন্দের প্রদর্শন শৈলী নির্বাচন করুন:,Choose how you would like it shown:
 আপনার পয়েন্ট,Your points
 আপনার পরিসংখ্যান,Your statistics
+আপনার প্রবন্ধে নতুন মন্তব্য এসেছে,New comment on your article
 আপনার প্রোফাইল,Your profile
 আপনার মন্তব্য সফলভাবে প্রকাশিত হয়েছে!,Your comment was published!
 আপনার মূল্যবান মন্তব্য *,Your valuable comment *
@@ -181,6 +193,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 আলোচনা {1},Discussion {1}
 আলোচনা {1} · উত্তর {2},Discussion {1} · {2} answers
 আলোচনা আনা যায়নি।,Could not load the discussion.
+আলোচনা ও মন্তব্য,Discussions and comments
 আলোচনা করতে সাইন ইন করুন,Sign in to join the discussion
 আলোচনা খুঁজুন,Search discussions
 আলোচনা খুলুন,Open the discussion
@@ -193,6 +206,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 আলোচনার কথা লিখুন।,Write the discussion text.
 আলোচনার কথা লিখুন…,Write the discussion text…
 আলোচনার কথা ৮০০০ অক্ষরের বেশি হতে পারবে না।,The discussion text cannot be longer than 8000 characters.
+আলোচনার খবর,Discussion updates
 আলোচনাসমূহ,Discussions
 "আসল কালো, রাতের পড়ার জন্য","True black, for reading at night"
 ইংরেজি,English
@@ -223,13 +237,13 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 উত্তর লিখুন…,Write an answer…
 উত্তর সম্পাদনা,Edit the answer
 উত্তর ৪০০০ অক্ষরের বেশি হতে পারবে না।,An answer cannot be longer than 4000 characters.
+"উত্তর, জবাব, প্রতিক্রিয়া আর মন্তব্য এলে","When answers, replies, reactions or comments arrive"
 উত্তরগুলো লুকান,Hide the answers
 উত্তরসমূহ,Answers
 উত্তরসমূহ (৩),Answers (3)
 উপর-নিচ স্ক্রল করে পুরো বই পড়ুন।,Scroll up and down to read the whole book.
 উপরে যান,Go to top
 উপরের মেনু থেকে গানের বিবরণ ও প্লেলিস্টের অপশন পাবেন।,From the menu above you can see the song details and playlist options.
-"উপরের ম্যাগনিফায়ার বোতামে ট্যাপ করলে অনুসন্ধান পাতা খুলবে — প্রবন্ধ, গান আর লেখক খোঁজা যাবে।","Tap the magnifier button above to open Search — find articles, songs and authors."
 উৎসব,Festival
 উৎসবের শুভেচ্ছা,Festive greetings
 এই {1}-এ কোনো গান নেই।,There are no songs in this {1}.
@@ -266,7 +280,9 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 এক পাতায় একটি পৃষ্ঠা। বাঁদিকে/ডানদিকে সোয়াইপ করলে পাতা উল্টে।,One page at a time. Swipe left or right to turn the page.
 একটি আলোচনা খুলুন,Open a discussion
 একটি আলোচনায় সর্বোচ্চ {1}টি ফাইল যুক্ত করা যাবে।,At most {1} files can be added to one discussion.
+একটি উত্তর সম্পাদনা করা হয়েছে,A reply was edited
 একটি উত্তরে সর্বোচ্চ {1}টি ফাইল যুক্ত করা যাবে।,At most {1} files can be added to one answer.
+একটি মন্তব্য সম্পাদনা করা হয়েছে,A comment was edited
 একমত,Agree
 একমত {1} ·,Agree {1} ·
 এখন নয়,Not now
@@ -340,6 +356,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 কোনো তথ্য পাওয়া যায়নি।,No information was found.
 কোনো ধরন নেই।,No genre yet.
 কোনো ধরন মেলেনি।,No genre matched.
+কোনো নতুন বিজ্ঞপ্তি নেই,No new notifications
 কোনো ফলাফল নেই,No results
 কোনো ফিচার্ড প্রবন্ধ পাওয়া যায়নি।,No featured article was found.
 কোনো বই পাওয়া যায়নি।,No books found.
@@ -386,6 +403,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 গ্যালারি ও অন্যান্য আপডেট,Gallery and other updates
 গ্যালারি ও বাকি আপডেট,Gallery and the rest of the updates
 গ্রন্থাগার,Library
+"ঘণ্টা বোতামে ট্যাপ করলে নতুন বিজ্ঞপ্তির তালিকা খুলবে — একটি উত্তর, জবাব, প্রতিক্রিয়া বা মন্তব্যে ট্যাপ করলেই সরাসরি সেই জায়গায় পৌঁছে যাবেন।",Tap the bell to see new notifications — tap one to go straight there
 ঘর,Home
 ঘৃণা বা বিদ্বেষ,Hate or discrimination
 "ঘৃণা, বর্ণবাদ, ধর্মীয় বিদ্বেষ বা কোনো গোষ্ঠীকে অপমান করা যাবে না।","No hatred, racism, religious hostility, or insults aimed at any community."
@@ -847,6 +865,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 মন্তব্য পাঠানো হচ্ছে...,Sending the comment...
 মন্তব্য প্রকাশিত হয়েছে,The comment is published
 মন্তব্য মুছে ফেলা যায়নি।,Could not delete the comment.
+মন্তব্যের খবর,Comment updates
 মাঝখানের বড় বাটনটি গান চালু ও বন্ধ করে।,The big middle button plays and pauses the song.
 মার্চ,March
 মিউজিক,Music
@@ -996,6 +1015,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 সম্পাদকীয়,Editorial
 সম্পাদনা,Edit
 সম্পাদনা সংরক্ষণ হয়নি।,The edit was not saved.
+সম্পাদিত,Edited
 সম্পূর্ণ ব্যবহারের শর্তাবলি পড়ুন,Read the full Terms of Use
 সম্প্রদায়,Community
 সম্প্রদায়ের আড্ডা,Community space

@@ -11,7 +11,14 @@ data class UserNotificationRecord(
     val body: String = "",
     val relatedId: String = "",
     val isRead: Boolean = false,
-    val createdAt: String = ""
+    val createdAt: String = "",
+    /** Who did the thing (060+); blank on the older kinds, whose rows predate it. */
+    val actorId: String = "",
+    val actorName: String = "",
+    /** The discussion or article the notice points at (060+); related_id carries it on older rows. */
+    val targetId: String = "",
+    /** The answer, reply or comment itself (060+); related_id's second part on older rows. */
+    val subjectId: String = ""
 ) {
     val isArticle: Boolean get() = kind == KIND_ARTICLE
     val isComment: Boolean get() = kind == KIND_COMMENT
@@ -24,6 +31,26 @@ data class UserNotificationRecord(
     val isForumReply: Boolean get() = kind == KIND_FORUM_REPLY
 
     val isForum: Boolean get() = isForumThread || isForumReply
+
+    /** The precise kinds (060): the notice knows the very answer, reply or comment. */
+    val isForumLive: Boolean
+        get() = kind == KIND_FORUM_ANSWER || kind == KIND_FORUM_REPLY_MINE ||
+            kind == KIND_FORUM_EDITED || kind == KIND_FORUM_REACTION
+
+    val isArticleLive: Boolean
+        get() = kind == KIND_ARTICLE_COMMENT || kind == KIND_ARTICLE_COMMENT_EDITED
+
+    /** Kinds that raise a live toast (and a tray notice) the moment they land. */
+    val isLiveKind: Boolean
+        get() = isForumLive || isArticleLive || isAdminMessage || kind == "staff_notice"
+
+    /** Where the notice points: the column first, then related_id's head. */
+    val liveTargetId: String get() = targetId.ifBlank { relatedId.substringBefore(':') }
+
+    /** The answer/reply/comment itself: the column, then related_id's second part. */
+    val liveSubjectId: String get() = subjectId.ifBlank {
+        if (relatedId.contains(':')) relatedId.substringAfter(':').substringBefore(':') else ""
+    }
 
     /** The thread to open: both kinds carry the discussion id. */
     val forumDiscussionId: String get() = if (isForum) relatedId else ""
@@ -51,6 +78,14 @@ data class UserNotificationRecord(
         const val KIND_FORUM_THREAD = "forum_thread"
         const val KIND_FORUM_REPLY = "forum_reply"
 
+        /** The precise kinds (060-062): related_id is "target:subject[:extra]". */
+        const val KIND_FORUM_ANSWER = "forum_answer"
+        const val KIND_FORUM_REPLY_MINE = "forum_reply_mine"
+        const val KIND_FORUM_EDITED = "forum_edited"
+        const val KIND_FORUM_REACTION = "forum_reaction"
+        const val KIND_ARTICLE_COMMENT = "article_comment"
+        const val KIND_ARTICLE_COMMENT_EDITED = "article_comment_edited"
+
         fun fromJson(json: JSONObject): UserNotificationRecord = UserNotificationRecord(
             id = json.optString("id", UUID.randomUUID().toString()),
             userId = json.optString("user_id", ""),
@@ -59,7 +94,11 @@ data class UserNotificationRecord(
             body = json.optString("body", ""),
             relatedId = json.optString("related_id", ""),
             isRead = json.optBoolean("is_read", false),
-            createdAt = json.optString("created_at", "")
+            createdAt = json.optString("created_at", ""),
+            actorId = json.optString("actor_id", ""),
+            actorName = json.optString("actor_name", ""),
+            targetId = json.optString("target_id", ""),
+            subjectId = json.optString("subject_id", "")
         )
     }
 }

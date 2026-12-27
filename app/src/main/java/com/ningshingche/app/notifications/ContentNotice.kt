@@ -16,7 +16,9 @@ enum class NotificationKind {
     PDF,
     GALLERY,
     SYSTEM,
-    MESSAGE
+    MESSAGE,
+    DISCUSSION,
+    COMMENT
 }
 
 data class ContentNotice(
@@ -24,7 +26,9 @@ data class ContentNotice(
     val id: String,
     val title: String,
     val body: String = "",
-    val uri: String = ""
+    val uri: String = "",
+    /** The answer, reply or comment the notice points at (060+). */
+    val subjectId: String = ""
 ) {
     val seenKey: String get() = "${kind.name}:$id"
 }
@@ -35,7 +39,8 @@ data class NotificationDraft(
     val body: String,
     val uri: String,
     val notificationId: Int,
-    val itemCount: Int
+    val itemCount: Int,
+    val subjectId: String = ""
 )
 
 object ContentUpdatePolicy {
@@ -62,6 +67,7 @@ object ContentUpdatePolicy {
                         title = summaryTitle(kind, items.size),
                         body = items.take(4).joinToString(" · ") { it.title },
                         uri = items.first().uri,
+                        subjectId = items.first().subjectId,
                         notificationId = notificationId(kind, "summary"),
                         itemCount = items.size
                     )
@@ -73,6 +79,7 @@ object ContentUpdatePolicy {
                         title = itemTitle(kind),
                         body = item.title,
                         uri = item.uri,
+                        subjectId = item.subjectId,
                         notificationId = notificationId(kind, item.id),
                         itemCount = 1
                     )
@@ -89,6 +96,8 @@ object ContentUpdatePolicy {
         NotificationKind.GALLERY -> tNow("নতুন ছবি")
         NotificationKind.SYSTEM -> tNow("সিস্টেম আপডেট")
         NotificationKind.MESSAGE -> tNow("অ্যাডমিনের বার্তা")
+        NotificationKind.DISCUSSION -> tNow("আলোচনার খবর")
+        NotificationKind.COMMENT -> tNow("মন্তব্যের খবর")
     }
 
     fun summaryTitle(kind: NotificationKind, count: Int): String = when (kind) {
@@ -99,6 +108,8 @@ object ContentUpdatePolicy {
         NotificationKind.GALLERY -> tNow("{1}টি নতুন ছবি", count)
         NotificationKind.SYSTEM -> tNow("সিস্টেম আপডেট")
         NotificationKind.MESSAGE -> tNow("{1}টি নতুন বার্তা", count)
+        NotificationKind.DISCUSSION -> tNow("{1}টি আলোচনার খবর", count)
+        NotificationKind.COMMENT -> tNow("{1}টি মন্তব্যের খবর", count)
     }
 
     fun notificationId(kind: NotificationKind, key: String): Int {

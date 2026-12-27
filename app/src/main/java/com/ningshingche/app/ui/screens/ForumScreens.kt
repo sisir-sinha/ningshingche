@@ -6,6 +6,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -1110,6 +1111,8 @@ class ForumThreadHolder : ViewModel() {
 @Composable
 fun ForumThreadScreen(
     discussionId: String,
+    /** Arriving from a notice (060+): scroll to this answer/reply and light it. */
+    highlightReplyId: String = "",
     isSignedIn: Boolean,
     loadThread: suspend (String, Boolean) -> Result<ForumThread>,
     postReply: suspend (String, String, String) -> Result<ForumReply>,
@@ -1219,24 +1222,42 @@ fun ForumThreadScreen(
     var expandedBodies by remember { mutableStateOf(setOf<String>()) }
     var expandedThreads by remember { mutableStateOf(setOf<String>()) }
 
-    val jumpToLiveNotice = {
-        val notice = liveNotice
+    // Scroll to one answer or nested reply and light it: walk to its
+    // top-level ancestor, open the thread hiding it, scroll, then light
+    // the row itself. The live notice and a tapped notice (060+) both
+    // land here.
+    val scrollToReply: (ForumReply) -> Unit = { target ->
         val loaded = holder.thread
-        if (notice != null && loaded != null) {
-            var ancestor = notice.reply
+        if (loaded != null) {
+            var ancestor = target
             while (ancestor.parentId.isNotBlank()) {
                 ancestor = loaded.replies.firstOrNull { it.id == ancestor.parentId } ?: break
             }
-            if (ancestor.parentId.isBlank() && notice.reply.parentId.isNotBlank()) {
+            if (ancestor.parentId.isBlank() && target.parentId.isNotBlank()) {
                 expandedThreads = expandedThreads + ancestor.id
             }
             val index = loaded.answersIn(answerOrder).indexOfFirst { it.id == ancestor.id }
             scope.launch {
                 if (index >= 0) threadListState.animateScrollToItem(index + 2)
-                highlightId = notice.reply.id
+                highlightId = target.id
             }
+        }
+    }
+    val jumpToLiveNotice = {
+        val notice = liveNotice
+        if (notice != null) {
+            scrollToReply(notice.reply)
             liveNotice = null
         }
+    }
+    var consumedHighlight by remember { mutableStateOf("") }
+    LaunchedEffect(highlightReplyId, holder.thread) {
+        val targetId = highlightReplyId
+        if (targetId.isBlank() || targetId == consumedHighlight) return@LaunchedEffect
+        val loaded = holder.thread ?: return@LaunchedEffect
+        val reply = loaded.replies.firstOrNull { it.id == targetId } ?: return@LaunchedEffect
+        consumedHighlight = targetId
+        scrollToReply(reply)
     }
 
     var replyBody by remember { mutableStateOf("") }
@@ -2027,10 +2048,28 @@ private fun ForumAnswerCard(
         return
     }
 
+    // A live arrival lights this card in a soft pulse for a few seconds
+    // (the notice jump); the colour settles back when the light goes out.
+    val answerLit = highlightId == answer.id
+    var answerPulse by remember(answer.id) { mutableStateOf(false) }
+    LaunchedEffect(answerLit) {
+        if (answerLit) {
+            while (true) {
+                answerPulse = !answerPulse
+                delay(280)
+            }
+        }
+    }
+    val answerTint by animateColorAsState(
+        targetValue = if (answerLit && answerPulse) tokens.accentSoft else MaterialTheme.colorScheme.surface,
+        animationSpec = tween(280),
+        label = "answerHighlight"
+    )
+
     Surface(
         border = cardBorder(),
         shape = RoundedCornerShape(EditorialShape.card),
-        color = if (highlightId == answer.id) tokens.accentSoft else MaterialTheme.colorScheme.surface,
+        color = answerTint,
         tonalElevation = 1.dp,
         modifier = Modifier
             .fillMaxWidth()
@@ -2069,6 +2108,7 @@ private fun ForumAnswerCard(
                     name = answer.authorName,
                     avatarUrl = answer.authorAvatarUrl,
                     date = answer.createdAt,
+                    edited = answer.isEdited,
                     showTime = true,
                     avatarSize = 34,
                     nameSize = textSize(13.5),
@@ -2219,9 +2259,24 @@ private fun ForumNestedReply(
         ForumDeletedAnswer(name = reply.authorName)
         return
     }
+    var nestedPulse by remember(reply.id) { mutableStateOf(false) }
+    LaunchedEffect(highlighted) {
+        if (highlighted) {
+            while (true) {
+                nestedPulse = !nestedPulse
+                delay(280)
+            }
+        }
+    }
+    val nestedTint by animateColorAsState(
+        targetValue = if (highlighted && nestedPulse) tokens.accentSoft else tokens.surfaceSunken,
+        animationSpec = tween(280),
+        label = "replyHighlight"
+    )
+
     Surface(
         shape = RoundedCornerShape(EditorialShape.thumb),
-        color = if (highlighted) tokens.accentSoft else tokens.surfaceSunken,
+        color = nestedTint,
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(EditorialShape.thumb))
@@ -2245,6 +2300,7 @@ private fun ForumNestedReply(
                     name = reply.authorName,
                     avatarUrl = reply.authorAvatarUrl,
                     date = reply.createdAt,
+                    edited = reply.isEdited,
                     showTime = true,
                     avatarSize = 26,
                     nameSize = textSize(12.5),
@@ -3890,10 +3946,13 @@ private fun ForumAuthorRow(
     avatarSize: Int = 34,
     nameSize: androidx.compose.ui.unit.TextUnit = textSize(13),
     showTime: Boolean = false,
+    /** The words changed after writing (060): the stamp says so. */
+    edited: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val tokens = LocalEditorialTokens.current
     val stamp = if (showTime) formatBengaliDateTime(date) else formatBengaliDate(date)
+    val shownStamp = if (edited && stamp.isNotBlank()) "$stamp · ${t("সম্পাদিত")}" else stamp
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(EditorialShape.thumb))
@@ -3916,9 +3975,9 @@ private fun ForumAuthorRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            if (stamp.isNotBlank()) {
+            if (shownStamp.isNotBlank()) {
                 Text(
-                    text = stamp,
+                    text = shownStamp,
                     fontFamily = Kalpurush,
                     fontSize = textSize(10.5),
                     lineHeight = textSize(12),
@@ -4801,7 +4860,7 @@ fun ForumActivityBlock(
 fun ForumCard(
     activity: ForumActivity?,
     onOpenForum: () -> Unit,
-    onOpenThread: (String) -> Unit,
+    onOpenThread: (String, String) -> Unit,
     /** Asked for a bigger page when the database has more than this card holds. */
     onLoadMore: (() -> Unit)? = null,
     loadingMore: Boolean = false,
@@ -4858,7 +4917,7 @@ fun ForumCard(
             } else {
                 ForumActivityBlock(
                     activity = activity,
-                    onOpenDiscussion = onOpenThread
+                    onOpenDiscussion = { id -> onOpenThread(id, "") }
                 )
                 // Five items to a page, and the rest behind this button — which
                 // is the owner's rule for the dashboard's forum section. The

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -26,7 +27,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -38,6 +39,10 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
@@ -60,6 +65,9 @@ import androidx.compose.ui.unit.dp
 import com.ningshingche.app.ui.editorial.EditorialSpace
 import com.ningshingche.app.ui.components.SpotlightTutorialOverlay
 import com.ningshingche.app.ui.components.SpotlightTutorialStep
+import com.ningshingche.app.data.remote.UserNotificationRecord
+import com.ningshingche.app.data.remote.shortDateTime
+import com.ningshingche.app.notifications.liveNotificationText
 import com.ningshingche.app.ui.components.spotlightAnchor
 import com.ningshingche.app.ui.screens.ContributorList
 import com.ningshingche.app.ui.screens.HomeForumBlock
@@ -123,7 +131,6 @@ fun HomeScreen(
     onArticleClick: (String) -> Unit,
     onCategoryClick: (CategoryRef) -> Unit,
     onAuthorClick: (AuthorRef) -> Unit,
-    onSearchClick: () -> Unit,
     onPdfClick: (PdfBook) -> Unit,
     onSeeAllPdf: (() -> Unit)? = null,
     onSeeAllLatest: () -> Unit,
@@ -143,6 +150,10 @@ fun HomeScreen(
     onProfileClick: () -> Unit = {},
     onNotificationsClick: () -> Unit = {},
     unreadCount: Int = 0,
+    /** Unseen live notices, for the bell's list and badge (060+). */
+    liveNotifications: List<UserNotificationRecord> = emptyList(),
+    /** A bell row tapped: jump straight to what it announces. */
+    onLiveNotificationOpen: (UserNotificationRecord) -> Unit = {},
     // The forum sits in the account menu, next to the dashboard it belongs to.
     onForumClick: () -> Unit = {},
     onLogoutClick: () -> Unit = {},
@@ -263,13 +274,97 @@ fun HomeScreen(
                             onLogoutClick = onLogoutClick
                         )
                     }
-                    IconButton(
-                        onClick = onSearchClick,
-                        modifier = Modifier
-                            .testTag("search_top_button")
-                            .spotlightAnchor("search", homeTutorialTargets)
-                    ) {
-                        Icon(Icons.Default.Search, contentDescription = tNow("অনুসন্ধান"))
+                    Box {
+                        var bellOpen by remember { mutableStateOf(false) }
+                        IconButton(
+                            onClick = { bellOpen = true },
+                            modifier = Modifier
+                                .testTag("home_notifications_button")
+                                .spotlightAnchor("notifications", homeTutorialTargets)
+                        ) {
+                            BadgedBox(
+                                badge = {
+                                    if (liveNotifications.isNotEmpty()) {
+                                        Badge {
+                                            Text(
+                                                text = liveNotifications.size.coerceAtMost(99).toString(),
+                                                fontFamily = Kalpurush,
+                                                fontSize = textSize(10),
+                                                lineHeight = leading(10)
+                                            )
+                                        }
+                                    }
+                                }
+                            ) {
+                                Icon(Icons.Default.Notifications, contentDescription = tNow("বিজ্ঞপ্তি"))
+                            }
+                        }
+                        DropdownMenu(
+                            expanded = bellOpen,
+                            onDismissRequest = { bellOpen = false },
+                            modifier = Modifier
+                                .widthIn(max = 320.dp)
+                                .testTag("home_notifications_menu")
+                        ) {
+                            if (liveNotifications.isEmpty()) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = tNow("কোনো নতুন বিজ্ঞপ্তি নেই"),
+                                            fontFamily = Kalpurush
+                                        )
+                                    },
+                                    onClick = { bellOpen = false },
+                                    enabled = false
+                                )
+                            } else {
+                                liveNotifications.take(6).forEach { record ->
+                                    DropdownMenuItem(
+                                        text = {
+                                            Column {
+                                                Text(
+                                                    text = liveNotificationText(record),
+                                                    fontFamily = Kalpurush,
+                                                    fontSize = textSize(13),
+                                                    lineHeight = leading(13),
+                                                    maxLines = 2,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                                val stamp = shortDateTime(record.createdAt)
+                                                if (stamp.isNotBlank()) {
+                                                    Text(
+                                                        text = stamp,
+                                                        fontFamily = Kalpurush,
+                                                        fontSize = textSize(10.5),
+                                                        lineHeight = leading(10.5),
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
+                                            }
+                                        },
+                                        onClick = {
+                                            bellOpen = false
+                                            onLiveNotificationOpen(record)
+                                        }
+                                    )
+                                }
+                            }
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = tNow("সব দেখুন"),
+                                        fontFamily = Kalpurush,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                },
+                                onClick = {
+                                    bellOpen = false
+                                    onNotificationsClick()
+                                },
+                                modifier = Modifier.testTag("home_notifications_see_all")
+                            )
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
@@ -382,9 +477,9 @@ private fun homeTutorialSteps(
             }
         ),
         SpotlightTutorialStep(
-            "search",
-            tNow("খোঁজ করুন"),
-            tNow("উপরের ম্যাগনিফায়ার বোতামে ট্যাপ করলে অনুসন্ধান পাতা খুলবে — প্রবন্ধ, গান আর লেখক খোঁজা যাবে।")
+            "notifications",
+            tNow("বিজ্ঞপ্তি"),
+            tNow("ঘণ্টা বোতামে ট্যাপ করলে নতুন বিজ্ঞপ্তির তালিকা খুলবে — একটি উত্তর, জবাব, প্রতিক্রিয়া বা মন্তব্যে ট্যাপ করলেই সরাসরি সেই জায়গায় পৌঁছে যাবেন।")
         )
     )
     if (hasHero) {

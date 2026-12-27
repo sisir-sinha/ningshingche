@@ -171,8 +171,14 @@ data class CommentItem(
     /** The account that wrote it, when the row knows; blank for guest rows. */
     val userId: String = "",
     /** Publish / Unpublish / Deleted — a deleted row is a tombstone (057). */
-    val status: String = "Publish"
-)
+    val status: String = "Publish",
+    /** When the words last changed; differs from createdAt once edited. */
+    val updatedAt: String = ""
+) {
+    /** The words changed after writing: the card says so. */
+    val isEdited: Boolean
+        get() = updatedAt.isNotBlank() && createdAt.isNotBlank() && updatedAt != createdAt
+}
 
 data class SiteSettings(
     val title: String,
@@ -342,9 +348,14 @@ data class ForumReply(
     /** This reader wrote it. What a long press offers depends on it. */
     val isMine: Boolean = false,
     /** The writer removed it (058): a tombstone with the name and no words. */
-    val isDeleted: Boolean = false
+    val isDeleted: Boolean = false,
+    /** When the words last changed (060); blank until the answer is edited. */
+    val editedAt: String = ""
 ) {
     val isTopLevel: Boolean get() = parentId.isBlank()
+
+    /** The words changed after writing (060): the card says so. */
+    val isEdited: Boolean get() = editedAt.isNotBlank()
 
     /** What the "top answers" filter sorts on. A dislike is shown, never subtracted. */
     val reactionScore: Int get() = likes + agrees
@@ -691,7 +702,8 @@ internal fun ForumReplyDto.toModel() = ForumReply(
     },
     isOfficial = isOfficial == true,
     isMine = isMine == true,
-    isDeleted = isDeleted == true
+    isDeleted = isDeleted == true,
+    editedAt = editedAt.orEmpty()
 )
 
 /** The reaction the popup just set, as the model the card redraws from. */
@@ -1039,7 +1051,8 @@ internal fun CommentDto.toItem(): CommentItem = CommentItem(
     address = address.orEmpty(),
     avatarUrl = avatarUrl.orEmpty(),
     userId = userId.orEmpty(),
-    status = status.orEmpty().ifBlank { "Publish" }
+    status = status.orEmpty().ifBlank { "Publish" },
+    updatedAt = updatedAt.orEmpty()
 )
 
 internal fun SettingsDto.toModel(): SiteSettings = SiteSettings(

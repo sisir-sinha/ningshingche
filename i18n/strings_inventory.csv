@@ -1273,7 +1273,6 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 আপনার অ্যাকাউন্ট,,ui,1,0,HomeScreen.kt
 "অবতার বোতামে ট্যাপ করলে ড্যাশবোর্ড, প্রোফাইল আর বিজ্ঞপ্তির মেনু খুলবে।",,ui,1,0,HomeScreen.kt
 অবতার বোতামে ট্যাপ করলে সাইন ইন করা যাবে। সাইন ইন করলে মন্তব্য করা যাবে আর আলোচনায় অংশ নেওয়া যাবে।,,ui,1,0,HomeScreen.kt
-"উপরের ম্যাগনিফায়ার বোতামে ট্যাপ করলে অনুসন্ধান পাতা খুলবে — প্রবন্ধ, গান আর লেখক খোঁজা যাবে।",,ui,1,0,HomeScreen.kt
 প্রচ্ছদের গল্প,,ui,1,0,HomeScreen.kt
 ঝলমলে গল্পগুলো এখানে নিজে নিজে স্লাইড হয়। যেকোনো ছবিতে ট্যাপ করলে পুরো প্রবন্ধ খুলবে।,,ui,1,0,HomeScreen.kt
 বিষয় অনুযায়ী কার্ডগুলো এখানে আছে। একটি কার্ডে ট্যাপ করলে ওই বিভাগের সব প্রবন্ধ খুলবে।,,ui,1,0,HomeScreen.kt
@@ -1285,3 +1284,24 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 নতুন উত্তর এসেছে — দেখতে চাপুন,,ui,1,0,ForumScreens.kt
 নতুন জবাব এসেছে — দেখতে চাপুন,,ui,1,0,ForumScreens.kt
 নতুন প্রতিক্রিয়া এসেছে — দেখতে চাপুন,,ui,1,0,ForumScreens.kt
+{1} আপনার আলোচনায় উত্তর দিয়েছেন,,ui,1,0,LiveNotifications.kt
+আপনার আলোচনায় নতুন উত্তর এসেছে,,ui,1,0,LiveNotifications.kt
+{1} আপনার উত্তরে জবাব দিয়েছেন,,ui,1,0,LiveNotifications.kt
+আপনার উত্তরে নতুন জবাব এসেছে,,ui,1,0,LiveNotifications.kt
+{1} একটি উত্তর সম্পাদনা করেছেন,,ui,1,0,LiveNotifications.kt
+একটি উত্তর সম্পাদনা করা হয়েছে,,ui,1,0,LiveNotifications.kt
+{1} আপনার উত্তরে প্রতিক্রিয়া দিয়েছেন,,ui,1,0,LiveNotifications.kt
+আপনার উত্তরে নতুন প্রতিক্রিয়া এসেছে,,ui,1,0,LiveNotifications.kt
+{1} আপনার প্রবন্ধে মন্তব্য করেছেন,,ui,1,0,LiveNotifications.kt
+আপনার প্রবন্ধে নতুন মন্তব্য এসেছে,,ui,1,0,LiveNotifications.kt
+{1} একটি মন্তব্য সম্পাদনা করেছেন,,ui,1,0,LiveNotifications.kt
+একটি মন্তব্য সম্পাদনা করা হয়েছে,,ui,1,0,LiveNotifications.kt
+সম্পাদিত,,ui,1,0,LiveNotifications.kt
+কোনো নতুন বিজ্ঞপ্তি নেই,,ui,1,0,LiveNotifications.kt
+"ঘণ্টা বোতামে ট্যাপ করলে নতুন বিজ্ঞপ্তির তালিকা খুলবে — একটি উত্তর, জবাব, প্রতিক্রিয়া বা মন্তব্যে ট্যাপ করলেই সরাসরি সেই জায়গায় পৌঁছে যাবেন।",,ui,1,0,LiveNotifications.kt
+আলোচনার খবর,,ui,1,0,LiveNotifications.kt
+{1}টি আলোচনার খবর,,ui,1,0,LiveNotifications.kt
+মন্তব্যের খবর,,ui,1,0,LiveNotifications.kt
+{1}টি মন্তব্যের খবর,,ui,1,0,LiveNotifications.kt
+আলোচনা ও মন্তব্য,,ui,1,0,LiveNotifications.kt
+"উত্তর, জবাব, প্রতিক্রিয়া আর মন্তব্য এলে",,ui,1,0,LiveNotifications.kt

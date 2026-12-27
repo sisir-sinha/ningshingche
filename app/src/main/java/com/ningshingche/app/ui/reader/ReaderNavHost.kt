@@ -64,6 +64,10 @@ import com.ningshingche.app.data.model.AppThemeMode
 import com.ningshingche.app.data.portal.IssueTags
 import com.ningshingche.app.data.remote.StartupAnnouncement
 import com.ningshingche.app.data.remote.SubmittedBlogRecord
+import com.ningshingche.app.data.remote.UserNotificationRecord
+import androidx.compose.ui.Alignment
+import com.ningshingche.app.ui.components.LiveNotificationCenter
+import com.ningshingche.app.ui.components.LiveNotificationHost
 import com.ningshingche.app.ui.navigation.ExploreTab
 import com.ningshingche.app.ui.components.PortalDrawerContent
 import com.ningshingche.app.ui.components.PortalDrawerWidth
@@ -164,6 +168,7 @@ object ReaderRoute {
     const val Forum = "forum"
     const val ForumRoom = "forum_room/{slug}"
     const val ForumThread = "forum_thread/{discussionId}"
+    const val ForumThreadPattern = "forum_thread/{discussionId}?subject={subject}"
     const val ForumNew = "forum_new"
     const val ForumNewPattern = "forum_new?room={room}"
     // সেরা অবদানকারী — the monthly board, for signed-in readers.
@@ -179,7 +184,10 @@ object ReaderRoute {
     fun forumRoom(slug: String) = "forum_room/${encode(slug.trim())}"
 
     /** A discussion id is a uuid, so it goes in unescaped like a user id. */
-    fun forumThread(discussionId: String) = "forum_thread/${discussionId.trim()}"
+    fun forumThread(discussionId: String, subject: String = ""): String {
+        val base = "forum_thread/${discussionId.trim()}"
+        return if (subject.isBlank()) base else "$base?subject=${encode(subject.trim())}"
+    }
 
     /** A new thread, optionally already in a room (the room page's button). */
     fun newDiscussion(roomSlug: String = ""): String =
@@ -297,6 +305,36 @@ fun EditorialReaderApp(
     val unreadCount by workspaceViewModel.unreadCount.collectAsState()
     LaunchedEffect(isSignedIn, currentUser?.id) {
         if (isSignedIn) workspaceViewModel.refreshInbox()
+    }
+
+    // The live channel (060+): one reader's notices, toasted as they land
+    // and listed behind the home bell. A different account (or signing
+    // out) resets it, so nobody else's notices are ever lit.
+    val notificationCenter = remember {
+        LiveNotificationCenter(
+            fetchUnread = { app.supabaseClient.getUnreadNotifications().getOrDefault(emptyList()) },
+            markRead = { id -> app.supabaseClient.markNotificationRead(id) },
+            scope = coroutineScope
+        )
+    }
+    val openNotification: (UserNotificationRecord) -> Unit = { record ->
+        when {
+            record.isForumLive || record.isForum ->
+                navController.navigate(ReaderRoute.forumThread(record.liveTargetId, record.liveSubjectId))
+            record.isArticleLive ->
+                navController.navigate(ReaderRoute.article(record.liveTargetId, "comment:${record.liveSubjectId}"))
+            record.isArticle ->
+                navController.navigate(ReaderRoute.article(record.liveTargetId))
+            else -> navController.navigate(ReaderRoute.dashboard("notices"))
+        }
+    }
+    var lastAccountId by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(currentUser?.id) {
+        val uid = currentUser?.id
+        if (uid != lastAccountId) {
+            notificationCenter.reset()
+            lastAccountId = uid
+        }
     }
     val readerPreferences by app.preferencesRepository.readerPreferences.collectAsState(
         initial = com.ningshingche.app.data.model.ReaderPreferences()
@@ -595,7 +633,6 @@ fun EditorialReaderApp(
                     onArticleClick = { navController.navigate(ReaderRoute.article(it)) },
                     onCategoryClick = { navController.navigate(ReaderRoute.category(it.slug)) },
                     onAuthorClick = { navController.navigate(ReaderRoute.author(it.id)) },
-                    onSearchClick = { navController.navigate(ReaderRoute.Search) },
                     onPdfClick = { book -> navController.navigate(ReaderRoute.pdfViewer(book.id)) },
                     onSeeAllPdf = { navController.navigate(ReaderRoute.PdfArchive) },
                     onSeeAllLatest = { navController.navigate(ReaderRoute.Featured) },
@@ -614,6 +651,8 @@ fun EditorialReaderApp(
                     onProfileClick = { navController.navigate(ReaderRoute.UserProfile) },
                     onNotificationsClick = { navController.navigate(ReaderRoute.dashboard("notices")) },
                     unreadCount = unreadCount,
+                    liveNotifications = notificationCenter.unseen,
+                    onLiveNotificationOpen = openNotification,
                     onForumClick = { navController.navigate(ReaderRoute.Forum) },
                     onLogoutClick = { workspaceViewModel.signOut() },
                     isSignedIn = isSignedIn,
@@ -655,6 +694,8 @@ fun EditorialReaderApp(
                 )
             ) { entry ->
                 val articleId = entry.arguments?.getString("articleId").orEmpty()
+                val focusArg = entry.arguments?.getString("focus").orEmpty()
+                val focusComment = if (focusArg.startsWith("comment:")) focusArg.removePrefix("comment:") else ""
                 val articleViewModel: ArticleViewModel = viewModel(factory = portalFactory)
                 LaunchedEffect(articleId) { articleViewModel.load(articleId) }
                 ArticleScreen(
@@ -663,7 +704,8 @@ fun EditorialReaderApp(
                     onRelatedClick = { navController.navigate(ReaderRoute.article(it)) },
                     isSignedIn = isSignedIn,
                     onSignInClick = { navController.navigate(ReaderRoute.Login) },
-                    scrollToComments = entry.arguments?.getString("focus") == "comments",
+                    scrollToComments = focusArg == "comments" || focusComment.isNotBlank(),
+                    highlightCommentId = focusComment,
                     // A comment is UGC too: the same acceptance the forum asks for.
                     termsAccepted = localTermsAccepted,
                     consentKey = currentUser?.id.orEmpty(),
@@ -904,7 +946,10 @@ fun EditorialReaderApp(
                             navController.navigate(ReaderRoute.article(comment.blogId, "comments"))
                         }
                     },
-                    onOpenForumThread = { id -> navController.navigate(ReaderRoute.forumThread(id)) },
+                    onOpenForumThread = { id, subject -> navController.navigate(ReaderRoute.forumThread(id, subject)) },
+                    onOpenArticleComment = { id, commentId ->
+                        navController.navigate(ReaderRoute.article(id, "comment:$commentId"))
+                    },
                     onOpenForum = { navController.navigate(ReaderRoute.Forum) },
                     // First-time guide, shown only here on the dashboard itself.
                     dashboardTutorialComplete = readerPreferences.dashboardTutorialComplete,
@@ -978,7 +1023,10 @@ fun EditorialReaderApp(
                             navController.navigate(ReaderRoute.article(comment.blogId, "comments"))
                         }
                     },
-                    onOpenForumThread = { id -> navController.navigate(ReaderRoute.forumThread(id)) },
+                    onOpenForumThread = { id, subject -> navController.navigate(ReaderRoute.forumThread(id, subject)) },
+                    onOpenArticleComment = { id, commentId ->
+                        navController.navigate(ReaderRoute.article(id, "comment:$commentId"))
+                    },
                     onOpenForum = { navController.navigate(ReaderRoute.Forum) },
                     // First-time guide, shown only here on the dashboard itself.
                     dashboardTutorialComplete = readerPreferences.dashboardTutorialComplete,
@@ -1303,11 +1351,16 @@ fun EditorialReaderApp(
                 exitTransition = navExit,
                 popEnterTransition = navPopEnter,
                 popExitTransition = navPopExit,
-                route = ReaderRoute.ForumThread,
-                arguments = listOf(navArgument("discussionId") { type = NavType.StringType })
+                route = ReaderRoute.ForumThreadPattern,
+                arguments = listOf(
+                    navArgument("discussionId") { type = NavType.StringType },
+                    // Arriving from a notice (060+): the answer/reply to light.
+                    navArgument("subject") { type = NavType.StringType; defaultValue = "" }
+                )
             ) { entry ->
                 ForumThreadScreen(
                     discussionId = entry.arguments?.getString("discussionId").orEmpty(),
+                    highlightReplyId = entry.arguments?.getString("subject").orEmpty(),
                     isSignedIn = isSignedIn,
                     loadThread = { id, countView -> app.portalRepository.forumDiscussion(id, countView) },
                     postReply = { id, body, parentId ->
@@ -1415,6 +1468,11 @@ fun EditorialReaderApp(
         onMusicTutorialFinished = {
             coroutineScope.launch { app.preferencesRepository.markMusicTutorialComplete() }
         }
+    )
+    LiveNotificationHost(
+        center = notificationCenter,
+        onOpen = openNotification,
+        modifier = Modifier.align(Alignment.TopCenter)
     )
     AppToastHost(
         modifier = Modifier.padding(
