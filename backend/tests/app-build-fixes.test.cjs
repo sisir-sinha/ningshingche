@@ -19,13 +19,13 @@ test('the player icon rows separate their named arguments', () => {
     'the tutorial finish button is imported');
 });
 
-test('the comment card imports the intrinsicHeight it uses', () => {
-  assert.match(ARTICLE, /import androidx\.compose\.foundation\.layout\.IntrinsicSize/,
-    'the size enum');
-  assert.match(ARTICLE, /import androidx\.compose\.foundation\.layout\.intrinsicHeight/,
-    'and the modifier extension itself — importing the enum alone does not resolve it');
-  assert.match(ARTICLE, /\.intrinsicHeight\(IntrinsicSize\.Max\)/,
-    'the height variant, which is the one that exists');
+test('the comment card strip needs no intrinsic-size modifiers', () => {
+  assert.ok(!ARTICLE.includes('intrinsicSize') && !ARTICLE.includes('intrinsicHeight'),
+    'neither variant exists in this Compose version — both failed to resolve');
+  assert.match(ARTICLE, /\.drawBehind \{/,
+    'the accent strip is drawn at the height of the row itself');
+  assert.match(ARTICLE, /size = Size\(4\.dp\.toPx\(\), size\.height\)/,
+    'spanning exactly the card, however tall the actions below make it');
 });
 
 test('the dashboard steps list is closed before it returns', () => {
