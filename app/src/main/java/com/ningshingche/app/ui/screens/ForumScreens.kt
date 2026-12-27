@@ -225,7 +225,7 @@ import com.ningshingche.app.ui.i18n.tNow
 private const val FORUM_SEARCH_DELAY_MS = 300L
 private const val FORUM_LIVE_POLL_MS = 6_000L
 private const val FORUM_LIVE_NOTICE_MS = 6_000L
-private const val FORUM_HIGHLIGHT_MS = 3_500L
+private const val FORUM_HIGHLIGHT_MS = 1_000L
 private const val FORUM_SEARCH_MIN_CHARS = 2
 
 /**
@@ -2048,21 +2048,24 @@ private fun ForumAnswerCard(
         return
     }
 
-    // A live arrival lights this card in a soft pulse for a few seconds
-    // (the notice jump); the colour settles back when the light goes out.
+    // A live arrival lights this card with two soft bounces inside one
+    // second (the notice jump), then the colour settles back.
     val answerLit = highlightId == answer.id
     var answerPulse by remember(answer.id) { mutableStateOf(false) }
     LaunchedEffect(answerLit) {
         if (answerLit) {
-            while (true) {
-                answerPulse = !answerPulse
-                delay(280)
-            }
+            answerPulse = true
+            delay(250)
+            answerPulse = false
+            delay(250)
+            answerPulse = true
+            delay(250)
+            answerPulse = false
         }
     }
     val answerTint by animateColorAsState(
         targetValue = if (answerLit && answerPulse) tokens.accentSoft else MaterialTheme.colorScheme.surface,
-        animationSpec = tween(280),
+        animationSpec = tween(220),
         label = "answerHighlight"
     )
 
@@ -2262,15 +2265,18 @@ private fun ForumNestedReply(
     var nestedPulse by remember(reply.id) { mutableStateOf(false) }
     LaunchedEffect(highlighted) {
         if (highlighted) {
-            while (true) {
-                nestedPulse = !nestedPulse
-                delay(280)
-            }
+            nestedPulse = true
+            delay(250)
+            nestedPulse = false
+            delay(250)
+            nestedPulse = true
+            delay(250)
+            nestedPulse = false
         }
     }
     val nestedTint by animateColorAsState(
         targetValue = if (highlighted && nestedPulse) tokens.accentSoft else tokens.surfaceSunken,
-        animationSpec = tween(280),
+        animationSpec = tween(220),
         label = "replyHighlight"
     )
 

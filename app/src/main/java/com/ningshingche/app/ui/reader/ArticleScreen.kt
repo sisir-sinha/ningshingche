@@ -614,12 +614,12 @@ private fun ArticleReaderContent(
         consumedComment = target
         highlightedComment = target
         listState.animateScrollToItem(commentsIndex + at + 1)
-        delay(3500)
+        delay(1_000)
         if (highlightedComment == target) highlightedComment = ""
     }
     LaunchedEffect(highlightDue) {
         if (highlightDue) {
-            delay(3500)
+            delay(1_000)
             highlightedComment = ""
         }
     }
@@ -1164,15 +1164,18 @@ private fun ModernCommentCard(
     var commentPulse by remember(comment.id) { mutableStateOf(false) }
     LaunchedEffect(highlighted) {
         if (highlighted) {
-            while (true) {
-                commentPulse = !commentPulse
-                delay(280)
-            }
+            commentPulse = true
+            delay(250)
+            commentPulse = false
+            delay(250)
+            commentPulse = true
+            delay(250)
+            commentPulse = false
         }
     }
     val commentTint by animateColorAsState(
         targetValue = if (highlighted && commentPulse) tokens.accentSoft else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-        animationSpec = tween(280),
+        animationSpec = tween(220),
         label = "commentHighlight"
     )
 

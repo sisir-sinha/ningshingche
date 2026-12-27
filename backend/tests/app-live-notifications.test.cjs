@@ -131,6 +131,20 @@ test('every notice jumps to the exact thing, by id, and lights it', () => {
   assert.match(HOST, /ForumThreadPattern/, 'the subject route exists');
 });
 
+test('the landing highlight bounces twice inside one second', () => {
+  assert.match(FORUM, /FORUM_HIGHLIGHT_MS = 1_000L/, 'the forum light lasts one second');
+  assert.match(FORUM, /answerPulse = true[\s\S]*?answerPulse = false[\s\S]*?answerPulse = true/,
+    'the answer card bounces twice, finitely');
+  assert.match(FORUM, /nestedPulse = true[\s\S]*?nestedPulse = false[\s\S]*?nestedPulse = true/,
+    'so does the nested reply');
+  assert.ok((ARTICLE.match(/delay\(1_000\)/g) || []).length >= 2,
+    'the article light also lasts one second');
+  assert.match(ARTICLE, /commentPulse = true[\s\S]*?commentPulse = false[\s\S]*?commentPulse = true/,
+    'the comment card bounces twice, finitely');
+  assert.ok(!/commentPulse = !commentPulse/.test(ARTICLE), 'no endless pulse remains');
+  assert.ok(!/answerPulse = !answerPulse/.test(FORUM), 'nor in the forum cards');
+});
+
 test('edited answers, replies and comments say so', () => {
   assert.match(PORTAL_MODELS, /val editedAt/, 'forum rows carry the edit stamp');
   assert.match(PORTAL_MODELS, /val isEdited/, 'edited is derived');
