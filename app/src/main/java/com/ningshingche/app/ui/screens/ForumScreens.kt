@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.geometry.Rect
 import com.ningshingche.app.ui.components.SpotlightTutorialOverlay
 import com.ningshingche.app.ui.components.SpotlightTutorialStep
@@ -55,6 +56,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Forum
@@ -220,6 +222,9 @@ import com.ningshingche.app.ui.i18n.tNow
  */
 
 private const val FORUM_SEARCH_DELAY_MS = 300L
+private const val FORUM_LIVE_POLL_MS = 6_000L
+private const val FORUM_LIVE_NOTICE_MS = 6_000L
+private const val FORUM_HIGHLIGHT_MS = 3_500L
 private const val FORUM_SEARCH_MIN_CHARS = 2
 
 /**
@@ -1156,14 +1161,83 @@ fun ForumThreadScreen(
     // still here, so nothing flashes a spinner over content that never left.
     val holder: ForumThreadHolder = viewModel()
     val thread = holder.thread
+    val threadListState = rememberLazyListState()
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(holder.thread == null) }
     var reloadToken by remember { mutableIntStateOf(0) }
     var refreshing by remember { mutableStateOf(false) }
 
+    // Live arrivals: while this page is open the server thread is re-read
+    // every few seconds — every write already lives on the server through
+    // the same RPCs, so the page and the database never disagree for long.
+    // A genuinely new answer or reply, or a reaction count that moved
+    // without this reader's own tap, raises the notice at the top;
+    // tapping it scrolls to the line and lights it for a few seconds.
+    var liveNotice by remember { mutableStateOf<ForumLiveNotice?>(null) }
+    var highlightId by remember { mutableStateOf("") }
+    LaunchedEffect(discussionId) {
+        while (true) {
+            delay(FORUM_LIVE_POLL_MS)
+            val current = holder.thread ?: continue
+            val fresh = loadThread(discussionId, false).getOrNull() ?: continue
+            val before = current.replies.associateBy { it.id }
+            val arrived = fresh.replies
+                .sortedBy { it.createdAt }
+                .firstOrNull { reply ->
+                    val old = before[reply.id]
+                    if (reply.isDeleted) {
+                        false
+                    } else if (old == null) {
+                        !reply.isMine
+                    } else {
+                        old.myReaction == reply.myReaction &&
+                            (old.likes != reply.likes ||
+                                old.dislikes != reply.dislikes ||
+                                old.agrees != reply.agrees)
+                    }
+                }
+            holder.thread = fresh
+            if (arrived != null) {
+                liveNotice = ForumLiveNotice(arrived, reaction = before.containsKey(arrived.id))
+            }
+        }
+    }
+    LaunchedEffect(liveNotice) {
+        if (liveNotice != null) {
+            delay(FORUM_LIVE_NOTICE_MS)
+            liveNotice = null
+        }
+    }
+    LaunchedEffect(highlightId) {
+        if (highlightId.isNotBlank()) {
+            delay(FORUM_HIGHLIGHT_MS)
+            highlightId = ""
+        }
+    }
+
     var answerOrder by remember { mutableStateOf(ForumThread.ANSWER_RECENT) }
     var expandedBodies by remember { mutableStateOf(setOf<String>()) }
     var expandedThreads by remember { mutableStateOf(setOf<String>()) }
+
+    val jumpToLiveNotice = {
+        val notice = liveNotice
+        val loaded = holder.thread
+        if (notice != null && loaded != null) {
+            var ancestor = notice.reply
+            while (ancestor.parentId.isNotBlank()) {
+                ancestor = loaded.replies.firstOrNull { it.id == ancestor.parentId } ?: break
+            }
+            if (ancestor.parentId.isBlank() && notice.reply.parentId.isNotBlank()) {
+                expandedThreads = expandedThreads + ancestor.id
+            }
+            val index = loaded.answersIn(answerOrder).indexOfFirst { it.id == ancestor.id }
+            scope.launch {
+                if (index >= 0) threadListState.animateScrollToItem(index + 2)
+                highlightId = notice.reply.id
+            }
+            liveNotice = null
+        }
+    }
 
     var replyBody by remember { mutableStateOf("") }
     var attachments by remember { mutableStateOf(listOf<ForumAttachment>()) }
@@ -1558,6 +1632,7 @@ fun ForumThreadScreen(
                 val loaded = thread ?: return@ForumScaffold
                 Box(Modifier.fillMaxSize()) {
                 LazyColumn(
+                    state = threadListState,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(padding)
@@ -1653,12 +1728,29 @@ fun ForumThreadScreen(
                             onCardClick = { editor.dismiss() },
                             onOpenAttachment = { file -> viewerAttachment = file },
                             expandedIds = expandedBodies,
-                            replyActions = replyActions
+                            replyActions = replyActions,
+                            highlightId = highlightId
                         )
                     }
 
                     item { Spacer(Modifier.height(EditorialSpace.sm)) }
                 }
+
+                liveNotice?.let { notice ->
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxWidth()
+                            .padding(top = EditorialSpace.sm)
+                    ) {
+                        ForumLiveNotice(
+                            notice = notice,
+                            onClick = jumpToLiveNotice,
+                            onDismiss = { liveNotice = null }
+                        )
+                    }
+                }
+
                     if (isSignedIn) {
                         AnimatedVisibility(
                             visible = !composerOpen,
@@ -1788,6 +1880,71 @@ private fun ForumAnswerOrderChips(selected: String, onSelect: (String) -> Unit) 
     }
 }
 
+/** What arrived live on the open thread: the row it belongs to, and whether it was a reaction on that row. */
+private data class ForumLiveNotice(val reply: ForumReply, val reaction: Boolean)
+
+private fun forumLiveNoticeText(notice: ForumLiveNotice): String = when {
+    notice.reaction -> tNow("নতুন প্রতিক্রিয়া এসেছে — দেখতে চাপুন")
+    notice.reply.parentId.isBlank() -> tNow("নতুন উত্তর এসেছে — দেখতে চাপুন")
+    else -> tNow("নতুন জবাব এসেছে — দেখতে চাপুন")
+}
+
+/**
+ * The live-arrival notice at the top of the discussion page. Tapping it
+ * scrolls straight to the new answer, reply or reaction and lights that
+ * line for a few seconds; the close cross waves it away without moving.
+ */
+@Composable
+private fun ForumLiveNotice(
+    notice: ForumLiveNotice,
+    onClick: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val tokens = LocalEditorialTokens.current
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(EditorialShape.thumb),
+        color = tokens.accent,
+        shadowElevation = 6.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = EditorialSpace.gutter)
+            .testTag("forum_live_notice")
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(EditorialSpace.sm),
+            modifier = Modifier.padding(horizontal = EditorialSpace.md, vertical = EditorialSpace.xs)
+        ) {
+            Icon(
+                Icons.Default.Notifications,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(18.dp)
+            )
+            Text(
+                text = forumLiveNoticeText(notice),
+                fontFamily = Kalpurush,
+                fontSize = textSize(13.5),
+                lineHeight = leading(13.5),
+                color = Color.White,
+                modifier = Modifier.weight(1f)
+            )
+            IconButton(
+                onClick = onDismiss,
+                modifier = Modifier.size(28.dp).testTag("forum_live_notice_close")
+            ) {
+                Icon(
+                    Icons.Default.Close,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
+    }
+}
+
 /**
  * The mark a removed answer leaves in the thread (058): who removed it, and
  * nothing they wrote. One quiet row — the thread still reads as one argument,
@@ -1851,7 +2008,9 @@ private fun ForumAnswerCard(
     onOpenAttachment: (ForumAttachment) -> Unit,
     expandedIds: Set<String> = emptySet(),
     /** Who may act on an answer here, and what the open actions are doing. */
-    replyActions: ForumReplyActions = ForumReplyActions.NONE
+    replyActions: ForumReplyActions = ForumReplyActions.NONE,
+    /** A live arrival to light up for a few seconds (the notice jump), or blank. */
+    highlightId: String = ""
 ) {
     val tokens = LocalEditorialTokens.current
     val shown = if (showAll) replies else replies.takeLast(1)
@@ -1871,7 +2030,7 @@ private fun ForumAnswerCard(
     Surface(
         border = cardBorder(),
         shape = RoundedCornerShape(EditorialShape.card),
-        color = MaterialTheme.colorScheme.surface,
+        color = if (highlightId == answer.id) tokens.accentSoft else MaterialTheme.colorScheme.surface,
         tonalElevation = 1.dp,
         modifier = Modifier
             .fillMaxWidth()
@@ -2021,7 +2180,8 @@ private fun ForumAnswerCard(
                             onDelete = { replyActions.onDelete(nested) },
                             onConfirmDelete = { replyActions.onConfirmDelete(nested) },
                             onCancelActions = replyActions.onCancel,
-                            onReport = { replyActions.onReport(nested) }
+                            onReport = { replyActions.onReport(nested) },
+                            highlighted = highlightId == nested.id
                         )
                     }
                 }
@@ -2051,7 +2211,8 @@ private fun ForumNestedReply(
     onDelete: () -> Unit,
     onConfirmDelete: () -> Unit,
     onCancelActions: () -> Unit,
-    onReport: () -> Unit
+    onReport: () -> Unit,
+    highlighted: Boolean
 ) {
     val tokens = LocalEditorialTokens.current
     if (reply.isDeleted) {
@@ -2060,7 +2221,7 @@ private fun ForumNestedReply(
     }
     Surface(
         shape = RoundedCornerShape(EditorialShape.thumb),
-        color = tokens.surfaceSunken,
+        color = if (highlighted) tokens.accentSoft else tokens.surfaceSunken,
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(EditorialShape.thumb))

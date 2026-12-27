@@ -1282,3 +1282,6 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 গাইড শেষ। চাইলে সেটিংস থেকে যেকোনো সময় আবার দেখতে পারেন।,,ui,1,0,HomeScreen.kt
 হোম গাইড আবার দেখুন,,ui,1,0,SettingsScreen.kt
 হোম পাতা খুলে ধাপে ধাপে দেখানো হবে,,ui,1,0,SettingsScreen.kt
+নতুন উত্তর এসেছে — দেখতে চাপুন,,ui,1,0,ForumScreens.kt
+নতুন জবাব এসেছে — দেখতে চাপুন,,ui,1,0,ForumScreens.kt
+নতুন প্রতিক্রিয়া এসেছে — দেখতে চাপুন,,ui,1,0,ForumScreens.kt
