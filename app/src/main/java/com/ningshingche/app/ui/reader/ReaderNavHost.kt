@@ -68,6 +68,7 @@ import com.ningshingche.app.data.remote.UserNotificationRecord
 import androidx.compose.ui.Alignment
 import com.ningshingche.app.ui.components.LiveNotificationCenter
 import com.ningshingche.app.ui.components.FollowController
+import com.ningshingche.app.notifications.LiveSeenStore
 import com.ningshingche.app.ui.components.LiveNotificationHost
 import com.ningshingche.app.ui.navigation.ExploreTab
 import com.ningshingche.app.ui.components.PortalDrawerContent
@@ -316,6 +317,7 @@ fun EditorialReaderApp(
             fetchUnread = { app.supabaseClient.getUnreadNotifications().getOrDefault(emptyList()) },
             markRead = { id -> app.supabaseClient.markNotificationRead(id) },
             scope = coroutineScope,
+            seenStore = LiveSeenStore(app),
             // An arrival becomes an Android tray notice at once, in front or
             // away; the periodic worker backstops a dead process.
             announceTray = { records ->
@@ -326,6 +328,10 @@ fun EditorialReaderApp(
         )
     }
     val openNotification: (UserNotificationRecord) -> Unit = { record ->
+        // Opened is seen — from a toast, a bell row or the tray alike, the
+        // notice is declared seen on this device (and read on the server)
+        // before the jump, so it never badges again.
+        record.id.takeIf { it.isNotBlank() }?.let { notificationCenter.declareSeen(it) }
         when {
             record.isForumLive || record.isForum ->
                 navController.navigate(ReaderRoute.forumThread(record.liveTargetId, record.liveSubjectId))

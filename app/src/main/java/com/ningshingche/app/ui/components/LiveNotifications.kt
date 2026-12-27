@@ -40,6 +40,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.ningshingche.app.data.remote.UserNotificationRecord
+import com.ningshingche.app.notifications.LiveSeenStore
 import com.ningshingche.app.notifications.liveNotificationText
 import com.ningshingche.app.ui.editorial.EditorialShape
 import com.ningshingche.app.ui.editorial.EditorialSpace
@@ -64,17 +65,21 @@ private const val LIVE_TOAST_VISIBLE = 3
  * The server writes a row the moment something happens; this center reads
  * the unread ones back — at once on entering, then every few seconds while
  * the app is in front of the reader, and again the moment the app returns
- * to the front. The first look is a baseline: whatever was already unseen
- * is history and waits quietly in the bell's list. Everything arriving
- * after that raises a toast, and a toast that has spent its seconds (or
- * was crossed away, or tapped) is marked read — seen is seen.
+ * to the front. Seen/unseen is kept on this device as well (LiveSeenStore):
+ * whatever was already waiting at the first look is recorded as history, so
+ * a fresh install never resurrects old notices as unread. Everything
+ * arriving after that raises a toast, and a toast that has spent its
+ * seconds (or was crossed away, or tapped) — like a bell row tapped — is
+ * declared seen here and marked read on the server: seen is seen.
  */
 class LiveNotificationCenter(
     private val fetchUnread: suspend () -> List<UserNotificationRecord>,
     private val markRead: suspend (String) -> Unit,
     private val scope: CoroutineScope,
     /** Every arrival also becomes an Android tray notice at once (063+). */
-    private val announceTray: (List<UserNotificationRecord>) -> Unit = {}
+    private val announceTray: (List<UserNotificationRecord>) -> Unit = {},
+    /** This device's seen memory (063+): what the bell may still badge. */
+    private val seenStore: LiveSeenStore
 ) {
     /** Toasts on screen or waiting their turn, oldest first. */
     var toasts by mutableStateOf<List<UserNotificationRecord>>(emptyList())
@@ -85,37 +90,72 @@ class LiveNotificationCenter(
         private set
 
     private val knownIds = mutableSetOf<String>()
-    private var baselined = false
+    private var localSeen: Set<String> = seenStore.seenIds()
+    // This session's first read primes knownIds without toasting, so a
+    // process restart never re-toasts what was already waiting.
+    private var sessionBaselined = false
     private val gate = Mutex()
 
     suspend fun refresh(inForeground: Boolean) = gate.withLock {
         val fresh = runCatching { fetchUnread() }.getOrDefault(emptyList())
-        unseen = fresh
-        val arrivals = fresh.filter { it.id.isNotBlank() && it.id !in knownIds }
-        knownIds.addAll(fresh.map { it.id })
-        if (!baselined) {
-            baselined = true
-        } else if (arrivals.isNotEmpty()) {
-            val live = arrivals.filter {
-                it.isForumLive || it.isArticleLive || it.isFollowedArticle
+        // What this device has already declared seen never badges again,
+        // whatever the server still holds unread.
+        val visible = fresh.filter { it.id.isNotBlank() && it.id !in localSeen }
+        if (!seenStore.isBaselined()) {
+            // First look on this install: everything waiting is history.
+            // Record it seen on this device, so a reinstall (or a first
+            // sign-in) starts from a clean bell, and toast nothing.
+            val ids = fresh.map { it.id }
+            localSeen = localSeen + ids
+            seenStore.markSeen(ids)
+            seenStore.setBaselined()
+            unseen = emptyList()
+            knownIds.clear()
+        } else {
+            unseen = visible
+            val arrivals = if (sessionBaselined) {
+                visible.filter { it.id !in knownIds }
+            } else {
+                emptyList()
             }
-            if (live.isNotEmpty()) {
-                // The tray sees every arrival at once, in front or away;
-                // the in-app toast joins only while the reader is looking.
-                announceTray(live)
-                if (inForeground) {
-                    toasts = toasts + live
+            knownIds.clear()
+            knownIds.addAll(visible.map { it.id })
+            if (arrivals.isNotEmpty()) {
+                val live = arrivals.filter {
+                    it.isForumLive || it.isArticleLive || it.isFollowedArticle
+                }
+                if (live.isNotEmpty()) {
+                    // The tray sees every arrival at once, in front or away;
+                    // the in-app toast joins only while the reader is looking.
+                    announceTray(live)
+                    if (inForeground) {
+                        toasts = toasts + live
+                    }
                 }
             }
         }
+        sessionBaselined = true
     }
 
-    /** A toast spent its seconds, was crossed away, or was tapped: read. */
-    fun onToastFinished(id: String) {
+    /**
+     * Declared seen — on this device at once, and on the server behind it.
+     * A toast that spent its seconds, was crossed away or tapped, and a
+     * bell row that was tapped, all land here exactly once.
+     */
+    fun declareSeen(id: String) {
+        if (id.isBlank()) return
+        if (id !in localSeen) {
+            localSeen = localSeen + id
+            seenStore.markSeen(listOf(id))
+        }
         toasts = toasts.filterNot { it.id == id }
         unseen = unseen.filterNot { it.id == id }
+        knownIds.remove(id)
         scope.launch { runCatching { markRead(id) } }
     }
+
+    /** A toast spent its seconds, was crossed away, or was tapped: seen. */
+    fun onToastFinished(id: String) = declareSeen(id)
 
     /** Tapped: the same, right now, and the record for the jump. */
     fun open(id: String): UserNotificationRecord? {
@@ -125,12 +165,15 @@ class LiveNotificationCenter(
         return record
     }
 
-    /** Signed out (or the account changed): nothing of theirs stays lit. */
+    /** Signed out (or the account changed): nothing of theirs stays lit,
+     *  and this device's seen memory starts clean for the next reader. */
     fun reset() {
         toasts = emptyList()
         unseen = emptyList()
         knownIds.clear()
-        baselined = false
+        localSeen = emptySet()
+        sessionBaselined = false
+        seenStore.clear()
     }
 }
 

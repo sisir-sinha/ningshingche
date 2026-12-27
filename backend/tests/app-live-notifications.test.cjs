@@ -13,6 +13,7 @@ const APP = path.join(__dirname, '..', '..', 'app', 'src', 'main', 'java', 'com'
 const read = (rel) => fs.readFileSync(path.join(APP, rel), 'utf8');
 
 const LIVE_UI = read('ui/components/LiveNotifications.kt');
+const SEEN_STORE = read('notifications/LiveSeenStore.kt');
 const LIVE_TEXT = read('notifications/LiveNoticeText.kt');
 const HOME = read('ui/reader/HomeScreen.kt');
 const HOST = read('ui/reader/ReaderNavHost.kt');
@@ -93,6 +94,21 @@ test('the toast is at the top, 90% wide, five in-view seconds, cross to dismiss'
   assert.match(LIVE_UI, /LIVE_BACKGROUND_MS/, 'and keeps reading, slower, while away');
   assert.match(LIVE_UI, /getUnreadNotifications|fetchUnread/, 'it reads the unread rows');
   assert.match(HOST, /LiveNotificationHost\(/, 'the host is mounted on every page');
+});
+
+test('seen and unseen are remembered on this device', () => {
+  assert.match(SEEN_STORE, /PREFS_NAME = "nsc_live_seen"/, 'a device-local store');
+  assert.match(SEEN_STORE, /fun seenIds\(/, 'it hands back the seen ids');
+  assert.match(SEEN_STORE, /fun markSeen\(/, 'and records new ones');
+  assert.match(SEEN_STORE, /fun isBaselined\(/, 'and whether the first baseline happened');
+  assert.match(SEEN_STORE, /fun setBaselined\(/, 'persisted, so a reinstall starts clean');
+  assert.match(LIVE_UI, /it\.id !in localSeen/, 'the bell only badges what this device has not seen');
+  assert.match(LIVE_UI, /seenStore\.markSeen\(ids\)/, 'the first baseline is recorded as history');
+  assert.match(LIVE_UI, /sessionBaselined/, 'a restart primes without re-toasting the waiting');
+  assert.match(LIVE_UI, /fun declareSeen\(/, 'one declare-seen path for toast and bell alike');
+  assert.match(LIVE_UI, /seenStore\.markSeen\(listOf\(id\)\)/, 'declaring persists on the device');
+  assert.match(HOST, /LiveSeenStore\(app\)/, 'the host builds the store');
+  assert.match(HOST, /notificationCenter\.declareSeen\(it\)/, 'opening a notice declares it seen');
 });
 
 test('a toast that spends its time, is crossed or is tapped becomes read', () => {
