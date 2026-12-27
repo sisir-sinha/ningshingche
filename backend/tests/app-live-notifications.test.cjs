@@ -79,7 +79,12 @@ test('the unread channel reads back, fail-open', () => {
 
 test('the toast is at the top, 90% wide, five in-view seconds, cross to dismiss', () => {
   assert.match(LIVE_UI, /fillMaxWidth\(0\.9f\)/, '90% of the width');
-  assert.match(LIVE_UI, /TopCenter|statusBarsPadding/, 'anchored at the top');
+  assert.match(LIVE_UI, /padding\(top = 32\.dp\)/, 'placed 32dp from the top');
+  assert.ok(!/inverseSurface/.test(LIVE_UI), 'no fixed inverse colours: the toast follows the user theme');
+  assert.match(LIVE_UI, /colorScheme\.surface/, 'its ground is the theme surface (dark in dark theme)');
+  assert.match(LIVE_UI, /testTag\("live_toast_see"\)/, 'a See button stands on the toast');
+  assert.match(LIVE_UI, /tNow\("দেখুন"\)/, 'named in the reader language');
+  assert.match(LIVE_UI, /TextButton\(\s*\n\s*onClick = onOpen,/, 'and it routes like a tap');
   assert.match(LIVE_UI, /LIVE_TOAST_MS = 5_000/, 'five seconds');
   assert.match(LIVE_UI, /resumedNow\.value/, 'the five seconds count only while in view');
   assert.match(LIVE_UI, /Icons\.Default\.Close/, 'a small cross dismisses');

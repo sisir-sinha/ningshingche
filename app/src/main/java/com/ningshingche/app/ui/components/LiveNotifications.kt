@@ -8,7 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -17,6 +18,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -182,8 +184,7 @@ fun LiveNotificationHost(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .statusBarsPadding()
-            .padding(top = EditorialSpace.sm),
+            .padding(top = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(EditorialSpace.xs)
     ) {
@@ -242,7 +243,8 @@ private fun LiveToastCard(
     Surface(
         onClick = onOpen,
         shape = RoundedCornerShape(EditorialShape.thumb),
-        color = MaterialTheme.colorScheme.inverseSurface,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         shadowElevation = 6.dp,
         modifier = Modifier
             .fillMaxWidth(0.9f)
@@ -254,8 +256,8 @@ private fun LiveToastCard(
             modifier = Modifier.padding(
                 start = EditorialSpace.md,
                 end = EditorialSpace.xs,
-                top = EditorialSpace.xs,
-                bottom = EditorialSpace.xs
+                top = EditorialSpace.sm,
+                bottom = EditorialSpace.sm
             )
         ) {
             Text(
@@ -263,11 +265,27 @@ private fun LiveToastCard(
                 fontFamily = Kalpurush,
                 fontSize = textSize(13.5),
                 lineHeight = leading(13.5),
-                color = MaterialTheme.colorScheme.inverseOnSurface,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
+            TextButton(
+                onClick = onOpen,
+                contentPadding = PaddingValues(
+                    horizontal = EditorialSpace.sm,
+                    vertical = EditorialSpace.xxs
+                ),
+                modifier = Modifier.testTag("live_toast_see")
+            ) {
+                Text(
+                    text = tNow("দেখুন"),
+                    fontFamily = Kalpurush,
+                    fontSize = textSize(13),
+                    lineHeight = leading(13),
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
             IconButton(
                 onClick = { leaving = true },
                 modifier = Modifier
@@ -277,7 +295,7 @@ private fun LiveToastCard(
                 Icon(
                     Icons.Default.Close,
                     contentDescription = tNow("বন্ধ করুন"),
-                    tint = MaterialTheme.colorScheme.inverseOnSurface,
+                    tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(16.dp)
                 )
             }
