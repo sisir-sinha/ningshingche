@@ -115,3 +115,38 @@ test('the dashboard speaks and opens followed-article notices', () => {
   assert.match(HOST, /onOpenArticleById = \{ id -> navController\.navigate\(ReaderRoute\.article\(id\)\) \}/,
     'wired in both dashboard destinations');
 });
+
+test('circular user profiles carry the tiny border everywhere', () => {
+  const bordered = (rel, needle) => {
+    const src = read(rel);
+    assert.ok(src.includes(needle), `${rel} lost its avatar border (${needle})`);
+  };
+  bordered('ui/screens/PublicProfileScreen.kt', '.border(1.5.dp, tokens.accent.copy(alpha = 0.4f), CircleShape)');
+  bordered('ui/screens/ForumScreens.kt', '.border(1.5.dp, tokens.accent.copy(alpha = 0.4f), CircleShape)');
+  bordered('ui/screens/ContributorScreen.kt', '.border(1.5.dp, tokens.accent.copy(alpha = 0.4f), CircleShape)');
+  bordered('ui/screens/ExploreScreen.kt', '.border(1.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f), CircleShape)');
+  bordered('ui/screens/PortalPages.kt', '.border(1.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f), CircleShape)');
+  bordered('ui/screens/UserDashboardScreen.kt', 'Modifier.size(64.dp).border(1.5.dp');
+  bordered('ui/screens/UserProfileScreen.kt', 'Modifier.size(96.dp).border(1.5.dp');
+  bordered('ui/components/RegisterForm.kt', '.border(1.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f), CircleShape)');
+  bordered('ui/editorial/EditorialComponents.kt', 'Modifier.size(56.dp).border(1.5.dp');
+  assert.match(read('ui/screens/SettingsScreen.kt'), /border = BorderStroke\(1\.5\.dp, MaterialTheme\.colorScheme\.outline\)/,
+    'the settings header avatar lost its border');
+});
+
+test('the follower counter shows on profile surfaces', () => {
+  assert.match(CLIENT, /suspend fun getFollowerCount/, 'no count query exists');
+  assert.match(CLIENT, /count=exact/, 'the count is not exact');
+  assert.match(CLIENT, /Content-Range/, 'the total is not read from the header');
+  assert.match(PROFILE, /public_profile_followers/, 'the public profile hides the counter');
+  assert.match(PROFILE, /loadFollowerCount/, 'the public profile never loads it');
+  assert.match(AUTHOR, /author_followers/, 'the writer page hides the counter');
+  assert.match(HOST, /getFollowerCount\("user"/, 'no user count is wired');
+  assert.match(HOST, /getFollowerCount\("author"/, 'no author count is wired');
+  const dash = read('ui/screens/UserDashboardScreen.kt');
+  assert.match(dash, /dashboard_followers/, 'the dashboard hides the counter');
+  const own = read('ui/screens/UserProfileScreen.kt');
+  assert.match(own, /profile_followers/, 'the own-profile screen hides the counter');
+  const vm = read('ui/viewmodel/ReaderWorkspaceViewModel.kt');
+  assert.match(vm, /suspend fun followerCount/, 'the workspace view model exposes no count');
+});

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -366,7 +367,8 @@ private fun ContributorCard(
                     modifier = Modifier
                         .size(62.dp)
                         .clip(CircleShape)
-                        .background(tokens.surfaceSunken),
+                        .background(tokens.surfaceSunken)
+                        .border(1.5.dp, tokens.accent.copy(alpha = 0.4f), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     if (contributor.avatarUrl.isNotBlank()) {
@@ -563,7 +565,8 @@ internal fun ContributorMiniRow(
             modifier = Modifier
                 .size(48.dp)
                 .clip(CircleShape)
-                .background(tokens.surfaceSunken),
+                .background(tokens.surfaceSunken)
+                .border(1.5.dp, tokens.accent.copy(alpha = 0.4f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
             if (contributor.avatarUrl.isNotBlank()) {

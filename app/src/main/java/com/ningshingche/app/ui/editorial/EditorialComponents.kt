@@ -1054,7 +1054,7 @@ fun AuthorChip(author: AuthorRef, onClick: () -> Unit) {
             EditorialImage(
                 url = author.imageUrl,
                 contentDescription = author.name,
-                modifier = Modifier.size(56.dp),
+                modifier = Modifier.size(56.dp).border(1.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f), CircleShape),
                 shape = CircleShape
             )
             Spacer(Modifier.height(8.dp))

@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.ThumbDown
 import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -33,6 +34,7 @@ import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Stars
 import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.WorkOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -129,7 +131,8 @@ fun PublicProfileScreen(
     blockUser: (suspend (String) -> Result<Boolean>)? = null,
     /** This reader is followed by the viewer (063); null toggle hides it. */
     following: Boolean = false,
-    onToggleFollow: (() -> Unit)? = null
+    onToggleFollow: (() -> Unit)? = null,
+    loadFollowerCount: suspend (String) -> Result<Int> = { Result.failure(PortalError.NotFound) }
 ) {
     var showReport by remember(userId) { mutableStateOf(false) }
     var profile by remember(userId) { mutableStateOf<PublicProfile?>(null) }
@@ -143,6 +146,7 @@ fun PublicProfileScreen(
     val player = LocalMusicController.current
 
     var totals by remember(userId) { mutableStateOf(ProfileTotals()) }
+    var followerCount by remember(userId) { mutableStateOf<Int?>(null) }
     // One page per kind, kept apart so switching tabs does not throw away a page
     // the reader has already paid for.
     var pages by remember(userId) { mutableStateOf(mapOf<String, Paged<ProfileItem>>()) }
@@ -156,6 +160,7 @@ fun PublicProfileScreen(
         loadProfile(userId)
             .onSuccess { profile = it }
             .onFailure { error = it.message ?: tNow("প্রোফাইল লোড হয়নি।") }
+        loadFollowerCount(userId).onSuccess { followerCount = it }
         loading = false
     }
 
@@ -303,7 +308,8 @@ fun PublicProfileScreen(
                                 person,
                                 following = following,
                                 onToggleFollow = onToggleFollow,
-                                onReport = if (reportUser != null) ({ showReport = true }) else null
+                                onReport = if (reportUser != null) ({ showReport = true }) else null,
+                                followerCount = followerCount
                             )
                         }
 
@@ -746,7 +752,8 @@ private fun ProfileHeader(
     profile: PublicProfile,
     following: Boolean = false,
     onToggleFollow: (() -> Unit)? = null,
-    onReport: (() -> Unit)? = null
+    onReport: (() -> Unit)? = null,
+    followerCount: Int? = null
 ) {
     val tokens = LocalEditorialTokens.current
     Surface(
@@ -765,7 +772,8 @@ private fun ProfileHeader(
                 modifier = Modifier
                     .size(88.dp)
                     .clip(CircleShape)
-                    .background(tokens.surfaceSunken),
+                    .background(tokens.surfaceSunken)
+                    .border(1.5.dp, tokens.accent.copy(alpha = 0.4f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 if (profile.avatarUrl.isNotBlank()) {
@@ -818,6 +826,16 @@ private fun ProfileHeader(
                     text = profile.shortAddress,
                     muted = false,
                     testTag = "public_profile_address"
+                )
+            }
+
+            if (followerCount != null) {
+                Spacer(Modifier.height(2.dp))
+                ProfileDetailLine(
+                    icon = Icons.Default.People,
+                    text = tNow("{1} অনুসারী", toBengaliNumeral(followerCount)),
+                    muted = false,
+                    testTag = "public_profile_followers"
                 )
             }
 

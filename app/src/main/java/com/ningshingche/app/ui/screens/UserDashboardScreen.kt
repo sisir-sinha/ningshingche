@@ -42,6 +42,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -211,6 +212,10 @@ fun UserDashboardScreen(
     onDashboardTutorialFinished: () -> Unit = {}
 ) {
     val user by viewModel.currentUser.collectAsStateWithLifecycle()
+    var followerCount by remember(user?.id) { mutableStateOf<Int?>(null) }
+    LaunchedEffect(user?.id) {
+        followerCount = user?.id?.let { viewModel.followerCount("user", it) }
+    }
     val articles by viewModel.articles.collectAsStateWithLifecycle()
     val tracks by viewModel.tracks.collectAsStateWithLifecycle()
     val comments by viewModel.comments.collectAsStateWithLifecycle()
@@ -499,6 +504,7 @@ fun UserDashboardScreen(
                 when (page) {
                     TAB_HOME -> HomePane(
                         user = user,
+                        followerCount = followerCount,
                         metrics = metrics,
                         loading = loading,
                         contributorScore = contributorScore,
@@ -886,6 +892,7 @@ private fun ArticleAnalyticsList(
 @Composable
 private fun HomePane(
     user: UserProfile?,
+    followerCount: Int? = null,
     metrics: ReaderMetrics,
     loading: Boolean,
     contributorScore: ContributorScore?,
@@ -914,7 +921,7 @@ private fun HomePane(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Box(Modifier.spotlightAnchor("profile", guideTargets, guideActive)) {
-            UserInfoCard(user = user, onEditProfile = onEditProfile)
+            UserInfoCard(user = user, onEditProfile = onEditProfile, followerCount = followerCount)
         }
         if (user?.isProfileComplete != true) {
             Surface(
@@ -1779,7 +1786,8 @@ private fun ChatBubble(item: AdminMessageRecord, onOpenImage: (String) -> Unit) 
 @Composable
 private fun UserInfoCard(
     user: UserProfile?,
-    onEditProfile: () -> Unit
+    onEditProfile: () -> Unit,
+    followerCount: Int? = null
 ) {
     val name = user?.composedFullName().orEmpty().ifBlank { tNow("পাঠক") }
     val designation = user?.designation.orEmpty().ifBlank { "—" }
@@ -1796,7 +1804,7 @@ private fun UserInfoCard(
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Surface(shape = CircleShape, modifier = Modifier.size(64.dp)) {
+            Surface(shape = CircleShape, modifier = Modifier.size(64.dp).border(1.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f), CircleShape)) {
                 if (!user?.avatarUrl.isNullOrBlank()) {
                     AsyncImage(
                         model = user?.avatarUrl,
@@ -1819,6 +1827,16 @@ private fun UserInfoCard(
                     lineHeight = leading(13),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if (followerCount != null) {
+                    Text(
+                        text = tNow("{1} অনুসারী", toBengaliNumeral(followerCount)),
+                        fontFamily = Kalpurush,
+                        fontSize = textSize(12),
+                        lineHeight = leading(12),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.testTag("dashboard_followers")
+                    )
+                }
             }
             IconButton(
                 onClick = onEditProfile,

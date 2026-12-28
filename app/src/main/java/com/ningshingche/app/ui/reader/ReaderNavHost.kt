@@ -915,7 +915,8 @@ fun EditorialReaderApp(
                     onBackClick = { navController.popBackStack() },
                     onArticleClick = { navController.navigate(ReaderRoute.article(it)) },
                     following = authorId in followController.followingAuthors,
-                    onToggleFollow = { toggleAuthorFollow(authorId) }
+                    onToggleFollow = { toggleAuthorFollow(authorId) },
+                    loadFollowerCount = { id -> app.supabaseClient.getFollowerCount("author", id) }
                 )
             }
 
@@ -1035,6 +1036,7 @@ fun EditorialReaderApp(
                     loadPage = { userId, kind, offset ->
                         app.portalRepository.profilePage(userId, kind, offset = offset)
                     },
+                    loadFollowerCount = { userId -> app.supabaseClient.getFollowerCount("user", userId) },
                     onBackClick = { navController.popBackStack() },
                     onArticleClick = { articleId -> navController.navigate(ReaderRoute.article(articleId)) },
                     following = entry.arguments?.getString("userId").orEmpty() in followController.followingUsers,

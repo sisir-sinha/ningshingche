@@ -1312,3 +1312,4 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 নাম বা ইমেইলটি ভুয়া বলে মনে হচ্ছে। সঠিক নাম ও আসল ইমেইল ঠিকানা দিন।,,ui,1,0,EmailAuth.kt
 এই ইমেইল ঠিকানাটি সঠিক মনে হচ্ছে না। আসল ইমেইল ঠিকানা দিন।,,ui,1,0,RegisterForm.kt
 সঠিক নাম লিখুন। শুধু অক্ষর ব্যবহার করুন — এলোমেলো নাম বা ইমেইলের মতো অংশ চলবে না।,,ui,1,0,RegisterForm.kt
+{1} অনুসারী,,ui,4,1,"ListScreens.kt, PublicProfileScreen.kt, UserDashboardScreen.kt, UserProfileScreen.kt"

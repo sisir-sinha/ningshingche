@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -62,6 +63,7 @@ import com.ningshingche.app.ui.theme.Kalpurush
 import com.ningshingche.app.ui.viewmodel.ReaderMetrics
 import com.ningshingche.app.ui.viewmodel.ReaderWorkspaceViewModel
 import com.ningshingche.app.ui.i18n.t
+import com.ningshingche.app.ui.i18n.tNow
 
 /**
  * The reader's own view count, at the top of প্রোফাইল.
@@ -158,6 +160,10 @@ fun UserProfileScreen(
 ) {
     val context = LocalContext.current
     val user by viewModel.currentUser.collectAsStateWithLifecycle()
+    var followerCount by remember(user?.id) { mutableStateOf<Int?>(null) }
+    LaunchedEffect(user?.id) {
+        followerCount = user?.id?.let { viewModel.followerCount("user", it) }
+    }
     val saving by viewModel.isSaving.collectAsStateWithLifecycle()
     val uploading by viewModel.avatarUploading.collectAsStateWithLifecycle()
     val message by viewModel.message.collectAsStateWithLifecycle()
@@ -248,7 +254,7 @@ fun UserProfileScreen(
             }
 
             Box(contentAlignment = Alignment.BottomEnd) {
-                Surface(shape = CircleShape, modifier = Modifier.size(96.dp)) {
+                Surface(shape = CircleShape, modifier = Modifier.size(96.dp).border(1.5.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.7f), CircleShape)) {
                     if (signedIn.avatarUrl.isNotBlank()) {
                         AsyncImage(
                             model = signedIn.avatarUrl,
@@ -274,6 +280,18 @@ fun UserProfileScreen(
                 }
             }
             Text(t("প্রোফাইল ছবি (ImgBB)"), fontFamily = Kalpurush, fontSize = textSize(12), lineHeight = leading(12), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (followerCount != null) {
+                Text(
+                    text = tNow("{1} অনুসারী", toBengaliNumeral(followerCount)),
+                    fontFamily = Kalpurush,
+                    fontSize = textSize(13),
+                    lineHeight = leading(13),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .padding(top = 4.dp)
+                        .testTag("profile_followers")
+                )
+            }
 
             ProfileViewsCard(metrics)
 

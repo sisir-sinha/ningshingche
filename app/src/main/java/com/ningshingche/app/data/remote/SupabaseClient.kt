@@ -964,6 +964,37 @@ class SupabaseClient(
         }
     }
 
+    /** How many readers follow this target (063): the exact PostgREST count. */
+    suspend fun getFollowerCount(targetType: String, targetId: String): Result<Int> =
+        withContext(Dispatchers.IO) {
+            val token = authToken
+            if (!GoogleAuthMapper.isSupabaseJwt(token) || token == null || targetType.isBlank() || targetId.isBlank()) {
+                return@withContext Result.failure(IllegalStateException("signed_out"))
+            }
+            try {
+                val type = java.net.URLEncoder.encode(targetType, "UTF-8")
+                val id = java.net.URLEncoder.encode(targetId, "UTF-8")
+                val url = "${SupabaseConfig.restBaseUrl}/user_follows?select=follower_id" +
+                    "&target_type=eq.$type&target_id=eq.$id&limit=1"
+                val request = createUserAuthedRequestBuilder(url, token)
+                    .addHeader("Prefer", "count=exact")
+                    .get()
+                    .build()
+                val response = httpClient.newCall(request).execute()
+                val successful = response.isSuccessful
+                val range = response.header("Content-Range").orEmpty()
+                response.close()
+                val total = range.substringAfter('/').trim().toIntOrNull()
+                if (successful && total != null) {
+                    Result.success(total)
+                } else {
+                    Result.failure(IOException("follower count failed"))
+                }
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
+
     /** Follow a reader or an editorial author (063). Already-following is success. */
     suspend fun followTarget(targetType: String, targetId: String): Result<Boolean> =
         withContext(Dispatchers.IO) {

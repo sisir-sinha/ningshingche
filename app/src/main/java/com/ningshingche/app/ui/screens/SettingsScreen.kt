@@ -333,6 +333,7 @@ fun SettingsScreen(
                                     Surface(
                                         shape = CircleShape,
                                         color = MaterialTheme.colorScheme.primaryContainer,
+                                        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outline),
                                         modifier = Modifier.size(52.dp)
                                     ) {
                                         if (signedIn.avatarUrl.isNotBlank()) {

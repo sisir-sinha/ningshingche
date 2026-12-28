@@ -134,6 +134,10 @@ class ReaderWorkspaceViewModel(
 
     val currentUser: StateFlow<UserProfile?> = googleAuthRepository.currentUser
 
+    /** Followers of a user/author target (063), or null when it cannot be read. */
+    suspend fun followerCount(targetType: String, targetId: String): Int? =
+        supabaseClient.getFollowerCount(targetType, targetId).getOrNull()
+
     private val _articles = MutableStateFlow<List<SubmittedBlogRecord>>(emptyList())
     val articles: StateFlow<List<SubmittedBlogRecord>> = _articles.asStateFlow()
 

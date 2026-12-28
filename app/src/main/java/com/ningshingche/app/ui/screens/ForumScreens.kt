@@ -45,6 +45,7 @@ import com.ningshingche.app.ui.components.SpotlightTutorialOverlay
 import com.ningshingche.app.ui.components.SpotlightTutorialStep
 import com.ningshingche.app.ui.components.spotlightAnchor
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -3903,7 +3904,8 @@ private fun ForumAvatar(url: String, name: String, size: Int) {
         modifier = Modifier
             .size(size.dp)
             .clip(CircleShape)
-            .background(tokens.surfaceSunken),
+            .background(tokens.surfaceSunken)
+            .border(1.5.dp, tokens.accent.copy(alpha = 0.4f), CircleShape),
         contentAlignment = Alignment.Center
     ) {
         if (url.isNotBlank()) {

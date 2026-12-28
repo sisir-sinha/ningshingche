@@ -582,10 +582,15 @@ fun AuthorScreen(
     modifier: Modifier = Modifier,
     /** This writer is followed (063); a null toggle hides the button. */
     following: Boolean = false,
-    onToggleFollow: (() -> Unit)? = null
+    onToggleFollow: (() -> Unit)? = null,
+    loadFollowerCount: suspend (String) -> Result<Int> = { Result.failure(IllegalStateException("no loader")) }
 ) {
     val state by viewModel.state.collectAsState()
     val author by viewModel.author.collectAsState()
+    var followerCount by remember(author.id) { mutableStateOf<Int?>(null) }
+    LaunchedEffect(author.id) {
+        loadFollowerCount(author.id).onSuccess { followerCount = it }
+    }
 
     Scaffold(
         modifier = modifier,
@@ -715,6 +720,17 @@ private fun AuthorHeader(
                             textAlign = TextAlign.Center
                         )
                     }
+                }
+
+                if (followerCount != null) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = tNow("{1} অনুসারী", toBengaliNumeral(followerCount)),
+                        style = EditorialType.Caption,
+                        color = tokens.inkMuted,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.testTag("author_followers")
+                    )
                 }
 
                 if (onToggleFollow != null) {
