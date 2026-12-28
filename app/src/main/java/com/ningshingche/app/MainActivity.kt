@@ -21,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ningshingche.app.data.model.AppThemeMode
 import com.ningshingche.app.ui.editorial.EditorialPalettes
 import com.ningshingche.app.data.model.ReaderPreferences
+import com.ningshingche.app.notifications.PushMessagingService
 import com.ningshingche.app.notifications.routeFromLaunchIntent
 import com.ningshingche.app.ui.editorial.EditorialTheme
 import com.ningshingche.app.ui.i18n.LocalTranslations
@@ -171,6 +172,16 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         (application as? NinghsingCheApp)?.appTimeTracker?.onForeground()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        PushMessagingService.appResumed = true
+    }
+
+    override fun onPause() {
+        PushMessagingService.appResumed = false
+        super.onPause()
     }
 
     override fun onStop() {

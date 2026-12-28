@@ -35,6 +35,14 @@ class LiveSeenStore(context: Context) {
         prefs.edit().putBoolean(KEY_BASELINED, true).apply()
     }
 
+    /** Whose seen memory this is, so a returning account keeps it across
+     *  restarts while a different account starts clean. */
+    fun accountId(): String = prefs.getString(KEY_ACCOUNT, "").orEmpty()
+
+    fun setAccountId(id: String?) {
+        prefs.edit().putString(KEY_ACCOUNT, id.orEmpty()).apply()
+    }
+
     /** Another account on this device: nothing of the last one carries over. */
     fun clear() {
         prefs.edit().clear().apply()
@@ -44,6 +52,7 @@ class LiveSeenStore(context: Context) {
         const val PREFS_NAME = "nsc_live_seen"
         const val KEY_IDS = "seen_ids"
         const val KEY_BASELINED = "baselined"
+        const val KEY_ACCOUNT = "account_id"
         const val MAX_IDS = 800
     }
 }

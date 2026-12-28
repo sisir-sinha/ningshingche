@@ -1012,6 +1012,53 @@ class SupabaseClient(
             }
         }
 
+    /** Register this device's FCM token for the signed-in reader (065). */
+    suspend fun registerDeviceToken(token: String): Result<Boolean> =
+        withContext(Dispatchers.IO) {
+            val jwt = authToken
+            val me = _currentUser.value?.id.orEmpty()
+            if (!GoogleAuthMapper.isSupabaseJwt(jwt) || jwt == null || me.isBlank() || token.isBlank()) {
+                return@withContext Result.success(false)
+            }
+            try {
+                val payload = JSONObject()
+                    .put("user_id", me)
+                    .put("token", token)
+                    .put("platform", "android")
+                    .toString()
+                val request = createUserAuthedRequestBuilder(
+                    "${SupabaseConfig.restBaseUrl}/device_tokens", jwt
+                )
+                    .addHeader("Prefer", "resolution=ignore-duplicates,return=minimal")
+                    .post(payload.toRequestBody(jsonMediaType))
+                    .build()
+                val response = httpClient.newCall(request).execute()
+                response.close()
+                Result.success(response.isSuccessful || response.code == 409)
+            } catch (_: Exception) {
+                Result.success(false)
+            }
+        }
+
+    /** Remove this device's FCM token (sign-out): pushes stop following it. */
+    suspend fun unregisterDeviceToken(token: String): Result<Boolean> =
+        withContext(Dispatchers.IO) {
+            val jwt = authToken
+            if (!GoogleAuthMapper.isSupabaseJwt(jwt) || jwt == null || token.isBlank()) {
+                return@withContext Result.success(false)
+            }
+            try {
+                val encoded = java.net.URLEncoder.encode(token, "UTF-8")
+                val url = "${SupabaseConfig.restBaseUrl}/device_tokens?token=eq.$encoded"
+                val request = createUserAuthedRequestBuilder(url, jwt).delete().build()
+                val response = httpClient.newCall(request).execute()
+                response.close()
+                Result.success(response.isSuccessful)
+            } catch (_: Exception) {
+                Result.success(false)
+            }
+        }
+
     suspend fun markNotificationRead(id: String): Result<Boolean> = withContext(Dispatchers.IO) {
         val token = authToken
         if (!GoogleAuthMapper.isSupabaseJwt(token) || token == null || id.isBlank()) {

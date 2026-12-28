@@ -69,6 +69,7 @@ import androidx.compose.ui.Alignment
 import com.ningshingche.app.ui.components.LiveNotificationCenter
 import com.ningshingche.app.ui.components.FollowController
 import com.ningshingche.app.notifications.LiveSeenStore
+import com.ningshingche.app.notifications.PushRegistrar
 import com.ningshingche.app.ui.components.LiveNotificationHost
 import com.ningshingche.app.ui.navigation.ExploreTab
 import com.ningshingche.app.ui.components.PortalDrawerContent
@@ -312,12 +313,13 @@ fun EditorialReaderApp(
     // The live channel (060+): one reader's notices, toasted as they land
     // and listed behind the home bell. A different account (or signing
     // out) resets it, so nobody else's notices are ever lit.
+    val liveSeenStore = remember { LiveSeenStore(app) }
     val notificationCenter = remember {
         LiveNotificationCenter(
             fetchUnread = { app.supabaseClient.getUnreadNotifications().getOrDefault(emptyList()) },
             markRead = { id -> app.supabaseClient.markNotificationRead(id) },
             scope = coroutineScope,
-            seenStore = LiveSeenStore(app),
+            seenStore = liveSeenStore,
             // An arrival becomes an Android tray notice at once, in front or
             // away; the periodic worker backstops a dead process.
             announceTray = { records ->
@@ -366,8 +368,21 @@ fun EditorialReaderApp(
     LaunchedEffect(currentUser?.id) {
         val uid = currentUser?.id
         if (uid != lastAccountId) {
-            notificationCenter.reset()
+            // The same account returning after a restart keeps this
+            // device's seen memory; a different account (or signing out)
+            // starts clean. Without this, every cold start would wipe
+            // the local seen store and re-baseline the bell away.
+            val returning = !uid.isNullOrBlank() && uid == liveSeenStore.accountId()
+            if (!returning) notificationCenter.reset()
+            liveSeenStore.setAccountId(uid)
             followController.setAccount(uid)
+            // Push follows the account: signing in registers this device
+            // for FCM, signing out removes the device's row again.
+            if (!uid.isNullOrBlank()) {
+                runCatching { PushRegistrar.registerCurrent(app, app.supabaseClient) }
+            } else {
+                runCatching { PushRegistrar.unregisterStored(app, app.supabaseClient) }
+            }
             lastAccountId = uid
         }
     }

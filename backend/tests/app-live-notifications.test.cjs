@@ -107,7 +107,9 @@ test('seen and unseen are remembered on this device', () => {
   assert.match(LIVE_UI, /sessionBaselined/, 'a restart primes without re-toasting the waiting');
   assert.match(LIVE_UI, /fun declareSeen\(/, 'one declare-seen path for toast and bell alike');
   assert.match(LIVE_UI, /seenStore\.markSeen\(listOf\(id\)\)/, 'declaring persists on the device');
+  assert.match(SEEN_STORE, /fun accountId\(/, 'the store knows whose memory it holds');
   assert.match(HOST, /LiveSeenStore\(app\)/, 'the host builds the store');
+  assert.match(HOST, /uid == liveSeenStore\.accountId\(\)/, 'a returning account keeps its seen memory across restarts');
   assert.match(HOST, /notificationCenter\.declareSeen\(it\)/, 'opening a notice declares it seen');
 });
 
