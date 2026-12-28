@@ -87,6 +87,9 @@ import com.ningshingche.app.ui.screens.NewBookScreen
 import com.ningshingche.app.data.music.MusicShelfKind
 import com.ningshingche.app.ui.screens.PdfArchiveScreen
 import com.ningshingche.app.ui.screens.ContributorScreen
+import com.ningshingche.app.ui.screens.ChessGameScreen
+import com.ningshingche.app.ui.screens.GamesScreen
+import com.ningshingche.app.ui.screens.PuzzleGameScreen
 import com.ningshingche.app.ui.screens.PublicProfileScreen
 import com.ningshingche.app.ui.screens.PdfViewerScreen
 import com.ningshingche.app.ui.screens.SettingsScreen
@@ -176,6 +179,10 @@ object ReaderRoute {
     const val ForumNewPattern = "forum_new?room={room}"
     // সেরা অবদানকারী — the monthly board, for signed-in readers.
     const val Contributors = "contributors"
+    // খেলা — offline Canvas games (hub, sliding puzzle, chess).
+    const val Games = "games"
+    const val PuzzleGame = "games/puzzle"
+    const val ChessGame = "games/chess"
 
     /**
      * A user id is already URL-safe, so it goes in unescaped: a percent-encoded
@@ -1350,6 +1357,24 @@ fun EditorialReaderApp(
                     followingUserIds = followController.followingUsers,
                     onToggleUserFollow = toggleUserFollow
                 )
+            }
+
+            // খেলা — offline Canvas games. The hub cards open the sliding
+            // puzzle and chess; back returns to the hub, then the drawer.
+            composable(ReaderRoute.Games, enterTransition = navEnter, exitTransition = navExit, popEnterTransition = navPopEnter, popExitTransition = navPopExit) {
+                GamesScreen(
+                    onBackClick = { navController.popBackStack() },
+                    onOpenPuzzle = { navController.navigate(ReaderRoute.PuzzleGame) },
+                    onOpenChess = { navController.navigate(ReaderRoute.ChessGame) }
+                )
+            }
+
+            composable(ReaderRoute.PuzzleGame, enterTransition = navEnter, exitTransition = navExit, popEnterTransition = navPopEnter, popExitTransition = navPopExit) {
+                PuzzleGameScreen(onBackClick = { navController.popBackStack() })
+            }
+
+            composable(ReaderRoute.ChessGame, enterTransition = navEnter, exitTransition = navExit, popEnterTransition = navPopEnter, popExitTransition = navPopExit) {
+                ChessGameScreen(onBackClick = { navController.popBackStack() })
             }
 
             // About Screen

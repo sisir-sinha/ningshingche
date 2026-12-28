@@ -193,6 +193,9 @@ fun PortalDrawerContent(
             DrawerRow(tNow("ফোরাম"), Icons.Default.Forum, currentRoute == Screen.Forum.route) {
                 onCloseDrawer(); onNavigate(Screen.Forum.route)
             }
+            DrawerRow(tNow("খেলা"), Icons.Default.EmojiEvents, currentRoute.startsWith(Screen.Games.route)) {
+                onCloseDrawer(); onNavigate(Screen.Games.route)
+            }
 
             DrawerDivider()
 

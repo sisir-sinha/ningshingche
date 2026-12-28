@@ -41,6 +41,10 @@ sealed class Screen(val route: String) {
     /** The reader forum: rooms, threads and replies (migration 029). */
     data object Forum : Screen("forum")
     data object Contributors : Screen("contributors")
+    /** Offline Canvas mini-games: hub, sliding puzzle, chess. */
+    data object Games : Screen("games")
+    data object PuzzleGame : Screen("games/puzzle")
+    data object ChessGame : Screen("games/chess")
     data object AuthorsDirectory : Screen("authors_directory")
 
     /** `explore?tab=<key>`; `route` (no argument) opens the first tab. */
