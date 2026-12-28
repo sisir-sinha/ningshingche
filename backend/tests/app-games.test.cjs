@@ -209,3 +209,17 @@ test('the four new games have routes, destinations and drawer reach', () => {
   assert.match(HOST, /onOpenNumbers =/, 'the hub numbers callback is wired by its real name');
   assert.match(HOST, /onOpenQuiz =/, 'the hub quiz callback is wired by its real name');
 });
+
+test('hsl palettes stay inside the 0..1 range Color requires', () => {
+  // Regression guard: percent-style saturation/lightness (55f) pushed
+  // the RGB components outside [0,1] and Color threw during the games
+  // page's first draw — the crash on tapping Game in the drawer.
+  for (const [name, src] of [['hub', HUB], ['puzzle', PUZZLE_UI], ['numbers', NUMBERS_UI]]) {
+    for (const m of src.matchAll(/Color\.hsl\(([^)]*)\)/g)) {
+      const args = m[1].split(',').slice(1).join(',');
+      for (const lit of args.matchAll(/(\d+(?:\.\d+)?)f/g)) {
+        assert.ok(parseFloat(lit[1]) <= 1, `${name}: Color.hsl(${m[1]}) leaves the 0..1 range`);
+      }
+    }
+  }
+});

@@ -364,9 +364,9 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPuzzleTile(
     paint: Paint
 ) {
     val hue = (home * 47f) % 360f
-    val base = Color.hsl(hue, if (atHome) 52f else 34f, if (atHome) 54f else 48f)
-    val light = Color.hsl(hue, if (atHome) 58f else 40f, if (atHome) 68f else 62f)
-    val dark = Color.hsl(hue, if (atHome) 55f else 38f, if (atHome) 38f else 34f)
+    val base = Color.hsl(hue, if (atHome) 0.52f else 0.34f, if (atHome) 0.54f else 0.48f)
+    val light = Color.hsl(hue, if (atHome) 0.58f else 0.40f, if (atHome) 0.68f else 0.62f)
+    val dark = Color.hsl(hue, if (atHome) 0.55f else 0.38f, if (atHome) 0.38f else 0.34f)
 
     // Soft drop shadow (fake, offset — much cheaper than a shadow layer).
     drawRoundRect(

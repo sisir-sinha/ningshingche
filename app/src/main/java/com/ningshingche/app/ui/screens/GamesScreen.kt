@@ -213,7 +213,7 @@ fun GamesScreen(
                                         val w = cell - gap * 2
                                         val h = cell - gap * 2
                                         drawRoundRect(
-                                            color = Color.hsl(hues[i], 55f, 52f),
+                                            color = Color.hsl(hues[i], 0.55f, 0.52f),
                                             topLeft = Offset(left, top + h * 0.05f),
                                             size = Size(w, h),
                                             cornerRadius = CornerRadius(cell * 0.18f, cell * 0.18f)
@@ -235,7 +235,7 @@ fun GamesScreen(
                                         val r = i / 3
                                         val c = i % 3
                                         drawRoundRect(
-                                            color = Color.hsl(hues[i], 55f, 52f),
+                                            color = Color.hsl(hues[i], 0.55f, 0.52f),
                                             topLeft = Offset(c * cell + gap, r * cell + gap),
                                             size = Size(cell - gap * 2, cell - gap * 2),
                                             cornerRadius = CornerRadius(cell * 0.18f, cell * 0.18f)
@@ -295,7 +295,7 @@ fun GamesScreen(
                                         val c = idx % 3
                                         val center = Offset((c + 0.5f) * cell, (r + 0.5f) * cell)
                                         drawCircle(
-                                            color = Color.hsl((i * 47) % 360f, 52f, 54f),
+                                            color = Color.hsl((i * 47) % 360f, 0.52f, 0.54f),
                                             radius = cell * 0.40f,
                                             center = center
                                         )

@@ -212,7 +212,7 @@ fun NumberGameScreen(onBackClick: () -> Unit) {
                         )
                         drawCircle(
                             color = if (found) foundColor
-                            else Color.hsl((value * 47) % 360f, 52f, 54f),
+                            else Color.hsl((value * 47) % 360f, 0.52f, 0.54f),
                             radius = radius,
                             center = Offset(centerX, centerY)
                         )
