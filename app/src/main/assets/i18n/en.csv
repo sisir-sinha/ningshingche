@@ -255,6 +255,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 এই {1}-এ কোনো গান নেই।,There are no songs in this {1}.
 এই অডিও ফর্ম্যাট সাপোর্টেড নয়। এমপি৩ নির্বাচন করুন।,This audio format is not supported. Choose MP3.
 এই আলোচনাটি রিপোর্ট করুন,Report this discussion
+এই ইমেইল ঠিকানাটি সঠিক মনে হচ্ছে না। আসল ইমেইল ঠিকানা দিন।,This email address does not look genuine. Please use a real email address.
 এই ইমেইলে আগেই অ্যাকাউন্ট আছে। সাইন ইন করুন।,An account already exists for this email. Sign in.
 এই উত্তরটি রিপোর্ট করুন,Report this answer
 এই কী-টি ইমেজবিবি ব্লক করেছে (অ্যাকাউন্ট নিষিদ্ধ)। api.imgbb.com থেকে নতুন কী নিয়ে .env-এ দিন।,This key has been blocked by ImgBB (the account is banned). Get a new key at api.imgbb.com and put it in .env.
@@ -550,6 +551,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 নভেম্বর,November
 না,No
 নাটক,Drama
+নাম বা ইমেইলটি ভুয়া বলে মনে হচ্ছে। সঠিক নাম ও আসল ইমেইল ঠিকানা দিন।,That name or email looks fake. Please use your real name and a genuine email address.
 নাম লিখুন,Write your name
 নামের প্রথম অংশ,First part of the name
 নামের প্রথম ও শেষ অংশ পূরণ করুন।,Fill in the first and last part of the name.
@@ -1001,6 +1003,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 সঙ্গীতের জগৎ,The world of music
 সঠিক ইমেইল ঠিকানা লিখুন।,Enter a correct email address.
 সঠিক ইমেইল দিন অথবা ঐচ্ছিক ঘরটি খালি রাখুন।,"Enter a correct email, or leave the optional field empty."
+সঠিক নাম লিখুন। শুধু অক্ষর ব্যবহার করুন — এলোমেলো নাম বা ইমেইলের মতো অংশ চলবে না।,Enter a proper name. Letters only — random-looking names or email-like parts are not accepted.
 সব,All
 সব উত্তর দেখুন ({1}),See all the answers ({1})
 সব গান,All songs

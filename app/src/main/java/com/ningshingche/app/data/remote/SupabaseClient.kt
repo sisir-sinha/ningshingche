@@ -475,6 +475,7 @@ class SupabaseClient(
         withContext(Dispatchers.IO) {
             EmailAuthRules.emailProblem(email)?.let { return@withContext Result.failure(it) }
             EmailAuthRules.passwordProblem(password)?.let { return@withContext Result.failure(it) }
+            EmailAuthRules.nameProblem(firstName, lastName)?.let { return@withContext Result.failure(it) }
             val payload = JSONObject().apply {
                 put("email", EmailAuthRules.cleanEmail(email))
                 put("password", password)

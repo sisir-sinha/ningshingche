@@ -61,6 +61,7 @@ test('sign-up posts to the auth signup endpoint', () => {
   assert.match(body, /\/signup"/, 'must post to /auth/v1/signup');
   assert.match(body, /EmailAuthRules\.emailProblem\(/, 'validates the address before the call');
   assert.match(body, /EmailAuthRules\.passwordProblem\(/, 'and applies the password rule');
+  assert.match(body, /EmailAuthRules\.nameProblem\(/, 'and refuses a machine-shaped name');
 });
 
 test('sign-in uses the password grant, not the signup endpoint', () => {

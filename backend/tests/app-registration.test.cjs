@@ -172,3 +172,20 @@ test('the login page carries the registration button', () => {
   assert.match(login, /RegisterForm\(/, 'the form left the login page');
   assert.match(login, /নতুন অ্যাকাউন্ট খুলুন/, 'the button lost its label');
 });
+
+test('machine-shaped mail and names are refused at the form and in the database', () => {
+  assert.match(RULES, /fun isHumanEmail/, 'no rule reads the local part like a person');
+  assert.match(RULES, /fun isStructuralName/, 'no rule reads the name like a person');
+  assert.match(RULES, /class SpamDetected/, 'the refusal has no failure type');
+  assert.match(RULES, /"mail\.tm"/, 'mail.tm is not on the blocklist');
+  assert.match(CLIENT, /EmailAuthRules\.nameProblem\(/, 'sign-up never checks the name shape');
+  assert.match(FORM, /isHumanEmail\(email\)/, 'the form never reads the local part');
+  assert.match(FORM, /nameProblem == null/, 'submit does not wait for a structural name');
+  assert.match(FORM, /isStructuralName\(firstName\)/, 'the name fields are not checked');
+  const sql = fs.readFileSync(
+    path.join(__dirname, '..', 'supabase', 'migrations', '068_registration_spam_guard.sql'), 'utf8');
+  assert.match(sql, /before insert on auth\.users/, 'the database does not backstop registration');
+  assert.match(sql, /'google'/, 'Google sign-ups are not skipped');
+  assert.match(sql, /registration_rejected/, 'the trigger never refuses');
+  assert.match(sql, /mailinator\.com/, 'the database list lost the throwaway services');
+});

@@ -135,6 +135,14 @@ fun RegisterForm(
         !EmailAuthRules.isEmail(email) -> t("সঠিক ইমেইল ঠিকানা লিখুন।")
         EmailAuthRules.isDisposable(email) ->
             t("অস্থায়ী ইমেইল দিয়ে অ্যাকাউন্ট খোলা যায় না। Gmail, Yahoo বা নিজের ডোমেইন ব্যবহার করুন।")
+        !EmailAuthRules.isHumanEmail(email) ->
+            t("এই ইমেইল ঠিকানাটি সঠিক মনে হচ্ছে না। আসল ইমেইল ঠিকানা দিন।")
+        else -> null
+    }
+    val nameProblem = when {
+        firstName.isBlank() || lastName.isBlank() -> null
+        !EmailAuthRules.isStructuralName(firstName) || !EmailAuthRules.isStructuralName(lastName) ->
+            t("সঠিক নাম লিখুন। শুধু অক্ষর ব্যবহার করুন — এলোমেলো নাম বা ইমেইলের মতো অংশ চলবে না।")
         else -> null
     }
     val passwordMatches = password == confirmPassword
@@ -142,6 +150,7 @@ fun RegisterForm(
         firstName.isNotBlank() &&
         lastName.isNotBlank() &&
         emailProblem == null &&
+        nameProblem == null &&
         email.isNotBlank() &&
         password.length >= EmailAuthRules.MIN_PASSWORD &&
         passwordMatches
@@ -240,6 +249,10 @@ fun RegisterForm(
                 label = { Text(t("প্রথম নাম"), fontFamily = Kalpurush) },
                 singleLine = true,
                 enabled = editable,
+                isError = nameProblem != null,
+                supportingText = if (nameProblem != null) {
+                    { Text(t(nameProblem), fontFamily = Kalpurush, fontSize = textSize(12), lineHeight = leading(12)) }
+                } else null,
                 modifier = Modifier
                     .weight(1f)
                     .testTag("register_first_name")
@@ -250,6 +263,7 @@ fun RegisterForm(
                 label = { Text(t("পদবি"), fontFamily = Kalpurush) },
                 singleLine = true,
                 enabled = editable,
+                isError = nameProblem != null,
                 modifier = Modifier
                     .weight(1f)
                     .testTag("register_last_name")
