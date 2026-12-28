@@ -73,7 +73,7 @@ object ManipuriQuiz {
             val pickedIds = picked.map { it.id }.toSet()
             val fresh = bank.filter { it.id !in pickedIds }.shuffled(random)
             picked += fresh.take(take - picked.size)
-            return picked to pickedIds
+            return picked to picked.map { it.id }.toSet()
         }
         return picked to (seenIds + picked.map { it.id })
     }

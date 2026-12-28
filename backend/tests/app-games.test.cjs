@@ -147,6 +147,7 @@ test('the word, memory, number and quiz engines are plain Kotlin too', () => {
   assert.match(QUIZ, /QUESTIONS_PER_GAME = 10/, 'ten questions per game');
   assert.match(QUIZ, /fun parseCsv\(/, 'the CSV bank parser');
   assert.match(QUIZ, /fun deal\(/, 'the no-repeat deal');
+  assert.match(QUIZ, /return picked to picked\.map \{ it\.id \}\.toSet\(\)/, 'the mid-deal fallback marks every pick of the round as seen, so the next game cannot repeat them immediately');
 });
 
 test('the word and quiz banks are content, not interface copy', () => {
@@ -212,12 +213,15 @@ test('the Manipuri quiz bank holds 200+ valid questions', () => {
   const rows = lines.slice(1).map((l) => l.split(','));
   assert.ok(rows.length >= 200, `at least 200 questions (got ${rows.length})`);
   const questions = new Set();
+  const allowedCategories = new Set(['সমাজ ও সংস্কৃতি', 'ইতিহাস', 'পর্যালোচনা', 'রকমারি', 'সংস্কৃতি', 'বিজ্ঞান ও প্রযুক্তি']);
   for (const r of rows) {
     assert.equal(r.length, 9, 'every row has nine fields');
     assert.match(r[7], /^[0-3]$/, 'the answer index is 0..3');
     assert.equal(new Set(r.slice(3, 7)).size, 4, 'four distinct options');
     assert.ok(!questions.has(r[2]), 'questions are unique');
     questions.add(r[2]);
+    assert.ok(allowedCategories.has(r[1]), `the bank only draws on the six owner-named categories (got ${r[1]})`);
+    assert.doesNotMatch(r[2], /লেখক কে|রচয়িতা কে|কোন বিভাগে পড়ে|কোন ক্যাটাগরি/, 'no author/category meta questions');
   }
   assert.doesNotMatch(QUIZ_UI, /বাংলা কুইজ/, 'the old Bengali quiz title is gone');
   assert.match(QUIZ_UI, /মণিপুরী কুইজ/, 'the Manipuri quiz title');
