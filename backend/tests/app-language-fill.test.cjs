@@ -72,6 +72,8 @@ const KEPT_AS_IS = new Set([
   '{1}:{2}',
   'নিংশিং_চে_-_{1}',
   'Choose your language · লাউখোল',
+  'ক', 'খ', 'গ', 'ঘ', // quiz option markers — single letters in every language
+  'বি', 'তা', // letter-clusters on the word game's preview tiles
 ]);
 
 test('the English column is filled, key for key', () => {

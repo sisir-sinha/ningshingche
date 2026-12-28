@@ -21,6 +21,15 @@ const HUB = read('ui/screens/GamesScreen.kt');
 const PUZZLE_UI = read('ui/screens/PuzzleGameScreen.kt');
 const CHESS_UI = read('ui/screens/ChessGameScreen.kt');
 const SCREEN = read('ui/navigation/Screen.kt');
+const WORD = read('games/WordLogic.kt');
+const MEMORY = read('games/MemoryLogic.kt');
+const NUMBERS = read('games/NumberLogic.kt');
+const QUIZ = read('games/QuizLogic.kt');
+const WORD_UI = read('ui/screens/WordGameScreen.kt');
+const MEMORY_UI = read('ui/screens/MemoryGameScreen.kt');
+const NUMBERS_UI = read('ui/screens/NumberGameScreen.kt');
+const QUIZ_UI = read('ui/screens/QuizGameScreen.kt');
+const INVENTORY = fs.readFileSync(path.join(__dirname, '..', '..', 'i18n', 'strings_inventory.csv'), 'utf8');
 const HOST = read('ui/reader/ReaderNavHost.kt');
 const DRAWER = read('ui/components/PortalDrawer.kt');
 
@@ -72,8 +81,8 @@ test('the hub offers both games from live Canvas previews', () => {
   assert.match(HUB, /Canvas\(/, 'the previews are drawn, not images');
   assert.match(HUB, /onOpenPuzzle/, 'the puzzle callback');
   assert.match(HUB, /onOpenChess/, 'the chess callback');
-  assert.match(HUB, /testTag = "games_puzzle_card"/, 'the puzzle card carries its tag');
-  assert.match(HUB, /testTag = "games_chess_card"/, 'the chess card carries its tag');
+  assert.match(HUB, /"games_puzzle_card"/, 'the puzzle card carries its tag');
+  assert.match(HUB, /"games_chess_card"/, 'the chess card carries its tag');
 });
 
 test('the puzzle screen times, counts and animates slides', () => {
@@ -117,4 +126,85 @@ test('the drawer and the nav host reach all three screens', () => {
   assert.match(HOST, /ChessGameScreen\(/, 'the chess screen is hosted');
   assert.match(DRAWER, /tNow\("খেলা"\)/, 'the drawer row label');
   assert.match(DRAWER, /Screen\.Games\.route/, 'the drawer row navigates to the hub');
+});
+
+test('the word, memory, number and quiz engines are plain Kotlin too', () => {
+  for (const [name, src] of [['word', WORD], ['memory', MEMORY], ['numbers', NUMBERS], ['quiz', QUIZ]]) {
+    assert.doesNotMatch(src, /import android/, `${name} logic has no Android imports`);
+  }
+  assert.match(WORD, /fun clustersOf\(/, 'bengali grapheme-cluster splitting');
+  assert.match(WORD, /WordEntry\("পাহাড়"/, 'the word bank');
+  assert.match(WORD, /fun shuffledClusters\(/, 'the tile shuffle');
+  assert.match(MEMORY, /fun newDeck\(/, 'the memory deck');
+  assert.match(NUMBERS, /fun newGrid\(/, 'the number grid');
+  assert.match(QUIZ, /fun shuffledOptions\(/, 'the quiz option shuffle');
+  assert.match(QUIZ, /val QUESTIONS/, 'the question bank');
+});
+
+test('the word and quiz banks are content, not interface copy', () => {
+  // Like the magazine's own content data, the banks stay out of the
+  // language templates; only the screens' chrome is translated.
+  assert.match(INVENTORY, /^পাহাড়,,content/m, 'bank words classify as content');
+  assert.doesNotMatch(fs.readFileSync(path.join(__dirname, '..', 'assets', 'lang', 'bn.csv'), 'utf8'), /পাহাড়/, 'bank words stay out of the templates');
+});
+
+test('the hub is a page that loads four games at a time', () => {
+  assert.match(HUB, /GAMES_PAGE_SIZE = 4/, 'the page size');
+  assert.match(HUB, /LazyVerticalGrid\(/, 'the paged grid');
+  assert.match(HUB, /derivedStateOf/, 'scrolling to the end asks for more');
+  assert.match(HUB, /loadedCount/, 'pages accumulate');
+  assert.match(HUB, /games_load_more/, 'the load-more footer');
+  for (const tag of ['games_word_card', 'games_memory_card', 'games_numbers_card', 'games_quiz_card']) {
+    assert.ok(HUB.includes(tag), `the hub carries ${tag}`);
+  }
+  for (const cb of ['onOpenWord', 'onOpenMemory', 'onOpenNumbers', 'onOpenQuiz']) {
+    assert.ok(HUB.includes(cb), `the hub exposes ${cb}`);
+  }
+});
+
+test('শব্দজট deals shuffled clusters and checks the spelling', () => {
+  for (const tag of ['word_board', 'word_tiles', 'word_hint', 'word_status', 'word_score', 'word_new_button']) {
+    assert.ok(WORD_UI.includes(tag), `the word screen carries ${tag}`);
+  }
+  assert.match(WORD_UI, /word_level_\$option/, 'the level toggle');
+  assert.match(WORD_UI, /WordLogic\.shuffledClusters/, 'tiles come from the logic');
+  assert.match(WORD_UI, /WordLogic\.isCorrect/, 'the spelling is checked by the logic');
+});
+
+test('স্মৃতি জোড়া flips, keeps pairs and counts moves', () => {
+  for (const tag of ['memory_board', 'memory_clock', 'memory_moves', 'memory_pairs', 'memory_status', 'memory_new_button']) {
+    assert.ok(MEMORY_UI.includes(tag), `the memory screen carries ${tag}`);
+  }
+  assert.match(MEMORY_UI, /MemoryLogic\.newDeck/, 'the deck comes from the logic');
+  assert.match(MEMORY_UI, /pendingClear/, 'a mismatch flips back after a beat');
+});
+
+test('সংখ্যা খোঁজ asks for ascending taps against the clock', () => {
+  for (const tag of ['numbers_board', 'numbers_clock', 'numbers_target', 'numbers_mistakes', 'numbers_status', 'numbers_new_button']) {
+    assert.ok(NUMBERS_UI.includes(tag), `the number screen carries ${tag}`);
+  }
+  assert.match(NUMBERS_UI, /NumberLogic\.newGrid/, 'the grid comes from the logic');
+});
+
+test('বাংলা কুইজ shuffles options and scores the run', () => {
+  for (const tag of ['quiz_question', 'quiz_options', 'quiz_next_button', 'quiz_restart_button', 'quiz_progress', 'quiz_score', 'quiz_result']) {
+    assert.ok(QUIZ_UI.includes(tag), `the quiz screen carries ${tag}`);
+  }
+  assert.match(QUIZ_UI, /quiz_option_\$optionIndex/, 'the option rows');
+  assert.match(QUIZ_UI, /QuizLogic\.shuffledOptions/, 'options are dealt by the logic');
+  assert.match(QUIZ_UI, /QuizLogic\.shuffledQuestions/, 'the run order is shuffled');
+});
+
+test('the four new games have routes, destinations and drawer reach', () => {
+  for (const route of ['games/word', 'games/memory', 'games/numbers', 'games/quiz']) {
+    assert.ok(SCREEN.includes(`"${route}"`), `Screen carries ${route}`);
+    assert.ok(HOST.includes(`"${route}"`), `ReaderRoute carries ${route}`);
+  }
+  for (const screen of ['WordGameScreen(', 'MemoryGameScreen(', 'NumberGameScreen(', 'QuizGameScreen(']) {
+    assert.ok(HOST.includes(screen), `the host destinations ${screen}`);
+  }
+  assert.match(HOST, /onOpenWord =/, 'the hub word callback is wired by its real name');
+  assert.match(HOST, /onOpenMemory =/, 'the hub memory callback is wired by its real name');
+  assert.match(HOST, /onOpenNumbers =/, 'the hub numbers callback is wired by its real name');
+  assert.match(HOST, /onOpenQuiz =/, 'the hub quiz callback is wired by its real name');
 });

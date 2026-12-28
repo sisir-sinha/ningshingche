@@ -3,15 +3,15 @@ bengali,bishnupriya,kind,uses,slots,screens
 পেছনে,,ui,20,0,"ArticleScreen.kt, BlockedUsersScreen.kt, BookmarksScreen.kt, ContributorScreen.kt, FeatureWalkthroughScreen.kt, ForumScreens.kt, ListScreens.kt, MusicBrowseScreens.kt, MusicScreen.kt, PdfArchiveScreen.kt, PdfViewerScreen.kt, PortalPages.kt, PublicProfileScreen.kt, SettingsScreen.kt, VideosScreen.kt"
 সব,,ui,17,0,"BookmarksScreen.kt, EditorialComponents.kt, HomeScreen.kt, MusicScreen.kt, PortalPages.kt, Type.kt, UserDashboardScreen.kt"
 আরও দেখুন,,ui,16,0,"ForumScreens.kt, ListScreens.kt, MusicBrowseScreens.kt, PdfArchiveScreen.kt, PortalModels.kt, PortalRepository.kt, UserDashboardScreen.kt"
+সাহিত্য,,ui,15,0,"EditorialComponents.kt, FeatureWalkthroughScreen.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt, QuizLogic.kt, WordLogic.kt"
 আলোচনা,,ui,13,0,"FeatureWalkthroughScreen.kt, ForumScreens.kt, PortalModels.kt, PublicProfileScreen.kt, UserDashboardScreen.kt"
-সাহিত্য,,ui,12,0,"EditorialComponents.kt, FeatureWalkthroughScreen.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
-ইতিহাস,,ui,11,0,"EditorialComponents.kt, FeatureWalkthroughScreen.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
+ইতিহাস,,ui,13,0,"EditorialComponents.kt, FeatureWalkthroughScreen.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt, QuizLogic.kt, WordLogic.kt"
+ফিরুন,,ui,13,0,"ChessGameScreen.kt, GamesScreen.kt, LoginScreen.kt, MemoryGameScreen.kt, NewArticleScreen.kt, NewBookScreen.kt, NewMusicScreen.kt, NumberGameScreen.kt, PuzzleGameScreen.kt, QuizGameScreen.kt, UserDashboardScreen.kt, UserProfileScreen.kt, WordGameScreen.kt"
 পাঠক,,ui,11,0,"ArticleCommentForm.kt, ArticleRepository.kt, GoogleAuthMapper.kt, NingshingCheWebsiteClient.kt, PublicProfileScreen.kt, ReaderViewModels.kt, SettingsScreen.kt, SupabaseClient.kt, UserDashboardScreen.kt"
 আবার চেষ্টা করুন,,ui,10,0,"AttachmentViewer.kt, BlockedUsersScreen.kt, EditorialComponents.kt, HomeScreen.kt, ListScreens.kt, MusicBrowseScreens.kt, MusicPlayer.kt, PdfViewerScreen.kt"
 গান,,ui,10,0,"FeatureWalkthroughScreen.kt, ListScreens.kt, NewMusicScreen.kt, PublicProfileScreen.kt, UserDashboardCharts.kt, UserDashboardScreen.kt"
 বন্ধ করুন,,ui,10,0,"AttachmentViewer.kt, EditorialComponents.kt, HtmlArticleRenderer.kt, LiveNotifications.kt, MusicPlayer.kt, StartupAnnouncementDialog.kt, UserDashboardScreen.kt, VideoPlayer.kt"
 প্রবন্ধ,,ui,9,0,"FeatureWalkthroughScreen.kt, NinghsingCheContentData.kt, PublicProfileScreen.kt, UserDashboardCharts.kt, UserDashboardScreen.kt"
-ফিরুন,,ui,9,0,"ChessGameScreen.kt, GamesScreen.kt, LoginScreen.kt, NewArticleScreen.kt, NewBookScreen.kt, NewMusicScreen.kt, PuzzleGameScreen.kt, UserDashboardScreen.kt, UserProfileScreen.kt"
 বাতিল,,ui,8,0,"BlockedUsersScreen.kt, ContentSafetySheet.kt, ForumScreens.kt, MusicScreen.kt, ReaderNavHost.kt, SettingsScreen.kt, TermsConsentDialog.kt"
 মন্তব্য,,ui,8,0,"ArticleScreen.kt, UserDashboardCharts.kt, UserDashboardScreen.kt"
 লেখক,,ui,8,0,"EditorialComponents.kt, ListScreens.kt, NinghsingCheContentData.kt, PortalDrawer.kt, PortalPages.kt, SupabaseModels.kt"
@@ -21,11 +21,13 @@ bengali,bishnupriya,kind,uses,slots,screens
 ভিডিও,,ui,7,0,"EditorialComponents.kt, HtmlArticleRenderer.kt, MusicPlayer.kt, PortalDrawer.kt, VideosScreen.kt"
 মুছুন,,ui,7,0,"BookmarksScreen.kt, ForumScreens.kt, ListScreens.kt, MusicBrowseScreens.kt, MusicScreen.kt, PdfArchiveScreen.kt, SettingsScreen.kt"
 সংস্কৃতি,,ui,7,0,"EditorialComponents.kt, FeatureWalkthroughScreen.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
+কবিতা,,ui,6,0,"EditorialComponents.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt, WordLogic.kt"
+সময়,,ui,6,0,"MemoryGameScreen.kt, MusicPlayer.kt, NumberGameScreen.kt, WordGameScreen.kt, WordLogic.kt"
 সমাজ ও সংস্কৃতি,,ui,6,0,"NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
 অধ্যাপক বারীন্দ্র কুমার সিংহ,,content,5,0,NinghsingCheContentData.kt
 অ্যালবাম,,ui,5,0,"MusicBrowseScreens.kt, MusicPlayer.kt, MusicScreen.kt, NewMusicScreen.kt"
+আবার খেলুন,,ui,5,0,"ChessGameScreen.kt, MemoryGameScreen.kt, NumberGameScreen.kt, PuzzleGameScreen.kt, QuizGameScreen.kt"
 উত্তর,,ui,5,0,"ForumScreens.kt, PublicProfileScreen.kt, UserDashboardScreen.kt"
-কবিতা,,ui,5,0,"EditorialComponents.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
 ন,,ui,5,0,"ContributorScreen.kt, ForumScreens.kt, PublicProfileScreen.kt"
 নতুন প্রবন্ধ,,ui,5,0,"AppNotificationManager.kt, ContentNotice.kt, NewArticleScreen.kt, SettingsScreen.kt, WelcomeOnboardingScreen.kt"
 নতুন প্লেলিস্ট,,ui,5,0,"MusicLibraryStore.kt, MusicPlayer.kt, MusicScreen.kt"
@@ -48,6 +50,7 @@ bengali,bishnupriya,kind,uses,slots,screens
 আমার সম্পর্কে,,ui,4,0,"PortalDrawer.kt, PortalPages.kt"
 কিছু তথ্য লোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।,,ui,4,0,"ReaderWorkspaceViewModel.kt, UserDashboardScreen.kt"
 গান {1},,ui,4,0,"ContributorScreen.kt, PublicProfileScreen.kt, UserProfileScreen.kt"
+ঘর,,ui,4,0,"PortalDrawer.kt, ReaderBottomNavigation.kt, UserDashboardScreen.kt, WordLogic.kt"
 চালান,,ui,4,0,"EditorialComponents.kt, MusicPlayer.kt, VideosScreen.kt"
 ছবি,,ui,4,0,"AttachmentViewer.kt, MarkdownText.kt, RegisterForm.kt, UserDashboardScreen.kt"
 ছবি আপলোড যায়নি।,,ui,4,0,"ReaderWorkspaceViewModel.kt, RegisterForm.kt"
@@ -55,6 +58,7 @@ bengali,bishnupriya,kind,uses,slots,screens
 ডাউনলোড,,ui,4,0,"AttachmentViewer.kt, MusicPlayer.kt, PdfArchiveScreen.kt, PdfViewerScreen.kt"
 তালিকা,,ui,4,0,"HtmlContentEditor.kt, MusicPlayer.kt"
 নতুন PDF বই,,ui,4,0,"AppNotificationManager.kt, ContentNotice.kt, SettingsScreen.kt, WelcomeOnboardingScreen.kt"
+নতুন খেলা,,ui,4,0,"ChessGameScreen.kt, MemoryGameScreen.kt, NumberGameScreen.kt, PuzzleGameScreen.kt"
 নতুন ভিডিও,,ui,4,0,"AppNotificationManager.kt, ContentNotice.kt, SettingsScreen.kt, WelcomeOnboardingScreen.kt"
 নিংশিং চে পাঠক,,ui,4,0,PortalModels.kt
 পর্যালোচনা,,ui,4,0,"EditorialComponents.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
@@ -62,6 +66,7 @@ bengali,bishnupriya,kind,uses,slots,screens
 প্রকাশিত,,ui,4,0,"UserDashboardCharts.kt, UserDashboardScreen.kt"
 বার্ষিক সংখ্যা,,ui,4,0,"NinghsingCheContentData.kt, PortalDrawer.kt, ReaderNavHost.kt, Screen.kt"
 ভাষা আন্দোলন,,content,4,0,NinghsingCheContentData.kt
+শিক্ষা,,content,4,0,"NinghsingCheContentData.kt, WordLogic.kt"
 শিরোনাম,,ui,4,0,"ForumScreens.kt, NewArticleScreen.kt, NewBookScreen.kt, NewMusicScreen.kt"
 সঙ্গীত,,ui,4,0,"EditorialComponents.kt, FeatureWalkthroughScreen.kt, MusicScreen.kt, PortalDrawer.kt"
 সব তৈরি!,,ui,4,0,"ForumScreens.kt, HomeScreen.kt, MusicPlayer.kt, UserDashboardScreen.kt"
@@ -85,7 +90,6 @@ Google সাইন-ইন সময় শেষ হয়েছে। আব�
 ঐতিহ্য,,ui,3,0,"FeatureWalkthroughScreen.kt, NinghsingCheContentData.kt"
 কভার ছবি,,ui,3,0,"ForumScreens.kt, NewArticleScreen.kt, NewMusicScreen.kt"
 গবেষণা ও ভাষা আন্দোলন,,content,3,0,NinghsingCheContentData.kt
-ঘর,,ui,3,0,"PortalDrawer.kt, ReaderBottomNavigation.kt, UserDashboardScreen.kt"
 জমা দিন,,ui,3,0,"NewArticleScreen.kt, NewBookScreen.kt, NewMusicScreen.kt"
 জুন,,ui,3,0,"ContributorScreen.kt, LocalizedFormatting.kt, UserDashboardCharts.kt"
 জুলাই,,ui,3,0,"ContributorScreen.kt, LocalizedFormatting.kt, UserDashboardCharts.kt"
@@ -98,6 +102,8 @@ Google সাইন-ইন সময় শেষ হয়েছে। আব�
 পরের গান,,ui,3,0,MusicPlayer.kt
 পিডিএফ খোলা যায়নি।,,ui,3,0,"MainViewModels.kt, PdfViewerScreen.kt"
 পৌ,,ui,3,0,"EditorialComponents.kt, NingshingCheWebsiteClient.kt"
+প্রকৃতি,,content,3,0,WordLogic.kt
+প্রাণী,,content,3,0,"QuizLogic.kt, WordLogic.kt"
 প্রোফাইল ছবি,,ui,3,0,"RegisterForm.kt, UserDashboardScreen.kt, UserProfileScreen.kt"
 প্রোফাইলে যান,,ui,3,0,"NewArticleScreen.kt, NewBookScreen.kt, NewMusicScreen.kt"
 ফিচার্ড,,ui,3,0,"ExploreScreen.kt, HomeScreen.kt, PortalDrawer.kt"
@@ -105,6 +111,7 @@ Google সাইন-ইন সময় শেষ হয়েছে। আব�
 বিভাগ,,ui,3,0,"ForumScreens.kt, ListScreens.kt, NewBookScreen.kt"
 বিষ্ণুপ্রিয়া মণিপুরি ডিজিটাল সাংস্কৃতিক আর্কাইভ ও সাহিত্য পত্রিকা,,ui,3,0,"PortalModels.kt, SupabaseModels.kt"
 ভুমিকা,,ui,3,0,"EditorialComponents.kt, NingshingCheWebsiteClient.kt"
+ভূগোল,,content,3,0,QuizLogic.kt
 মার্চ,,ui,3,0,"ContributorScreen.kt, LocalizedFormatting.kt, UserDashboardCharts.kt"
 মুছে ফেলুন,,ui,3,0,"ArticleScreen.kt, ForumScreens.kt, SettingsScreen.kt"
 মে,,ui,3,0,"ContributorScreen.kt, LocalizedFormatting.kt, UserDashboardCharts.kt"
@@ -135,6 +142,7 @@ Google সাইন-ইন খোলার জন্য অ্যাপ স্�
 {1}টি গান,,ui,2,0,"MusicBrowseScreens.kt, MusicScreen.kt"
 {1}টি মিল,,ui,2,0,ListScreens.kt
 অক্টোবর,,ui,2,0,"ContributorScreen.kt, LocalizedFormatting.kt"
+অক্ষর সাজিয়ে শব্দ বানান,,ui,2,0,"GamesScreen.kt, WordGameScreen.kt"
 অক্ষরের আকার,,ui,2,0,ArticleScreen.kt
 অতিথি ভিউ,,ui,2,0,UserDashboardScreen.kt
 অনুমোদিত,,ui,2,0,ForumScreens.kt
@@ -146,7 +154,6 @@ Google সাইন-ইন খোলার জন্য অ্যাপ স্�
 আপনার চাল,,ui,2,0,ChessGameScreen.kt
 আপনার সেশনের মেয়াদ শেষ হয়েছে। আবার সাইন ইন করলে তালিকা ও পয়েন্ট দেখা যাবে।,,ui,2,0,"ContributorScreen.kt, PortalModels.kt"
 আপনি,,ui,2,0,"ContributorScreen.kt, UserDashboardScreen.kt"
-আবার খেলুন,,ui,2,0,"ChessGameScreen.kt, PuzzleGameScreen.kt"
 আর্কাইভ,,ui,2,0,"FeatureWalkthroughScreen.kt, NinghsingCheContentData.kt"
 আলোচনা {1},,ui,2,0,"PublicProfileScreen.kt, UserProfileScreen.kt"
 আলোচনা খুঁজুন,,ui,2,0,ForumScreens.kt
@@ -162,11 +169,14 @@ Google সাইন-ইন খোলার জন্য অ্যাপ স্�
 এখনো কোনো প্রবন্ধ জমা দেওয়া হয়নি।,,ui,2,0,"UserDashboardCharts.kt, UserDashboardScreen.kt"
 এখনো কোনো বই জমা দেননি।,,ui,2,0,UserDashboardScreen.kt
 এখানে কোনো প্রবন্ধ পাওয়া যায়নি।,,ui,2,0,ListScreens.kt
+ক,,ui,2,0,"GamesScreen.kt, QuizGameScreen.kt"
+কঠিন,,ui,2,0,"ChessGameScreen.kt, WordGameScreen.kt"
 কভার ছবি নির্বাচন (ঐচ্ছিক),,ui,2,0,"NewArticleScreen.kt, NewMusicScreen.kt"
 কভার ছবি বদলান,,ui,2,0,"NewArticleScreen.kt, NewMusicScreen.kt"
 কভার ছবি সরান,,ui,2,0,"NewArticleScreen.kt, NewMusicScreen.kt"
 কম দেখান,,ui,2,0,"ForumScreens.kt, PdfArchiveScreen.kt"
 কমল সিংহ বিষ্ণুপ্রিয়া,,content,2,0,NinghsingCheContentData.kt
+কার্ড উল্টে একই ছবি মিলান,,ui,2,0,"GamesScreen.kt, MemoryGameScreen.kt"
 কার্যক্রম,,ui,2,0,"UserDashboardCharts.kt, UserDashboardScreen.kt"
 কোনো লেখক পাওয়া যায়নি।,,ui,2,0,"ExploreScreen.kt, PortalPages.kt"
 খেলা,,ui,2,0,"GamesScreen.kt, PortalDrawer.kt"
@@ -178,6 +188,7 @@ Google সাইন-ইন খোলার জন্য অ্যাপ স্�
 ছবি শেয়ার করুন,,ui,2,0,"HomeScreen.kt, HtmlArticleRenderer.kt"
 ছবির ঠিকানা পাওয়া যায়নি।,,ui,2,0,"ForumAttachmentUploader.kt, ImgBbUploader.kt"
 ছোট করুন,,ui,2,0,"ArticleScreen.kt, MusicPlayer.kt"
+ছোট থেকে বড় ক্রমে টিপুন,,ui,2,0,"GamesScreen.kt, NumberGameScreen.kt"
 জমা দেওয়ার আগে বর্তমান ব্যবহারের শর্তাবলিতে সম্মতি দিন।,,ui,2,0,ReaderWorkspaceViewModel.kt
 জানুয়ারি,,ui,2,0,"ContributorScreen.kt, LocalizedFormatting.kt"
 ডাউনলোড ফোল্ডারে সংরক্ষিত হয়েছে: {1},,ui,2,0,PdfHelper.kt
@@ -188,7 +199,6 @@ Google সাইন-ইন খোলার জন্য অ্যাপ স্�
 তামকরিক,,ui,2,0,NingshingCheWebsiteClient.kt
 দাবা,,ui,2,0,"ChessGameScreen.kt, GamesScreen.kt"
 ধাপ {1} / {2},,ui,2,0,"MusicPlayer.kt, SpotlightTutorial.kt"
-নতুন খেলা,,ui,2,0,"ChessGameScreen.kt, PuzzleGameScreen.kt"
 নতুন গান জমা দিতে আগে প্রোফাইল সম্পূর্ণ করুন।,,ui,2,0,"NewMusicScreen.kt, ReaderWorkspaceViewModel.kt"
 নভেম্বর,,ui,2,0,"ContributorScreen.kt, LocalizedFormatting.kt"
 না,,ui,2,0,"ArticleScreen.kt, ForumScreens.kt"
@@ -217,16 +227,20 @@ Google সাইন-ইন খোলার জন্য অ্যাপ স্�
 প্রোফাইল সম্পূর্ণ করুন।,,ui,2,0,NewBookScreen.kt
 প্লেলিস্ট,,ui,2,0,"FeatureWalkthroughScreen.kt, MusicScreen.kt"
 প্লেলিস্টে যোগ করুন,,ui,2,0,MusicPlayer.kt
+ফল,,content,2,0,WordLogic.kt
 ফাইল যুক্ত করা যায়নি।,,ui,2,0,ForumScreens.kt
 ফাইল ২০০ এমবি-র বেশি হতে পারে না।,,ui,2,0,SatoruUploadClient.kt
 ফাইল ৩২ এমবি-র বেশি হতে পারবে না।,,ui,2,0,SupabaseClient.kt
 ফিচার্ড প্রবন্ধসমূহ,,ui,2,0,PortalPages.kt
 ফেব্রুয়ারি,,ui,2,0,"ContributorScreen.kt, LocalizedFormatting.kt"
 বন্ধ,,ui,2,0,"PdfViewerScreen.kt, UserDashboardScreen.kt"
+বাংলা কুইজ,,ui,2,0,"GamesScreen.kt, QuizGameScreen.kt"
+বাংলাদেশ,,ui,2,0,"NingshingCheWebsiteClient.kt, WordLogic.kt"
 বার্তা লিখুন।,,ui,2,0,"ReaderWorkspaceViewModel.kt, SupabaseClient.kt"
 বার্ষিক সংখ্যা • {1} সালে প্রকাশিত লেখাসমূহ,,ui,2,0,"ExploreScreen.kt, ListScreens.kt"
 বার্ষিক সাহিত্য সংকলন,,ui,2,0,SupabaseModels.kt
 বিজ্ঞপ্তি চালু করুন,,ui,2,0,WelcomeOnboardingScreen.kt
+বিজ্ঞান,,ui,2,0,"NingshingCheWebsiteClient.kt, QuizLogic.kt"
 বিরতি,,ui,2,0,MusicPlayer.kt
 বিষ্ণুপ্রিয়া মণিপুরি তথ্যকোষ,,ui,2,0,"PortalDrawer.kt, SiteFooter.kt"
 ব্রাউজারে খুলুন,,ui,2,0,"HtmlArticleRenderer.kt, VideoPlayer.kt"
@@ -236,9 +250,11 @@ Google সাইন-ইন খোলার জন্য অ্যাপ স্�
 ব্লক খোলা যায়নি। আবার চেষ্টা করুন।,,ui,2,0,BlockedUsersScreen.kt
 ভাষা বাছাই করুন,,ui,2,0,"LanguageSetupScreen.kt, SettingsScreen.kt"
 ভিডিও দেখুন,,ui,2,0,"ArticleScreen.kt, MusicPlayer.kt"
+ভুল,,ui,2,0,"NumberGameScreen.kt, WordGameScreen.kt"
 ভূমিকা,,ui,2,0,"NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
 মন্তব্য করতে সাইন ইন করুন।,,ui,2,0,"ArticleScreen.kt, ReaderViewModels.kt"
 মন্তব্য প্রকাশিত হয়েছে,,ui,2,0,"ContentUpdateNotifier.kt, InboxModels.kt"
+মাঝারি,,ui,2,0,"ChessGameScreen.kt, WordGameScreen.kt"
 মুছে ফেলবেন?,,ui,2,0,"ArticleScreen.kt, ForumScreens.kt"
 মোট ভিউ,,ui,2,0,"PublicProfileScreen.kt, UserProfileScreen.kt"
 রাসলীলা,,content,2,0,NinghsingCheContentData.kt
@@ -250,12 +266,14 @@ Google সাইন-ইন খোলার জন্য অ্যাপ স্�
 "লেখা লিখুন… নির্বাচন করলে মোটা, বাঁকা, নিচে দাগ, কপি, কাট ও পেস্ট আসবে।",,ui,2,0,HtmlContentEditor.kt
 লোকগাথা,,content,2,0,NinghsingCheContentData.kt
 লোড হচ্ছে…,,ui,2,0,ForumScreens.kt
+শব্দজট,,ui,2,0,"GamesScreen.kt, WordGameScreen.kt"
 শহীদ সুদেষ্ণা সিংহ,,content,2,0,NinghsingCheContentData.kt
 শুরু করুন,,ui,2,0,"FeatureWalkthroughScreen.kt, LanguageSetupScreen.kt"
 শেয়ার করুন,,ui,2,0,"ArticleScreen.kt, EditorialComponents.kt"
 শেষ করুন,,ui,2,0,"MusicPlayer.kt, SpotlightTutorial.kt"
 শোনা {1} মিনিট,,ui,2,0,"PublicProfileScreen.kt, UserProfileScreen.kt"
 শোনা মিনিট,,ui,2,0,UserDashboardScreen.kt
+সংখ্যা খোঁজ,,ui,2,0,"GamesScreen.kt, NumberGameScreen.kt"
 সংযুক্তি,,ui,2,0,"PortalModels.kt, UserDashboardScreen.kt"
 সংরক্ষণ সরানো হয়েছে,,ui,2,0,MainViewModels.kt
 সংরক্ষিত,,ui,2,0,"BookmarksScreen.kt, PortalDrawer.kt"
@@ -266,13 +284,18 @@ Google সাইন-ইন খোলার জন্য অ্যাপ স্�
 সব সংরক্ষিত,,ui,2,0,"Entities.kt, Models.kt"
 সমাজ,,ui,2,0,"EditorialComponents.kt, NingshingCheWebsiteClient.kt"
 সম্পাদক,,ui,2,0,"NingshingCheWebsiteClient.kt, SupabaseModels.kt"
+সহজ,,ui,2,0,"ChessGameScreen.kt, WordGameScreen.kt"
+সাধারণ জ্ঞান,,content,2,0,QuizLogic.kt
 সাম্প্রতিক আলোচনা,,ui,2,0,ForumScreens.kt
 সুদেষ্ণা সিংহ,,content,2,0,NinghsingCheContentData.kt
 সেপ্টেম্বর,,ui,2,0,"ContributorScreen.kt, LocalizedFormatting.kt"
+স্কোর,,ui,2,0,"QuizGameScreen.kt, WordGameScreen.kt"
 স্মৃতি,,ui,2,0,"NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
+স্মৃতি জোড়া,,ui,2,0,"GamesScreen.kt, MemoryGameScreen.kt"
 স্লাইডিং পাজল,,ui,2,0,"GamesScreen.kt, PuzzleGameScreen.kt"
 হ্যাঁ,,ui,2,0,"ArticleScreen.kt, ForumScreens.kt"
 ১৬ই মার্চ,,content,2,0,NinghsingCheContentData.kt
+'বর্ণপরিচয়' বইয়ের লেখক কে?,,content,1,0,QuizLogic.kt
 Choose your language · লাউখোল,,ui,1,0,LanguageSetupScreen.kt
 Downloads/Ningshingche_PDFs/{1} ফোল্ডারে সংরক্ষিত হয়েছে!,,ui,1,0,PdfHelper.kt
 Downloads/{1}/{2} ফোল্ডারে সংরক্ষিত হয়েছে!,,ui,1,0,PdfHelper.kt
@@ -314,6 +337,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 {1} মিনিট,,ui,1,0,MusicPlayer.kt
 {1} — নিংশিং চে PDF আর্কাইভ,,ui,1,0,PdfHelper.kt
 {1}-এর তালিকা,,ui,1,0,ContributorScreen.kt
+{1}/{2} সঠিক উত্তর,,ui,1,0,QuizGameScreen.kt
 {1}টি,,ui,1,0,ExploreScreen.kt
 {1}টি আলোচনার খবর,,ui,1,0,ContentNotice.kt
 {1}টি চাল,,ui,1,0,PuzzleGameScreen.kt
@@ -338,6 +362,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 অডিও ফাইল খালি।,,ui,1,0,SupabaseClient.kt
 অডিও ফাইল পড়া যায়নি।,,ui,1,0,SupabaseClient.kt
 অডিওতে ফিরুন,,ui,1,0,MusicPlayer.kt
+অতীতের গল্প বলে যে,,content,1,0,WordLogic.kt
 অথবা,,ui,1,0,LoginScreen.kt
 অধ্যাপক বারীন্দ্র কুমার সিংহ ও সম্পাদনা পরিষদ,,content,1,0,NinghsingCheContentData.kt
 "অনন্য রাগ, পাখোয়াজ ও করতাল সংবলিত মণিপুরি লোকসংগীতের গভীরতা, বৈষ্ণব পদাবলী এবং বাউলধারার সমন্বিত রূপ।",,content,1,0,NinghsingCheContentData.kt
@@ -374,6 +399,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 অর্চনা,,content,1,0,AuthorProfiles.kt
 "অশালীন ভাষা, গালিগালাজ ও কুরুচিপূর্ণ মন্তব্য",,ui,1,0,ConsentPoliciesScreen.kt
 অশ্লীল বা যৌন স্পষ্ট,,ui,1,0,ContentSafetySheet.kt
+অসুখ হলে যেখানে চিকিৎসা হয়,,content,1,0,WordLogic.kt
 "অস্থায়ী ইমেইল ঠিকানা দিয়ে অ্যাকাউন্ট খোলা যায় না। Gmail, Yahoo, Outlook বা নিজের ডোমেইনের ঠিকানা দিন।",,ui,1,0,EmailAuth.kt
 "অস্থায়ী ইমেইল দিয়ে অ্যাকাউন্ট খোলা যায় না। Gmail, Yahoo বা নিজের ডোমেইন ব্যবহার করুন।",,ui,1,0,RegisterForm.kt
 অ্যাকসেন্ট,,ui,1,0,SettingsScreen.kt
@@ -404,11 +430,13 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 আগের পৃষ্ঠা,,ui,1,0,PdfViewerScreen.kt
 আগের বার্তা লোড করুন,,ui,1,0,UserDashboardScreen.kt
 আজ,,ui,1,0,ArticleRepository.kt
+আটলান্টিক মহাসাগর,,content,1,0,QuizLogic.kt
 আধুনিক,,ui,1,0,MusicGenres.kt
 "আধুনিক বিষ্ণুপ্রিয়া মণিপুরি প্রবন্ধ, কবিতা, ডিজিটাল সাহিত্য ও সমকালীন শিল্পভাবনার সংকলন।",,content,1,0,NinghsingCheContentData.kt
 আধুনিক বিষ্ণুপ্রিয়া মণিপুরি সাহিত্য ও ডিজিটাল তথ্য সংরক্ষণের বিশেষ সংখ্যা।,,content,1,0,NinghsingCheContentData.kt
 আধুনিক সাহিত্য,,content,1,0,NinghsingCheContentData.kt
 আধ্যাত্মিক,,ui,1,0,MusicGenres.kt
+আনারস,,content,1,0,WordLogic.kt
 "আপনার অধিকারে নেই এমন গান, ছবি বা লেখা প্রকাশ করা যাবে না।",,ui,1,0,TermsConsentDialog.kt
 আপনার অ্যাকাউন্ট,,ui,1,0,HomeScreen.kt
 আপনার অ্যাকাউন্ট ও সংশ্লিষ্ট তথ্য মুছে ফেলা হয়েছে।,,ui,1,0,SettingsScreen.kt
@@ -435,7 +463,9 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 আপলোড সার্ভার ঠিকানা দেয়নি।,,ui,1,0,SatoruUploadClient.kt
 আবার,,ui,1,0,ForumScreens.kt
 আবার লিখুন,,ui,1,0,EmailAuthForm.kt
+আম,,content,1,0,QuizLogic.kt
 আমাদের অনুসরণ করুন,,ui,1,0,SiteFooter.kt
+আমাদের প্রিয় মাতৃভূমি,,content,1,0,WordLogic.kt
 "আমাদের ভাষা, ইতিহাস আর ঐতিহ্যের আর্কাইভ — প্রজন্ম থেকে প্রজন্মে ছড়িয়ে দিন।",,ui,1,0,FeatureWalkthroughScreen.kt
 আমাদের সম্পর্কে,,ui,1,0,SiteFooter.kt
 আমার ড্যাশবোর্ড,,ui,1,0,UserDashboardScreen.kt
@@ -446,6 +476,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 আমি ব্যবহারের শর্তাবলি এবং কমিউনিটি নির্দেশিকা পড়েছি এবং সম্মত হচ্ছি।,,ui,1,0,TermsConsentDialog.kt
 আরও,,ui,1,0,MusicPlayer.kt
 আরও {1} টি উত্তর — সব উত্তর দেখুন চাপুন,,ui,1,0,ForumScreens.kt
+আরও খেলা লোড করুন,,ui,1,0,GamesScreen.kt
 আরও দেখুন ({1}),,ui,1,0,PublicProfileScreen.kt
 আরও লোড করুন,,ui,1,0,ForumScreens.kt
 আরতী,,ui,1,0,MusicGenres.kt
@@ -482,7 +513,10 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 ইমেইল বা Google অ্যাকাউন্ট দিয়ে প্রবেশ করুন,,ui,1,0,LoginScreen.kt
 ইমেইল বা পাসওয়ার্ড মিলছে না। আবার চেষ্টা করুন।,,ui,1,0,EmailAuth.kt
 ইমেইলটি এখনো নিশ্চিত হয়নি। মেইলের লিংকটি খুলে আবার চেষ্টা করুন।,,ui,1,0,EmailAuth.kt
+ইলিশ,,content,1,0,QuizLogic.kt
+ঈশ্বরচন্দ্র বিদ্যাসাগর,,content,1,0,QuizLogic.kt
 উচ্চতা,,ui,1,0,PdfViewerScreen.kt
+উচ্চশিক্ষার বড় প্রতিষ্ঠান,,content,1,0,WordLogic.kt
 উত্তম,,content,1,0,AuthorProfiles.kt
 উত্তর দিতে সাইন ইন করুন,,ui,1,0,ForumScreens.kt
 উত্তর দিন,,ui,1,0,ForumScreens.kt
@@ -498,6 +532,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 উত্তরগুলো লুকান,,ui,1,0,ForumScreens.kt
 উত্তরসমূহ,,ui,1,0,ForumScreens.kt
 উত্তরসমূহ (৩),,ui,1,0,ForumScreens.kt
+উত্তরীয় মহাসাগর,,content,1,0,QuizLogic.kt
 উপর-নিচ স্ক্রল করে পুরো বই পড়ুন।,,ui,1,0,PdfViewerScreen.kt
 উপরে যান,,ui,1,0,ArticleScreen.kt
 উপরের মেনু থেকে গানের বিবরণ ও প্লেলিস্টের অপশন পাবেন।,,ui,1,0,MusicPlayer.kt
@@ -564,13 +599,15 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 এমপি৩ ফাইল নির্বাচন করুন।,,ui,1,0,ReaderWorkspaceViewModel.kt
 "এরপর কোন কোন গান বাজবে, এখানে দেখুন ও বদলান।",,ui,1,0,MusicPlayer.kt
 এলাহান বরিক,,ui,1,0,NewMusicScreen.kt
+ঐতিহাসিক,,content,1,0,WordLogic.kt
 ঐতিহাসিক গবেষণা প্রকাশনা (২০২৩),,content,1,0,NinghsingCheContentData.kt
 ঐতিহাসিক ৩য় মুদ্রণ (২০১৬),,content,1,0,NinghsingCheContentData.kt
 "ঐতিহাসিক ৩য় মুদ্রণ সংখ্যা, প্রামাণ্য দলিল ও সমাজ সংস্কারের ইতিবৃত্ত।",,content,1,0,NinghsingCheContentData.kt
 ঐতিহ্যবাহী,,ui,1,0,MusicGenres.kt
 "ঐতিহ্যবাহী মণিপুরি সমাজব্যবস্থা, লোকাচার, নৃত্যকলা, রাসলীলা, পোশাক-পরিচ্ছদ ও লোকসংগীত।",,content,1,0,NinghsingCheContentData.kt
 ওয়েবসাইট (ঐচ্ছিক),,ui,1,0,UserProfileScreen.kt
-কঠিন,,ui,1,0,ChessGameScreen.kt
+কক্সবাজার,,content,1,0,QuizLogic.kt
+কচ্ছপ,,content,1,0,WordLogic.kt
 কনটেন্ট জমা দেওয়ার আগে অনুগ্রহ করে আমাদের ব্যবহারের শর্তাবলি এবং কমিউনিটি নির্দেশিকা পড়ুন।,,ui,1,0,TermsConsentDialog.kt
 কন্টেন্ট,,ui,1,0,UserDashboardScreen.kt
 কন্টেন্ট ট্যাব,,ui,1,0,UserDashboardScreen.kt
@@ -579,6 +616,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 কবি ও জীবনীকার,,content,1,0,NinghsingCheContentData.kt
 "কবিতা, লোকগাথা, নাটক ও প্রাচীন পাণ্ডুলিপি সংকলন।",,content,1,0,NinghsingCheContentData.kt
 কভার ছবি (ঐচ্ছিক),,ui,1,0,ForumScreens.kt
+কমলালেবু,,content,1,0,WordLogic.kt
 কমা বা ট্যাব চাপলে চিপ হবে,,ui,1,0,GenreCombobox.kt
 কম্পিউটার জিতেছে। আবার চেষ্টা করুন।,,ui,1,0,ChessGameScreen.kt
 কম্পিউটার ভাবছে…,,ui,1,0,ChessGameScreen.kt
@@ -588,21 +626,28 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 কয়েক ধাপে ফোরামের সব অংশ চিনে নিন — যেকোনো ধাপে এড়িয়ে যেতে পারেন।,,ui,1,0,ForumScreens.kt
 কয়েক ধাপে হোম পাতার সব অংশ চিনে নিন — যেকোনো ধাপে এড়িয়ে যেতে পারেন।,,ui,1,0,HomeScreen.kt
 "করোনাকালের স্মৃতিচারণ, লোকঔষধ ও মণিপুরি লোকগাথার প্রামাণ্য রূপ।",,content,1,0,NinghsingCheContentData.kt
+কলা,,content,1,0,QuizLogic.kt
+কাঁটাযুক্ত মিষ্টি ফল,,content,1,0,WordLogic.kt
+কাঁঠাল,,content,1,0,QuizLogic.kt
 কাউকে ব্লক করা নেই।,,ui,1,0,BlockedUsersScreen.kt
 "কাউকে হয়রানি, অপমান বা হেয় করা",,ui,1,0,ConsentPoliciesScreen.kt
 কাজল,,content,1,0,AuthorProfiles.kt
+কাজী নজরুল ইসলাম,,content,1,0,QuizLogic.kt
 কাঞ্চন,,content,1,0,AuthorProfiles.kt
 কাটা লেখা,,ui,1,0,HtmlContentEditor.kt
+কাতলা,,content,1,0,QuizLogic.kt
 কিউ,,ui,1,0,MusicPlayer.kt
 কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।,,ui,1,0,EmailAuth.kt
 কী সমস্যা?,,ui,1,0,ContentSafetySheet.kt
 কুঙ্গ,,content,1,0,AuthorProfiles.kt
 কুমেই,,ui,1,0,NingshingCheWebsiteClient.kt
+কুয়াকাটা,,content,1,0,QuizLogic.kt
 কৃত্রিম বুদ্ধিমত্তা,,content,1,0,NinghsingCheContentData.kt
 কেহেম আইটি,,ui,1,0,SiteFooter.kt
 কোড পাঠান,,ui,1,0,EmailAuthForm.kt
 কোড যাচাই করুন,,ui,1,0,EmailAuthForm.kt
 কোডটি মিলছে না। মেইলে আসা ৬ সংখ্যার কোডটি দিন।,,ui,1,0,EmailAuth.kt
+কোন দেশকে 'উদীয়মান সূর্যের দেশ' বলা হয়?,,content,1,0,QuizLogic.kt
 কোন মন্তব্য,,ui,1,0,NingshingCheWebsiteClient.kt
 কোনো অ্যালবাম নেই।,,ui,1,0,MusicScreen.kt
 কোনো অ্যালবাম মেলেনি।,,ui,1,0,MusicScreen.kt
@@ -620,12 +665,18 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 কোনো শিল্পী নেই।,,ui,1,0,MusicScreen.kt
 কোনো শিল্পী মেলেনি।,,ui,1,0,MusicScreen.kt
 কোনো সংরক্ষিত প্রবন্ধ নেই,,ui,1,0,BookmarksScreen.kt
+কোরিয়া,,content,1,0,QuizLogic.kt
 ক্যাটাগরি,,ui,1,0,EditorialComponents.kt
 ক্যাটাগরির প্রবন্ধহানি,,ui,1,0,ListScreens.kt
 ক্যাশ খালি করা হয়েছে এবং তথ্য হালনাগাদ করা হয়েছে,,ui,1,0,SettingsScreen.kt
+খ,,ui,1,0,QuizGameScreen.kt
+খরগোশ,,content,1,0,QuizLogic.kt
 খেলা ড্র হয়েছে।,,ui,1,0,ChessGameScreen.kt
+খেলাটি আবার খেলুন,,ui,1,0,QuizGameScreen.kt
 খোঁজ করুন,,ui,1,0,ForumScreens.kt
 খোঁজার ফলাফল,,ui,1,0,MusicScreen.kt
+"খোসা ছাড়ালে কোয়া, মিষ্টি-টক",,content,1,0,WordLogic.kt
+গ,,ui,1,0,QuizGameScreen.kt
 গবেষণা,,content,1,0,NinghsingCheContentData.kt
 "গরম কাগজ আর মাটির রঙ, দীর্ঘ পড়ার জন্য",,ui,1,0,EditorialPalettes.kt
 গল্প,,content,1,0,NinghsingCheContentData.kt
@@ -659,20 +710,27 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 গ্যালারি ও অন্যান্য আপডেট,,ui,1,0,AppNotificationManager.kt
 গ্যালারি ও বাকি আপডেট,,ui,1,0,SettingsScreen.kt
 গ্রন্থাগার,,ui,1,0,PdfViewerScreen.kt
+ঘ,,ui,1,0,QuizGameScreen.kt
 "ঘণ্টা বোতামে ট্যাপ করলে নতুন বিজ্ঞপ্তির তালিকা খুলবে — একটি উত্তর, জবাব, প্রতিক্রিয়া বা মন্তব্যে ট্যাপ করলেই সরাসরি সেই জায়গায় পৌঁছে যাবেন।",,ui,1,0,HomeScreen.kt
 ঘৃণা বা বিদ্বেষ,,ui,1,0,ContentSafetySheet.kt
 "ঘৃণা, বর্ণবাদ, ধর্মীয় বিদ্বেষ বা কোনো গোষ্ঠীকে অপমান করা যাবে না।",,ui,1,0,TermsConsentDialog.kt
+ঘোড়া,,content,1,0,QuizLogic.kt
 ঘোষণা,,ui,1,0,StartupAnnouncementDialog.kt
 চন্দ্র মোহন,,content,1,0,AuthorProfiles.kt
 চলচ্চিত্র,,ui,1,0,MusicGenres.kt
 চাকা ঘুরিয়ে নিজের অ্যাকসেন্ট বেছে নিন,,ui,1,0,EditorialPalettes.kt
 "চাকা ঘুরিয়ে রঙ, কেন্দ্র থেকে দূরে টেনে গাঢ়তা — দুটোই এক আঙুলে।",,ui,1,0,SettingsScreen.kt
+চাল,,ui,1,0,MemoryGameScreen.kt
 চালান / বিরতি,,ui,1,0,MusicPlayer.kt
 চালিয়ে যান,,ui,1,0,RegisterForm.kt
 চালিয়ে যেতে সবগুলো নীতিতে সম্মত হতে হবে।,,ui,1,0,ConsentPoliciesScreen.kt
+চিকিৎসা,,content,1,0,WordLogic.kt
+চিতাবাঘ,,content,1,0,QuizLogic.kt
+চীন,,content,1,0,QuizLogic.kt
 চেক!,,ui,1,0,ChessGameScreen.kt
 চৈত্র সংক্রান্তি ও বৈশাখের মিলনে উদযাপিত বিষ্ণুপ্রিয়া মণিপুরিদের ঐতিহ্যবাহী 'বিশু' উৎসবের পুণ্য আচার ও সামাজিক মিলনমেলা।,,content,1,0,NinghsingCheContentData.kt
 চোখে-আরাম,,ui,1,0,EditorialPalettes.kt
+ছন্দে লেখা মনের কথা,,content,1,0,WordLogic.kt
 ছবি ImgBB-তে আপলোড হবে; না দিলেও আলোচনা খোলা যাবে।,,ui,1,0,ForumScreens.kt
 ছবি আপডেট,,ui,1,0,UserProfileScreen.kt
 ছবি আপলোড হচ্ছে…,,ui,1,0,HtmlContentEditor.kt
@@ -693,11 +751,14 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 জনপ্রিয়,,ui,1,0,ForumScreens.kt
 জনপ্রিয় ও নির্বাচিত,,ui,1,0,Screen.kt
 জানু,,ui,1,0,UserDashboardCharts.kt
+জাপান,,content,1,0,QuizLogic.kt
 জায়গা বদলানো,,ui,1,0,MusicPlayer.kt
 জিতেন্দ্র,,content,1,0,AuthorProfiles.kt
 জুম করতে দুই আঙুল ব্যবহার করুন,,ui,1,0,HtmlArticleRenderer.kt
 জুম রিসেট করতে ট্যাপ করুন,,ui,1,0,HtmlArticleRenderer.kt
 জেলা / দেশ (ঐচ্ছিক),,ui,1,0,UserProfileScreen.kt
+জোড়া,,ui,1,0,MemoryGameScreen.kt
+জ্ঞান যাচাই করুন,,ui,1,0,GamesScreen.kt
 ঝলমলে গল্পগুলো এখানে নিজে নিজে স্লাইড হয়। যেকোনো ছবিতে ট্যাপ করলে পুরো প্রবন্ধ খুলবে।,,ui,1,0,HomeScreen.kt
 টাইল সরিয়ে ক্রমে সাজান,,ui,1,0,GamesScreen.kt
 টিউটোরিয়াল শেষ। শুভ শ্রবণ!,,ui,1,0,MusicPlayer.kt
@@ -705,6 +766,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 "ঠান্ডা কাগজ, ইন্ডিগো আর সোনালি",,ui,1,0,EditorialPalettes.kt
 ঠার,,ui,1,0,NingshingCheWebsiteClient.kt
 ঠিক আছে,,ui,1,0,ContentSafetySheet.kt
+ঠিক হয়েছে!,,ui,1,0,WordGameScreen.kt
 ঠিকানা,,ui,1,0,UserProfileScreen.kt
 ঠিকানা (ঐচ্ছিক),,ui,1,0,RegisterForm.kt
 ঠিকানা আপনার প্রকাশ্য প্রোফাইলে দেখা যেতে পারে।,,ui,1,0,RegisterForm.kt
@@ -734,6 +796,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 তথ্য লোড করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।,,ui,1,0,PortalModels.kt
 "তথ্যকোষের উদ্দেশ্য, পরিকল্পনা ও বিষ্ণুপ্রিয়া মণিপুরি সাহিত্যের পটভূমি সংক্রান্ত সামগ্রিক ভূমিকা।",,content,1,0,NinghsingCheContentData.kt
 তথ্যের দৈর্ঘ্য অনুমোদিত সীমার বেশি।,,ui,1,0,NewBookScreen.kt
+তা,,ui,1,0,GamesScreen.kt
 তারিখ YYYY-MM-DD আকারে লিখুন।,,ui,1,0,NewBookScreen.kt
 তালিকা পড়তে ডেটাবেস আপডেট দরকার — 033_profile_paging.sql চালান।,,ui,1,0,PublicProfileScreen.kt
 তালিকা লোড হয়নি। আবার চেষ্টা করুন।,,ui,1,0,BlockedUsersScreen.kt
@@ -756,10 +819,12 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 দেখা হয়েছে,,ui,1,0,UserDashboardScreen.kt
 দেখুন,,ui,1,0,LiveNotifications.kt
 দেবাঞ্জলি,,content,1,0,AuthorProfiles.kt
+দেশ,,content,1,0,WordLogic.kt
 দেশাত্মবোধক,,ui,1,0,MusicGenres.kt
 দ্বাদশ বর্ষ ১ম সংখ্যা (২০২৫),,content,1,0,NinghsingCheContentData.kt
 দ্রুত লিংকসমূহ,,ui,1,0,SiteFooter.kt
 ধরন / ক্যাটাগরি,,ui,1,0,GenreCombobox.kt
+"ধীরে চলে, পিঠে শক্ত খোলস",,content,1,0,WordLogic.kt
 ধ্রুমেল,,ui,1,0,MusicGenres.kt
 নগ্ন বা অশ্লীল ছবি ও কনটেন্ট আপলোড করা,,ui,1,0,ConsentPoliciesScreen.kt
 নতুন PDF বই প্রকাশিত হলে,,ui,1,0,AppNotificationManager.kt
@@ -781,6 +846,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 নতুন বই,,ui,1,0,NewBookScreen.kt
 নতুন ভিডিও যোগ হলে,,ui,1,0,AppNotificationManager.kt
 নতুন যোগ করুন,,ui,1,0,UserDashboardScreen.kt
+নতুন শব্দ,,ui,1,0,WordGameScreen.kt
 নথি,,content,1,0,NinghsingCheContentData.kt
 নবকুমার,,content,1,0,AuthorProfiles.kt
 নববর্ষ,,content,1,0,NinghsingCheContentData.kt
@@ -855,6 +921,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 পড়া যায় সবার — লেখা যায় নিজের নামে।,,ui,1,0,ForumScreens.kt
 পড়ার মতো কোনো লেখা পাওয়া যায়নি।,,ui,1,0,ArticleTtsPlayer.kt
 পড়ে শোনানোর সময় ত্রুটি হয়েছে।,,ui,1,0,ArticleTtsPlayer.kt
+পতেঙ্গা,,content,1,0,QuizLogic.kt
 পদবি,,ui,1,0,RegisterForm.kt
 পদবি / পরিচয় (আবশ্যক),,ui,1,0,UserProfileScreen.kt
 পদবি / পরিচয় দিন।,,ui,1,0,ReaderWorkspaceViewModel.kt
@@ -865,6 +932,8 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 পরের গানে যেতে এই বাটন চাপুন।,,ui,1,0,MusicPlayer.kt
 পরের ছবি,,ui,1,0,EditorialComponents.kt
 পরের পৃষ্ঠা,,ui,1,0,PdfViewerScreen.kt
+পরের প্রশ্ন,,ui,1,0,QuizGameScreen.kt
+পরের সংখ্যা,,ui,1,0,NumberGameScreen.kt
 পর্যালোচনায়,,ui,1,0,UserDashboardScreen.kt
 পর্যালোচিত,,ui,1,0,UserDashboardScreen.kt
 পলাশ,,content,1,0,AuthorProfiles.kt
@@ -874,6 +943,8 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 পাঠ্য লেখা,,ui,1,0,SettingsScreen.kt
 পাতা স্ন্যাপ,,ui,1,0,PdfViewerScreen.kt
 পাতার ফাঁক  ·  {1} dp,,ui,1,0,PdfViewerScreen.kt
+পানির রাসায়নিক সংকেত কোনটি?,,content,1,0,QuizLogic.kt
+পাবদা,,content,1,0,QuizLogic.kt
 পালা-কীর্তন,,ui,1,0,MusicGenres.kt
 পাশের টাইলে চাপ দিলে টাইলটি সরে যাবে।,,ui,1,0,PuzzleGameScreen.kt
 পাসওয়ার্ড অন্তত {1} অক্ষরের হতে হবে।,,ui,1,1,EmailAuth.kt
@@ -881,6 +952,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 পাসওয়ার্ড দেখুন,,ui,1,0,RegisterForm.kt
 পাসওয়ার্ড লুকান,,ui,1,0,RegisterForm.kt
 পাসওয়ার্ড সংরক্ষণ করুন,,ui,1,0,EmailAuthForm.kt
+পাহাড়,,content,1,0,WordLogic.kt
 পিডিএফ খালি এসেছে।,,ui,1,0,PdfHelper.kt
 পিডিএফ খুলুন,,ui,1,0,PdfHelper.kt
 পিডিএফ খোলা হচ্ছে…,,ui,1,0,PdfViewerScreen.kt
@@ -892,6 +964,8 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 পিডিএফ লিংক পাওয়া যায়নি।,,ui,1,0,PdfHelper.kt
 পিডিএফ ২০০ এমবি-র বেশি হতে পারে না।,,ui,1,0,ForumAttachmentUploader.kt
 পূর্ণ আকারের ছবি,,ui,1,0,HtmlArticleRenderer.kt
+পৃথিবী,,content,1,0,QuizLogic.kt
+পৃথিবীর দ্রুততম স্থলপ্রাণী কোনটি?,,content,1,0,QuizLogic.kt
 পৃষ্ঠা {1} / {2},,ui,1,0,PdfViewerScreen.kt
 পৃষ্ঠা খোলা যায়নি,,ui,1,0,NingshingCheWebsiteClient.kt
 পৃষ্ঠা ছাড়ুন,,ui,1,0,ReaderNavHost.kt
@@ -907,6 +981,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 "প্রকৃতির সাথে তাল মিলিয়ে নির্মিত পরিবেশবান্ধব বাঁশ, মাটি ও ছনের ঐতিহ্যবাহী ইঞ্চৌঘরের স্থাপত্য বিশ্লেষণ।",,content,1,0,NinghsingCheContentData.kt
 প্রকৃতির সাথে নিবিড় সম্পর্কের পরিচায়ক 'ইঞ্চৌঘর' ও মাটির তৈরি ভিটের বাস্তুসংস্থান ও নির্মাণ শৈলীর নান্দনিক পর্যালোচনা।,,content,1,0,NinghsingCheContentData.kt
 প্রচ্ছদের গল্প,,ui,1,0,HomeScreen.kt
+প্রজাপতি,,content,1,0,WordLogic.kt
 প্রতাপ,,content,1,0,AuthorProfiles.kt
 প্রতিক্রিয়া,,ui,1,0,ForumScreens.kt
 প্রতিক্রিয়া দেওয়া যায়নি।,,ui,1,0,ForumScreens.kt
@@ -933,9 +1008,12 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 প্রবন্ধের লিংক পাওয়া যায়নি; শুধু শিরোনাম শেয়ার করা হচ্ছে।,,ui,1,0,ArticleScreen.kt
 প্রবেশ করা হচ্ছে...,,ui,1,0,GoogleSignInButton.kt
 প্রভাস,,content,1,0,AuthorProfiles.kt
+প্রশান্ত মহাসাগর,,content,1,0,QuizLogic.kt
+প্রশ্ন,,ui,1,0,QuizGameScreen.kt
 প্রস্থ,,ui,1,0,PdfViewerScreen.kt
 প্রস্থ ও উচ্চতা দুটোই,,ui,1,0,PdfViewerScreen.kt
 "প্রাচীন লোকগাথা, বৈষ্ণব কাব্যানুবাদ, সেনাপতি রাজকুমার ও আধুনিক কবিদের লেখনীতে সমৃদ্ধ সাহিত্যধারার পরিক্রমা।",,content,1,0,NinghsingCheContentData.kt
+প্রাপ্তবয়স্ক মানুষের শরীরে হাড়ের সংখ্যা কত?,,content,1,0,QuizLogic.kt
 প্রামাণ্য দলিল,,content,1,0,NinghsingCheContentData.kt
 প্রিভিউ,,ui,1,0,NewMusicScreen.kt
 প্রেম,,ui,1,0,MusicGenres.kt
@@ -967,6 +1045,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 ফিচা / ড,,ui,1,0,Type.kt
 ফিচারড,,ui,1,0,Type.kt
 ফিচার্ড ও সম্পাদকীয় পছন্দ,,ui,1,0,SettingsScreen.kt
+ফুল আর গাছের জায়গা,,content,1,0,WordLogic.kt
 ফেব,,ui,1,0,UserDashboardCharts.kt
 ফোক-ফিউশন,,ui,1,0,MusicGenres.kt
 ফোন (ঐচ্ছিক),,ui,1,0,RegisterForm.kt
@@ -996,6 +1075,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 বই যোগ,,ui,1,0,UserDashboardScreen.kt
 বইটি খোলা যায়নি,,ui,1,0,PdfViewerScreen.kt
 বইটি খোলা যায়নি।,,ui,1,0,MainViewModels.kt
+বঙ্কিমচন্দ্র চট্টোপাধ্যায়,,content,1,0,QuizLogic.kt
 বড় করুন,,ui,1,0,ArticleScreen.kt
 বড় করে দেখুন,,ui,1,0,HtmlArticleRenderer.kt
 বন,,ui,1,0,EditorialPalettes.kt
@@ -1004,17 +1084,22 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 বর্ষপূর্তি,,content,1,0,NinghsingCheContentData.kt
 বাঁকা,,ui,1,0,HtmlContentEditor.kt
 বাংলা,,ui,1,0,LanguageSetupScreen.kt
-বাংলাদেশ,,ui,1,0,NingshingCheWebsiteClient.kt
+বাংলাদেশ কত সালে স্বাধীন হয়?,,content,1,0,QuizLogic.kt
+বাংলাদেশের জাতীয় ফল কোনটি?,,content,1,0,QuizLogic.kt
+বাংলাদেশের জাতীয় মাছ কোনটি?,,content,1,0,QuizLogic.kt
+বাগান,,content,1,0,WordLogic.kt
 বাদ্যযন্ত্র,,ui,1,0,MusicGenres.kt
 বার পঠিত,,ui,1,0,PublicProfileScreen.kt
 বার শোনা,,ui,1,0,PublicProfileScreen.kt
 বার্তা পাঠানো যায়নি ({1})। SQL মাইগ্রেশন 007 চালান।,,ui,1,1,SupabaseClient.kt
 বার্তা পাঠানো যায়নি।,,ui,1,0,ReaderWorkspaceViewModel.kt
 বাস্তুসংস্থান,,content,1,0,NinghsingCheContentData.kt
+বি,,ui,1,0,GamesScreen.kt
+বিকেল,,content,1,0,WordLogic.kt
 বিজ্ঞপ্তি ({1}),,ui,1,0,AccountHeaderButton.kt
 বিজ্ঞপ্তি ও আপডেট,,ui,1,0,SettingsScreen.kt
-বিজ্ঞান,,ui,1,0,NingshingCheWebsiteClient.kt
 বিজ্ঞান-ও-প্রযুক্তি,,ui,1,0,EditorialComponents.kt
+বিদ্যালয়,,content,1,0,WordLogic.kt
 বিবরণ,,ui,1,0,NewBookScreen.kt
 বিভাগ গুটিয়ে নিন,,ui,1,0,ForumScreens.kt
 বিভাগ ট্যাবসমূহ,,ui,1,0,UserDashboardScreen.kt
@@ -1029,7 +1114,10 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 বিশু,,content,1,0,NinghsingCheContentData.kt
 বিশু উৎসব: মণিপুরি নববর্ষের প্রকৃতি ও আত্মশুদ্ধির আনন্দধারা,,content,1,0,NinghsingCheContentData.kt
 বিশেষ নির্বাচন,,ui,1,0,HomeScreen.kt
+বিশ্ববিদ্যালয়,,content,1,0,WordLogic.kt
 "বিশ্বের একমাত্র ভাসমান হ্রদ লোকতাককে ঘিরে গড়ে ওঠা বিষ্ণুপ্রিয়া মণিপুরি লোকবিশ্বাস, নাগরাজ এবং প্রকৃতি বন্দনা।",,content,1,0,NinghsingCheContentData.kt
+বিশ্বের দীর্ঘতম সমুদ্র সৈকত কোনটি?,,content,1,0,QuizLogic.kt
+বিশ্বের সবচেয়ে বড় মহাসাগর কোনটি?,,content,1,0,QuizLogic.kt
 বিশ্লেষণ,,ui,1,0,UserDashboardScreen.kt
 বিষয় অনুযায়ী কার্ডগুলো এখানে আছে। একটি কার্ডে ট্যাপ করলে ওই বিভাগের সব প্রবন্ধ খুলবে।,,ui,1,0,HomeScreen.kt
 বিষয় অনুযায়ী ঘরগুলো এখানে আছে। শিরোনামে ট্যাপ করলে ঘরের তালিকা খুলবে।,,ui,1,0,ForumScreens.kt
@@ -1058,6 +1146,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 বিষ্ণুপ্রিয়া মণিপুরী / Bishnupriya Manipuri,,ui,1,0,LanguageSetupScreen.kt
 বিষ্ণুপ্রিয়া মণিপুরি ডিজিটাল কমিউনিটি,,ui,1,0,SplashScreen.kt
 বিস্তারিত (ঐচ্ছিক),,ui,1,0,ContentSafetySheet.kt
+বুধ,,content,1,0,QuizLogic.kt
 বের হতে আবার চাপুন,,ui,1,0,ReaderNavHost.kt
 বৈষ্ণব পদাবলী,,content,1,0,NinghsingCheContentData.kt
 বোর্ড উল্টান,,ui,1,0,ChessGameScreen.kt
@@ -1074,6 +1163,8 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 ভয়েস পুনরায় চালু করুন,,ui,1,0,ArticleScreen.kt
 ভয়েস শুনুন,,ui,1,0,ArticleScreen.kt
 ভলিউম {1}%,,ui,1,0,MusicPlayer.kt
+ভারত,,content,1,0,QuizLogic.kt
+ভারত মহাসাগর,,content,1,0,QuizLogic.kt
 ভাষা,,ui,1,0,SettingsScreen.kt
 "ভাষা আন্দোলন, প্রামাণ্য দলিল ও নৃতাত্ত্বিক গবেষণা প্রবন্ধমালা।",,content,1,0,NinghsingCheContentData.kt
 ভাষা আন্দোলনের প্রেক্ষাপট ও প্রাচীন লোকনৃত্যের সমাজতাত্ত্বিক মূল্যায়ন।,,content,1,0,NinghsingCheContentData.kt
@@ -1088,6 +1179,9 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 ভিডিও আর্কাইভে নতুন সংযোজন,,ui,1,0,SettingsScreen.kt
 ভিডিও চালান,,ui,1,0,MusicPlayer.kt
 ভুল তথ্য বা গুজব ছড়ানো,,ui,1,0,ConsentPoliciesScreen.kt
+"ভুল হলো, আবার চেষ্টা করুন",,ui,1,0,WordGameScreen.kt
+ভোরে সূর্যের ওঠা,,content,1,0,WordLogic.kt
+মঙ্গল,,content,1,0,QuizLogic.kt
 মডারেটর,,ui,1,0,SupabaseModels.kt
 মণিপুর,,content,1,0,NinghsingCheContentData.kt
 "মণিপুরি লোকসংস্কৃতি, নৃত্যকলা ও গীতিসংকলন",,content,1,0,NinghsingCheContentData.kt
@@ -1106,9 +1200,10 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 মন্তব্য পাঠানো হচ্ছে...,,ui,1,0,ReaderViewModels.kt
 মন্তব্য মুছে ফেলা যায়নি।,,ui,1,0,ReaderViewModels.kt
 মন্তব্যের খবর,,ui,1,0,ContentNotice.kt
+মহাকাশ,,content,1,0,QuizLogic.kt
+মহাবিদ্যালয়,,content,1,0,WordLogic.kt
 "মহারাস, বসন্তরাস, তাল-লয়, ঢাকের বোল এবং বিষ্ণুপ্রিয়া মণিপুরি ধ্রুপদী নৃত্যকলার পূর্ণাঙ্গ সচিত্র নির্দেশিকা।",,content,1,0,NinghsingCheContentData.kt
 মাঝখানের বড় বাটনটি গান চালু ও বন্ধ করে।,,ui,1,0,MusicPlayer.kt
-মাঝারি,,ui,1,0,ChessGameScreen.kt
 "মাতৃভাষাকে ইন্টারনেটের আঙিনায় সমৃদ্ধ করতে ডিজিটাল লিপিকরণ, তথ্যকোষ নির্মাণ ও ভবিষ্যৎ প্রযুক্তির মেলবন্ধন।",,content,1,0,NinghsingCheContentData.kt
 "মাতৃভাষায় বিজ্ঞান চেতনা প্রসার, ডিজিটাল মাধ্যমে ভাষা সংরক্ষণ এবং আধুনিক প্রযুক্তির সংযোগ।",,content,1,0,NinghsingCheContentData.kt
 "মাতৃভাষার প্রথম নারী শহীদ সুদেষ্ণা সিংহের জীবন, আদর্শ ও ১৬ মার্চের আত্মদানের ইতিহাস।",,content,1,0,NinghsingCheContentData.kt
@@ -1120,6 +1215,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 মুদ্রিত সংখ্যা,,content,1,0,NinghsingCheContentData.kt
 মূল লেখা,,ui,1,0,NewArticleScreen.kt
 মেইলে আসা কোডটি দিন,,ui,1,0,EmailAuthForm.kt
+মেঘ ছুঁয়ে আকাশের দিকে ওঠে,,content,1,0,WordLogic.kt
 মেনু,,ui,1,0,ReaderBottomNavigation.kt
 মেমরি ও অফলাইন ক্যাশ ব্যবস্থাপনা,,ui,1,0,SettingsScreen.kt
 মোট {1} · শেষ {2} দিনে {3},,ui,1,0,UserDashboardCharts.kt
@@ -1135,17 +1231,23 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 যে কোনো প্রবন্ধের কার্ডে বা পড়ার সময় বুকমার্ক আইকনে চাপ দিলে তা এখানে সংরক্ষিত থাকবে।,,ui,1,0,BookmarksScreen.kt
 যে রঙে অ্যাপটি পড়তে চান সেটি বেছে নিন — প্রতিটি প্যালেটে লাইট ও ডার্ক দুটি রূপ আছে।,,ui,1,0,SettingsScreen.kt
 যেকোনো কার্ডে ট্যাপ করলে পুরো আলোচনা ও উত্তরগুলো খুলবে। লেখকের নামে ট্যাপ করলে তার প্রোফাইল দেখা যাবে।,,ui,1,0,ForumScreens.kt
+যেখানে খাবার রাঁধা হয়,,content,1,0,WordLogic.kt
+যেখানে পড়াশোনা হয়,,content,1,0,WordLogic.kt
 যোগ করুন,,ui,1,0,UserDashboardScreen.kt
 যোগাযোগ করুন,,ui,1,0,SiteFooter.kt
 "যৌন স্পষ্ট বা শিশু-সংক্রান্ত যেকোনো অশ্লীলতা নিষিদ্ধ, এবং তা অবিলম্বে সরানো হবে।",,ui,1,0,TermsConsentDialog.kt
 রক,,ui,1,0,MusicGenres.kt
+রঙিন পাখা মেলে ওড়ে,,content,1,0,WordLogic.kt
 রঙের প্যালেট,,ui,1,0,SettingsScreen.kt
 রণজিত,,content,1,0,AuthorProfiles.kt
 রণজি্ত,,content,1,0,AuthorProfiles.kt
 রণজিৎ,,content,1,0,AuthorProfiles.kt
 রনি,,content,1,0,AuthorProfiles.kt
+রবীন্দ্রনাথ ঠাকুর,,content,1,0,QuizLogic.kt
+রবীন্দ্রনাথ ঠাকুর কোন সালে নোবেল পুরস্কার পান?,,content,1,0,QuizLogic.kt
 রাখুয়াল,,ui,1,0,MusicGenres.kt
 রাতের মোড,,ui,1,0,PdfViewerScreen.kt
+রান্নাঘর,,content,1,0,WordLogic.kt
 রাস,,ui,1,0,MusicGenres.kt
 রিপিট,,ui,1,0,MusicPlayer.kt
 রিপোর্ট জমা হয়েছে,,ui,1,0,ContentSafetySheet.kt
@@ -1154,10 +1256,12 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 রিমিক্স,,ui,1,0,MusicGenres.kt
 রিলোড,,ui,1,0,UserDashboardScreen.kt
 রিসেট,,ui,1,0,ArticleScreen.kt
+রুই,,content,1,0,QuizLogic.kt
 লাইক {1} ·,,ui,1,0,ForumScreens.kt
 লাইট,,ui,1,0,SettingsScreen.kt
 লাইনের ফাঁক (Line Spacing),,ui,1,0,ArticleScreen.kt
 লাইভ প্রিভিউ (কালপুরুষ ফন্ট):,,ui,1,0,ArticleScreen.kt
+লিচু,,content,1,0,QuizLogic.kt
 লিরিক,,ui,1,0,MusicPlayer.kt
 লেখক / সম্পাদক,,ui,1,0,NewBookScreen.kt
 লেখক পরিচিতি,,ui,1,0,FeatureWalkthroughScreen.kt
@@ -1176,6 +1280,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 লোকতাক হ্রদ,,content,1,0,NinghsingCheContentData.kt
 লোকসংস্কৃতি,,content,1,0,NinghsingCheContentData.kt
 লোকসাহিত্য গবেষণা সংস্করণ (২০২২),,content,1,0,NinghsingCheContentData.kt
+শরীর,,content,1,0,QuizLogic.kt
 শর্তাবলি ও নীতিমালা,,ui,1,0,ConsentPoliciesScreen.kt
 শর্তাবলী,,ui,1,0,SiteFooter.kt
 শহীদ সুদেষ্ণা সিংহ স্মারক পত্রিকা,,content,1,0,NinghsingCheContentData.kt
@@ -1184,7 +1289,6 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 "শারদীয় উৎসবের রঙে সাজানো বিষ্ণুপ্রিয়া মণিপুরি সাহিত্য, গল্প ও স্মৃতিকথা সংকলন।",,content,1,0,NinghsingCheContentData.kt
 শারদীয় বিশেষ সংখ্যা (২০২৪),,content,1,0,NinghsingCheContentData.kt
 শারদীয় সংখ্যা,,content,1,0,NinghsingCheContentData.kt
-শিক্ষা,,content,1,0,NinghsingCheContentData.kt
 শিরোনাম অন্তত ৪ অক্ষরের হতে হবে।,,ui,1,0,ForumText.kt
 শিরোনাম আবশ্যক।,,ui,1,0,ReaderWorkspaceViewModel.kt
 শিরোনাম ও PDF ফাইল নির্বাচন করুন।,,ui,1,0,NewBookScreen.kt
@@ -1196,6 +1300,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 শিশির,,content,1,0,AuthorProfiles.kt
 শিশু,,ui,1,0,MusicGenres.kt
 শীর্ষ উত্তর,,ui,1,0,ForumScreens.kt
+শুক্র,,content,1,0,QuizLogic.kt
 শুধু ছবি ও পিডিএফ ফাইল যুক্ত করা যাবে।,,ui,1,0,ForumAttachmentUploader.kt
 শুধু বৈধ PDF ফাইল নির্বাচন করুন।,,ui,1,0,BookPdfUploader.kt
 শুনুন,,ui,1,0,NewMusicScreen.kt
@@ -1222,6 +1327,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 সংস্কৃতি ও ঐতিহ্য,,ui,1,0,FeatureWalkthroughScreen.kt
 সকল কন্টেন্ট তৈরি ও সম্পাদনার অনুমতি,,ui,1,0,SupabaseModels.kt
 "সকল ক্ষমতা, সেটিংস ও মুছে ফেলার পূর্ণ নিয়ন্ত্রণ",,ui,1,0,SupabaseModels.kt
+সকাল,,content,1,0,WordLogic.kt
 সঙ্গীতের জগৎ,,ui,1,0,FeatureWalkthroughScreen.kt
 সঠিক ইমেইল দিন অথবা ঐচ্ছিক ঘরটি খালি রাখুন।,,ui,1,0,ReaderViewModels.kt
 সঠিক নাম লিখুন। শুধু অক্ষর ব্যবহার করুন — এলোমেলো নাম বা ইমেইলের মতো অংশ চলবে না।,,ui,1,0,RegisterForm.kt
@@ -1231,7 +1337,6 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 সব বিজ্ঞপ্তি,,ui,1,0,SettingsScreen.kt
 সব ভিডিও,,ui,1,0,VideosScreen.kt
 সবুজ পাতা আর অলিভ-সোনালি,,ui,1,0,EditorialPalettes.kt
-সময়,,ui,1,0,MusicPlayer.kt
 সময়ের সাথে ভিউ,,ui,1,0,UserDashboardCharts.kt
 সমাজ-ও-সংস্কৃতি,,ui,1,0,EditorialComponents.kt
 সমাজতত্ত্ব,,content,1,0,NinghsingCheContentData.kt
@@ -1251,7 +1356,6 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 সরাত,,ui,1,0,MusicGenres.kt
 সর্বশেষ আপডেট পেতে আমাদের অ্যাপটি ডাউনলোড করুন,,ui,1,0,SiteFooter.kt
 সর্বোচ্চ {1},,ui,1,0,UserDashboardCharts.kt
-সহজ,,ui,1,0,ChessGameScreen.kt
 সহিংসতা বা হুমকি,,ui,1,0,ContentSafetySheet.kt
 সাংস্কৃতিক অভিযাত্রা,,content,1,0,NinghsingCheContentData.kt
 সাংস্কৃতিক কর্মী ও প্রাবন্ধিক,,content,1,0,NinghsingCheContentData.kt
@@ -1262,6 +1366,8 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 সাইন-ইন ছাড়া পরবর্তী,,ui,1,0,FirstRunFlow.kt
 সাজানোর ধরন,,ui,1,0,ForumScreens.kt
 সাদা / লাইট,,ui,1,0,SettingsScreen.kt
+সাবাশ! সব জোড়া মিলেছে।,,ui,1,0,MemoryGameScreen.kt
+সাবাশ! সব সংখ্যা পেয়েছেন।,,ui,1,0,NumberGameScreen.kt
 সামাজিক কার্যকলাপ,,content,1,0,NinghsingCheContentData.kt
 সামাজিক নিয়ম,,content,1,0,NinghsingCheContentData.kt
 সাম্প্রতিক পঠিত তালিকা মুছে ফেলুন,,ui,1,0,SettingsScreen.kt
@@ -1283,7 +1389,12 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 সুবর্ণ জয়ন্তী,,content,1,0,NinghsingCheContentData.kt
 সুবর্ণ জয়ন্তী সংস্করণ (২০২৪),,content,1,0,NinghsingCheContentData.kt
 সুরজিত,,content,1,0,AuthorProfiles.kt
+সূর্য ওঠার সময়,,content,1,0,WordLogic.kt
+সূর্য ঢলার সময়,,content,1,0,WordLogic.kt
+সূর্যের সবচেয়ে কাছের গ্রহ কোনটি?,,content,1,0,QuizLogic.kt
+সূর্যোদয়,,content,1,0,WordLogic.kt
 সেনাপতি রাজকুমার,,content,1,0,NinghsingCheContentData.kt
+সেন্টমার্টিন,,content,1,0,QuizLogic.kt
 সেপ্টে,,ui,1,0,UserDashboardCharts.kt
 সেপ্টেম্বর মাস,,ui,1,0,ReaderViewModels.kt
 সেশন শেষ হয়ে গেছে। আবার সাইন ইন করুন।,,ui,1,0,EmailAuth.kt
@@ -1294,6 +1405,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 স্ক্রল হ্যান্ডেল,,ui,1,0,PdfViewerScreen.kt
 স্ক্রিন জ্বালিয়ে রাখুন,,ui,1,0,PdfViewerScreen.kt
 স্থাপত্য গবেষণা গ্রন্থ (২০২১),,content,1,0,NinghsingCheContentData.kt
+স্নাতকের পড়াশোনা হয় যেখানে,,content,1,0,WordLogic.kt
 স্প্যাম ও অযাচিত বিজ্ঞাপন পোস্ট করা,,ui,1,0,ConsentPoliciesScreen.kt
 স্প্যাম বা বিজ্ঞাপন,,ui,1,0,ContentSafetySheet.kt
 "স্প্যাম, বিজ্ঞাপন, ছদ্মবেশ বা প্রতারণামূলক তথ্য ছড়ানো যাবে না।",,ui,1,0,TermsConsentDialog.kt
@@ -1309,9 +1421,11 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 স্লিপ টাইমার শেষ,,ui,1,0,MusicController.kt
 হয়রানি বা বুলিং,,ui,1,0,ContentSafetySheet.kt
 "হয়রানি, হুমকি বা কারো ব্যক্তিগত তথ্য অনুমতি ছাড়া প্রকাশ করা যাবে না।",,ui,1,0,TermsConsentDialog.kt
+হরিণ,,content,1,0,QuizLogic.kt
 হাব্বি মন্তব্যহানি,,ui,1,0,NingshingCheWebsiteClient.kt
 "হারিয়ে যাওয়া স্মৃতি, প্রাচীন পল্লীগ্রামের আখ্যান এবং সমাজজীবনের অমূল্য স্মৃতিকথা।",,content,1,0,NinghsingCheContentData.kt
 হার্ট বাটনে ট্যাপ করলে গানটি পছন্দের তালিকায় যাবে।,,ui,1,0,MusicPlayer.kt
+হাসপাতাল,,content,1,0,WordLogic.kt
 হিমাদ্র,,content,1,0,AuthorProfiles.kt
 হেমতা,,content,1,0,AuthorProfiles.kt
 হেমন্ত,,content,1,0,AuthorProfiles.kt
@@ -1327,12 +1441,16 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 ১২ এপ্রিল ২০২৪,,content,1,0,NinghsingCheContentData.kt
 ১৫ জানুয়ারি ২০২৫,,content,1,0,NinghsingCheContentData.kt
 ১৬ মার্চ ২০২৪,,content,1,0,NinghsingCheContentData.kt
+১৮০টি,,content,1,0,QuizLogic.kt
 "১৯৫৫ সালের ভাষা আন্দোলনের ঐতিহাসিক পটভূমি, মাতৃভাষার অধিকার রক্ষা এবং শহীদ সুদেষ্ণা সিংহের অসামান্য আত্মত্যাগের প্রামাণ্য ইতিহাস।",,content,1,0,NinghsingCheContentData.kt
 ১৯৫৫ সালের ১৬ মার্চ থেকে শুরু করে মাতৃভাষা স্বীকৃতির দীর্ঘ ঐতিহাসিক সংগ্রামের পূর্ণাঙ্গ প্রামাণ্য নথি ও চিত্রাবলি।,,content,1,0,NinghsingCheContentData.kt
 ১–{1},,ui,1,0,PdfViewerScreen.kt
 ২০ ডিসেম্বর ২০২৪,,content,1,0,NinghsingCheContentData.kt
+২০৬টি,,content,1,0,QuizLogic.kt
+২৫০টি,,content,1,0,QuizLogic.kt
 ২৮ ডিসেম্বর ২০২৪,,content,1,0,NinghsingCheContentData.kt
 ৩টি প্রবন্ধ · ৫টি গান · ৯২০ পয়েন্ট,,ui,1,0,PortalModels.kt
+৩০০টি,,content,1,0,QuizLogic.kt
 ৬ সংখ্যার কোড,,ui,1,0,EmailAuthForm.kt
 — শেষ —,,ui,1,0,ListScreens.kt
 📎 পিডিএফ সংযুক্ত,,ui,1,0,UserDashboardScreen.kt

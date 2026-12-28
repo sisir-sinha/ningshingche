@@ -45,6 +45,10 @@ sealed class Screen(val route: String) {
     data object Games : Screen("games")
     data object PuzzleGame : Screen("games/puzzle")
     data object ChessGame : Screen("games/chess")
+    data object WordGame : Screen("games/word")
+    data object MemoryGame : Screen("games/memory")
+    data object NumberGame : Screen("games/numbers")
+    data object QuizGame : Screen("games/quiz")
     data object AuthorsDirectory : Screen("authors_directory")
 
     /** `explore?tab=<key>`; `route` (no argument) opens the first tab. */

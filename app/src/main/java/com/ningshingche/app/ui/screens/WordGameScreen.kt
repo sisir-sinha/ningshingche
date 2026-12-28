@@ -1,0 +1,427 @@
+package com.ningshingche.app.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.ningshingche.app.games.WordEntry
+import com.ningshingche.app.games.WordLogic
+import com.ningshingche.app.ui.editorial.toBengaliNumeral
+import com.ningshingche.app.ui.i18n.t
+import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.leading
+import com.ningshingche.app.ui.theme.textSize
+import kotlinx.coroutines.delay
+import kotlin.random.Random
+
+/**
+ * শব্দজট: a Bengali word arrives shuffled onto letter tiles; tap the
+ * tiles into the slots above to rebuild it from the hint. Tiles are
+ * letter-clusters (see [WordLogic.clustersOf]) so conjuncts like ক্ষ
+ * stay in one piece. A wrong spelling clears the slots, a right one
+ * scores and deals the next word. All state changes are taps — the only
+ * timer is the steady clock.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun WordGameScreen(onBackClick: () -> Unit) {
+    var level by remember { mutableIntStateOf(1) }
+    var entry by remember { mutableStateOf(randomWordEntry(1, null)) }
+    var tiles by remember { mutableStateOf(WordLogic.shuffledClusters(entry)) }
+    var slots by remember { mutableStateOf<List<Int?>>(List(WordLogic.clustersOf(entry.word).size) { null }) }
+    var score by remember { mutableIntStateOf(0) }
+    var mistakes by remember { mutableIntStateOf(0) }
+    var seconds by remember { mutableIntStateOf(0) }
+    // 0 playing, 1 just spelled right, 2 just spelled wrong.
+    var feedback by remember { mutableIntStateOf(0) }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(1000)
+            seconds++
+        }
+    }
+
+    fun startRound(next: WordEntry) {
+        entry = next
+        tiles = WordLogic.shuffledClusters(next)
+        slots = List(WordLogic.clustersOf(next.word).size) { null }
+        feedback = 0
+    }
+
+    LaunchedEffect(feedback) {
+        if (feedback == 1) {
+            delay(1000)
+            startRound(randomWordEntry(level, entry))
+        } else if (feedback == 2) {
+            delay(900)
+            slots = List(slots.size) { null }
+            feedback = 0
+        }
+    }
+
+    fun tapTile(tileIndex: Int) {
+        if (feedback != 0) return
+        if (slots.contains(tileIndex)) return
+        val emptySlot = slots.indexOfFirst { it == null }
+        if (emptySlot < 0) return
+        val nextSlots = slots.mapIndexed { i, value -> if (i == emptySlot) tileIndex else value }
+        slots = nextSlots
+        if (nextSlots.none { it == null }) {
+            val placed = nextSlots.mapNotNull { slot -> slot?.let { tiles[it] } }
+            if (WordLogic.isCorrect(entry, placed)) {
+                feedback = 1
+                score++
+            } else {
+                feedback = 2
+                mistakes++
+            }
+        }
+    }
+
+    fun tapSlot(slotIndex: Int) {
+        if (feedback != 0) return
+        if (slots[slotIndex] == null) return
+        slots = slots.mapIndexed { i, value -> if (i == slotIndex) null else value }
+    }
+
+    val slotTextSize = if (slots.size <= 4) 26 else 20
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(t("শব্দজট"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick, modifier = Modifier.testTag("word_back_button")) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = t("ফিরুন"))
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                )
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                for (option in listOf(1, 2, 3)) {
+                    val active = option == level
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(
+                                if (active) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.surfaceVariant
+                            )
+                            .clickable {
+                                if (option != level) {
+                                    level = option
+                                    startRound(randomWordEntry(option, entry))
+                                }
+                            }
+                            .padding(horizontal = 14.dp, vertical = 7.dp)
+                            .testTag("word_level_$option"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = when (option) {
+                                1 -> t("সহজ")
+                                2 -> t("মাঝারি")
+                                else -> t("কঠিন")
+                            },
+                            fontFamily = Kalpurush,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = textSize(14),
+                            lineHeight = leading(14),
+                            color = if (active) MaterialTheme.colorScheme.onPrimary
+                            else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                WordStatChip(
+                    label = t("সময়"),
+                    value = formatClock(seconds),
+                    tag = "word_clock",
+                    modifier = Modifier.weight(1f)
+                )
+                WordStatChip(
+                    label = t("স্কোর"),
+                    value = toBengaliNumeral(score),
+                    tag = "word_score",
+                    modifier = Modifier.weight(1f)
+                )
+                WordStatChip(
+                    label = t("ভুল"),
+                    value = toBengaliNumeral(mistakes),
+                    tag = "word_mistakes",
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            // The answer slots: filled ones give their tile back on tap.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("word_board"),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                slots.forEachIndexed { slotIndex, tileIndex ->
+                    val filled = tileIndex != null
+                    val slotColor = when {
+                        feedback == 1 -> MaterialTheme.colorScheme.primaryContainer
+                        feedback == 2 -> MaterialTheme.colorScheme.errorContainer
+                        filled -> MaterialTheme.colorScheme.surfaceVariant
+                        else -> MaterialTheme.colorScheme.surface
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .aspectRatio(1f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(slotColor)
+                            .border(
+                                1.5.dp,
+                                MaterialTheme.colorScheme.outline.copy(alpha = 0.7f),
+                                RoundedCornerShape(12.dp)
+                            )
+                            .clickable { tapSlot(slotIndex) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (filled) {
+                            Text(
+                                text = tiles[tileIndex!!],
+                                fontFamily = Kalpurush,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = textSize(slotTextSize),
+                                lineHeight = leading(slotTextSize),
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(14.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(MaterialTheme.colorScheme.primaryContainer)
+                        .padding(horizontal = 12.dp, vertical = 5.dp)
+                ) {
+                    Text(
+                        text = entry.category,
+                        fontFamily = Kalpurush,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = textSize(12),
+                        lineHeight = leading(12),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                }
+                Text(
+                    text = entry.hint,
+                    fontFamily = Kalpurush,
+                    fontSize = textSize(15),
+                    lineHeight = leading(15),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("word_hint")
+                )
+            }
+
+            Spacer(Modifier.height(18.dp))
+
+            // The shuffled tiles; a placed tile stays in its row, dimmed.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("word_tiles"),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                tiles.forEachIndexed { tileIndex, cluster ->
+                    val used = slots.contains(tileIndex)
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .aspectRatio(1f)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(
+                                if (used) MaterialTheme.colorScheme.surfaceVariant
+                                else MaterialTheme.colorScheme.primary
+                            )
+                            .clickable { tapTile(tileIndex) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = cluster,
+                            fontFamily = Kalpurush,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = textSize(slotTextSize),
+                            lineHeight = leading(slotTextSize),
+                            color = if (used) MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+                            else MaterialTheme.colorScheme.onPrimary
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(16.dp))
+
+            Text(
+                text = when (feedback) {
+                    1 -> t("ঠিক হয়েছে!")
+                    2 -> t("ভুল হলো, আবার চেষ্টা করুন")
+                    else -> t("অক্ষর সাজিয়ে শব্দ বানান")
+                },
+                fontFamily = Kalpurush,
+                fontWeight = FontWeight.Bold,
+                fontSize = textSize(16),
+                lineHeight = leading(16),
+                color = when (feedback) {
+                    1 -> MaterialTheme.colorScheme.primary
+                    2 -> MaterialTheme.colorScheme.error
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                },
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("word_status")
+            )
+
+            Spacer(Modifier.height(16.dp))
+
+            Button(
+                onClick = { startRound(randomWordEntry(level, entry)) },
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+                    .testTag("word_new_button")
+            ) {
+                Text(
+                    text = t("নতুন শব্দ"),
+                    fontFamily = Kalpurush,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = textSize(15),
+                    lineHeight = leading(15)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun WordStatChip(label: String, value: String, tag: String, modifier: Modifier = Modifier) {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = modifier.testTag(tag)
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = label,
+                fontFamily = Kalpurush,
+                fontSize = textSize(11),
+                lineHeight = leading(11),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = value,
+                fontFamily = Kalpurush,
+                fontWeight = FontWeight.Bold,
+                fontSize = textSize(17),
+                lineHeight = leading(17),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+    }
+}
+
+private fun randomWordEntry(level: Int, exclude: WordEntry?): WordEntry {
+    val bank = WordLogic.wordsForLevel(level)
+    var pick = bank[Random.nextInt(bank.size)]
+    if (bank.size > 1) {
+        var guard = 0
+        while (pick == exclude && guard < 12) {
+            pick = bank[Random.nextInt(bank.size)]
+            guard++
+        }
+    }
+    return pick
+}
+
+private fun formatClock(totalSeconds: Int): String {
+    val minutes = totalSeconds / 60
+    val secondsPart = totalSeconds % 60
+    fun two(n: Int): String {
+        val s = toBengaliNumeral(n)
+        return if (s.length < 2) toBengaliNumeral(0) + s else s
+    }
+    return "${two(minutes)}:${two(secondsPart)}"
+}
+

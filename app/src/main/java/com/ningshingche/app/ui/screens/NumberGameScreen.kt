@@ -1,0 +1,322 @@
+package com.ningshingche.app.ui.screens
+
+import android.graphics.Paint
+import android.graphics.Typeface
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.ningshingche.app.games.NumberLogic
+import com.ningshingche.app.ui.editorial.toBengaliNumeral
+import com.ningshingche.app.ui.i18n.t
+import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.leading
+import com.ningshingche.app.ui.theme.textSize
+import kotlinx.coroutines.delay
+
+private const val NUMBERS_COUNT = 25
+private const val NUMBERS_SIDE = 5
+
+/**
+ * সংখ্যা খোঁজ: numbers 1–25 scattered over a 5×5 field — tap them in
+ * ascending order against the clock. Each number is a raised disc on
+ * Canvas (offset shadow, glossy face); a found number settles into the
+ * primary tint with a tick, a wrong tap flashes its ring and counts a
+ * mistake. Repaints happen on taps only.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NumberGameScreen(onBackClick: () -> Unit) {
+    var grid by remember { mutableStateOf(NumberLogic.newGrid(NUMBERS_COUNT)) }
+    var nextNumber by remember { mutableIntStateOf(1) }
+    var mistakes by remember { mutableIntStateOf(0) }
+    var seconds by remember { mutableIntStateOf(0) }
+    var wrongIndex by remember { mutableStateOf<Int?>(null) }
+    val solved = nextNumber > NUMBERS_COUNT
+
+    LaunchedEffect(solved) {
+        if (!solved) {
+            while (true) {
+                delay(1000)
+                seconds++
+            }
+        }
+    }
+
+    LaunchedEffect(wrongIndex) {
+        if (wrongIndex != null) {
+            delay(450)
+            wrongIndex = null
+        }
+    }
+
+    fun tapCell(index: Int) {
+        if (solved) return
+        val value = grid[index]
+        when {
+            value == nextNumber -> nextNumber++
+            value > nextNumber -> {
+                wrongIndex = index
+                mistakes++
+            }
+            else -> Unit // already found; ignore quietly
+        }
+    }
+
+    fun newGame() {
+        grid = NumberLogic.newGrid(NUMBERS_COUNT)
+        nextNumber = 1
+        mistakes = 0
+        seconds = 0
+        wrongIndex = null
+    }
+
+    val foundColor = MaterialTheme.colorScheme.primary
+    val wrongColor = MaterialTheme.colorScheme.error
+    val numberPaint = remember {
+        Paint().apply {
+            isAntiAlias = true
+            isFakeBoldText = true
+            typeface = Typeface.DEFAULT_BOLD
+            textAlign = Paint.Align.CENTER
+        }
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = { Text(t("সংখ্যা খোঁজ"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold) },
+                navigationIcon = {
+                    IconButton(onClick = onBackClick, modifier = Modifier.testTag("numbers_back_button")) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = t("ফিরুন"))
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                )
+            )
+        }
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                NumberStatChip(
+                    label = t("সময়"),
+                    value = numbersClock(seconds),
+                    tag = "numbers_clock",
+                    modifier = Modifier.weight(1f)
+                )
+                NumberStatChip(
+                    label = t("পরের সংখ্যা"),
+                    value = if (solved) "✓" else toBengaliNumeral(nextNumber),
+                    tag = "numbers_target",
+                    modifier = Modifier.weight(1f)
+                )
+                NumberStatChip(
+                    label = t("ভুল"),
+                    value = toBengaliNumeral(mistakes),
+                    tag = "numbers_mistakes",
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Spacer(Modifier.height(14.dp))
+
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+            ) {
+                Canvas(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(10.dp)
+                        .testTag("numbers_board")
+                        .pointerInput(grid, nextNumber, solved) {
+                            detectTapGestures { offset ->
+                                val cell = this.size.minDimension / NUMBERS_SIDE.toFloat()
+                                val col = (offset.x / cell).toInt().coerceIn(0, NUMBERS_SIDE - 1)
+                                val row = (offset.y / cell).toInt().coerceIn(0, NUMBERS_SIDE - 1)
+                                tapCell(row * NUMBERS_SIDE + col)
+                            }
+                        }
+                ) {
+                    val cell = this.size.minDimension / NUMBERS_SIDE
+                    val radius = cell * 0.40f
+                    numberPaint.textSize = cell * 0.40f
+
+                    for (index in grid.indices) {
+                        val value = grid[index]
+                        val row = index / NUMBERS_SIDE
+                        val col = index % NUMBERS_SIDE
+                        val centerX = (col + 0.5f) * cell
+                        val centerY = (row + 0.5f) * cell
+                        val found = value < nextNumber
+                        val isWrong = wrongIndex == index
+
+                        drawCircle(
+                            color = Color.Black.copy(alpha = 0.18f),
+                            radius = radius,
+                            center = Offset(centerX, centerY + cell * 0.045f)
+                        )
+                        drawCircle(
+                            color = if (found) foundColor
+                            else Color.hsl((value * 47) % 360f, 52f, 54f),
+                            radius = radius,
+                            center = Offset(centerX, centerY)
+                        )
+                        // Glossy top crescent.
+                        drawCircle(
+                            color = Color.White.copy(alpha = 0.20f),
+                            radius = radius * 0.62f,
+                            center = Offset(centerX, centerY - radius * 0.28f)
+                        )
+                        if (isWrong) {
+                            drawCircle(
+                                color = wrongColor,
+                                radius = radius * 1.06f,
+                                center = Offset(centerX, centerY),
+                                style = Stroke(width = cell * 0.06f)
+                            )
+                        }
+
+                        numberPaint.color = android.graphics.Color.WHITE
+                        val baseline = centerY - (numberPaint.descent() + numberPaint.ascent()) / 2f
+                        drawContext.canvas.nativeCanvas.drawText(
+                            if (found) "✓" else toBengaliNumeral(value),
+                            centerX,
+                            baseline,
+                            numberPaint
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(14.dp))
+
+            Text(
+                text = if (solved) t("সাবাশ! সব সংখ্যা পেয়েছেন।") else t("ছোট থেকে বড় ক্রমে টিপুন"),
+                fontFamily = Kalpurush,
+                fontWeight = FontWeight.Bold,
+                fontSize = textSize(16),
+                lineHeight = leading(16),
+                color = if (solved) MaterialTheme.colorScheme.primary
+                else MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("numbers_status")
+            )
+
+            Spacer(Modifier.height(16.dp))
+
+            Button(
+                onClick = { newGame() },
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(50.dp)
+                    .testTag("numbers_new_button")
+            ) {
+                Text(
+                    text = if (solved) t("আবার খেলুন") else t("নতুন খেলা"),
+                    fontFamily = Kalpurush,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = textSize(15),
+                    lineHeight = leading(15)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NumberStatChip(label: String, value: String, tag: String, modifier: Modifier = Modifier) {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = modifier.testTag(tag)
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = label,
+                fontFamily = Kalpurush,
+                fontSize = textSize(11),
+                lineHeight = leading(11),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = value,
+                fontFamily = Kalpurush,
+                fontWeight = FontWeight.Bold,
+                fontSize = textSize(17),
+                lineHeight = leading(17),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
+    }
+}
+
+private fun numbersClock(totalSeconds: Int): String {
+    val minutes = totalSeconds / 60
+    val secondsPart = totalSeconds % 60
+    fun two(n: Int): String {
+        val s = toBengaliNumeral(n)
+        return if (s.length < 2) toBengaliNumeral(0) + s else s
+    }
+    return "${two(minutes)}:${two(secondsPart)}"
+}
