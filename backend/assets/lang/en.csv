@@ -113,6 +113,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 অবদান পয়েন্ট,Contribution points
 অবদানকারী,Contributor
 অবদানকারীর তালিকা ও আপনার নিজের পয়েন্ট দেখতে সাইন ইন করুন।,Sign in to see the contributor list and your own points.
+অভিনন্দন!,Congratulations!
 অভিনন্দন! আপনি জিতেছেন।,Congratulations! You win.
 অভিনন্দন! পাজল মিলে গেছে।,Well done! The puzzle is solved.
 "অশালীন ভাষা, গালিগালাজ ও কুরুচিপূর্ণ মন্তব্য","Abusive language, slang and rude comments"
@@ -179,6 +180,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 আপনার সংরক্ষিত প্লেলিস্ট,Your saved playlist
 আপনার সেশনের মেয়াদ শেষ হয়েছে। আবার সাইন ইন করলে তালিকা ও পয়েন্ট দেখা যাবে।,Your session has ended. Sign in again to see the list and the points.
 আপনি,You
+আপনি জিতেছেন।,You won.
 আপনি সাদা,You are White
 আপলোড করা PDF যাচাই করা যায়নি।,The uploaded PDF could not be verified.
 আপলোড সার্ভার এখন সাড়া দিচ্ছে না ({1})।,The upload server is not responding right now ({1}).
@@ -352,7 +354,6 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 কমা বা ট্যাব চাপলে চিপ হবে,Press comma or Tab to make a chip
 কম্পিউটার জিতেছে। আবার চেষ্টা করুন।,The computer wins. Try again.
 কম্পিউটার ভাবছে…,The computer is thinking…
-কম্পিউটারের বিপক্ষে দাবা খেলুন,Play chess against the computer
 কয়েক ধাপে ড্যাশবোর্ডের সব অংশ চিনে নিন — যেকোনো ধাপে এড়িয়ে যেতে পারেন।,Get to know every part of the dashboard in a few steps — you can skip at any step.
 কয়েক ধাপে প্লেয়ারের সব বাটন চিনে নিন — যেকোনো ধাপে এড়িয়ে যেতে পারেন।,Learn every player button in a few steps — you can skip at any step.
 কয়েক ধাপে ফোরামের সব অংশ চিনে নিন — যেকোনো ধাপে এড়িয়ে যেতে পারেন।,Learn every part of the forum in a few steps — you can skip at any step.
@@ -396,6 +397,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 খেলা,Games
 খেলা খেলতে লগইন করুন,Log in to play games
 খেলা ড্র হয়েছে।,The game is a draw.
+খেলা শেষ!,Game over!
 খেলাটি আবার খেলুন,Play the game again
 খোঁজ করুন,Search
 খোঁজার ফলাফল,Search results
@@ -488,7 +490,6 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 জেলা / দেশ (ঐচ্ছিক),District / country (optional)
 জোড়া,Pairs
 ঝলমলে গল্পগুলো এখানে নিজে নিজে স্লাইড হয়। যেকোনো ছবিতে ট্যাপ করলে পুরো প্রবন্ধ খুলবে।,Featured stories slide by on their own here. Tap any image to open the full article.
-টাইল সরিয়ে ক্রমে সাজান,Slide the tiles into order
 টিউটোরিয়াল শেষ। শুভ শ্রবণ!,Tutorial finished. Happy listening!
 ট্যাগসমূহ,Tags
 "ঠান্ডা কাগজ, ইন্ডিগো আর সোনালি","Cool paper, indigo and gold"
@@ -656,6 +657,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 পর্যালোচনায়,Under review
 পর্যালোচিত,Reviewed
 পল্লী,Palli
+পাজল মিলে গেছে।,The puzzle is solved.
 পাঠক,Reader
 পাঠক {1},Reader {1}
 পাঠকের সেটিংস,Reader settings
@@ -900,7 +902,6 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 "ভুল হলো, আবার চেষ্টা করুন",Wrong — try again
 ভূমিকা,Introduction
 মডারেটর,Moderator
-মণিপুরি জ্ঞান যাচাই করুন,Test your Manipuri knowledge
 মণিপুরী কুইজ,Manipuri Quiz
 মণিপুরী ব্যান্ড,Manipuri band
 মন্তব্য,Comments
@@ -1058,10 +1059,12 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 সব উত্তর দেখুন ({1}),See all the answers ({1})
 সব গান,All songs
 সব চালান,Play all
+সব জোড়া মিলেছে।,All pairs matched.
 সব তৈরি!,All set!
 সব দেখুন,See all
 সব বিজ্ঞপ্তি,All notifications
 সব ভিডিও,All videos
+সব সংখ্যা পেয়েছেন।,You found every number.
 সব সংরক্ষিত,All saved
 সবুজ পাতা আর অলিভ-সোনালি,Green leaf and olive-gold
 সময়,Time
@@ -1100,6 +1103,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 সাজানোর ধরন,Sorting
 সাদা / লাইট,White / light
 সাধারণ,General
+সাবাশ!,Well done!
 সাবাশ! সব জোড়া মিলেছে।,Well done! Every pair matched.
 সাবাশ! সব সংখ্যা পেয়েছেন।,Well done! You found every number.
 সাম্প্রতিক,Recent

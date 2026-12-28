@@ -98,7 +98,8 @@ test('the puzzle screen times, counts and animates slides', () => {
   assert.match(PUZZLE_UI, /puzzle_size_\$option/, 'the size toggle tags puzzle_size_3/4');
   assert.match(PUZZLE_UI, /PuzzleLogic\.shuffled/, 'deals come from the logic');
   assert.match(PUZZLE_UI, /PuzzleLogic\.slide\(board, size, position\)/, 'taps go through the logic slide');
-  assert.match(PUZZLE_UI, /\?: return/, 'a non-adjacent tap (null slide) is ignored');
+  assert.match(PUZZLE_UI, /next == null/, 'a non-adjacent tap (null slide) is caught');
+  assert.match(PUZZLE_UI, /play\(context, "wrong"\)/, 'a non-adjacent tap plays the error sound');
   assert.match(PUZZLE_UI, /Canvas\(/, 'the board is one Canvas');
 });
 
@@ -321,4 +322,69 @@ test('hsl palettes stay inside the 0..1 range Color requires', () => {
       }
     }
   }
+});
+
+test('every game shows its play score on its own window and stores it locally', () => {
+  // Each playing screen carries a live score chip (word_score / quiz_score
+  // always did; puzzle/memory/numbers/chess join them), and the finished
+  // score still lands in the on-device GameScoreStore.
+  for (const [tag, src] of [
+    ['puzzle_score', PUZZLE_UI],
+    ['memory_score', MEMORY_UI],
+    ['numbers_score', NUMBERS_UI],
+    ['chess_score', CHESS_UI],
+  ]) {
+    assert.ok(src.includes(`"${tag}"`), `${tag} chip is on its game window`);
+  }
+  for (const src of [PUZZLE_UI, MEMORY_UI, NUMBERS_UI, CHESS_UI]) {
+    assert.match(src, /liveScore/, 'the chip shows the score the run is earning right now');
+    assert.match(src, /recordScore\(/, 'the finished score is still recorded locally');
+  }
+  assert.match(CHROME, /fun rememberGameBestScore/, 'the stored best is read locally for the card');
+  assert.match(SCORES, /nsc_game_scores/, 'scores stay in the on-device store');
+});
+
+test('a wrong move or wrong key press plays the error sound', () => {
+  // Puzzle illegal tile, chess illegal destination/selection, word
+  // occupied tile / full slots / empty slot, memory face-up tap — every
+  // rejected interaction now buzzes instead of staying silent.
+  for (const [name, src] of [
+    ['puzzle', PUZZLE_UI],
+    ['chess', CHESS_UI],
+    ['word', WORD_UI],
+    ['memory', MEMORY_UI],
+  ]) {
+    assert.match(src, /play\(context, "wrong"\)/, `${name} plays the error sound on a wrong move`);
+  }
+});
+
+test('each game plays its own background music', () => {
+  for (const key of ['game_music_word', 'game_music_puzzle', 'game_music_chess', 'game_music_memory', 'game_music_numbers', 'game_music_quiz']) {
+    assert.ok(fs.existsSync(path.join(RAW_DIR, key + '.wav')), `${key}.wav exists`);
+    assert.match(AUDIO, new RegExp(`R\\.raw\\.${key}`), `${key} is wired into GameAudio`);
+  }
+  assert.match(AUDIO, /fun startMusic\(context: Context, game: String\?/, 'startMusic takes the game key');
+  assert.match(CHROME, /GameAudio\.startMusic\(context, gameKey\)/, 'the top bar starts the track of the game on screen');
+});
+
+test('finishing a game shows a full-screen score card modal', () => {
+  assert.match(CHROME, /fun GameCompletionModal/, 'the shared completion modal exists');
+  assert.match(CHROME, /usePlatformDefaultWidth = false/, 'the modal covers the full screen');
+  assert.match(CHROME, /testTag\("games_completion_score"\)/, 'the card carries the score just earned');
+  assert.match(CHROME, /testTag\("games_completion_modal"\)/, 'the card itself is tagged');
+  assert.match(CHROME, /List\(170\)/, 'the congratulation confetti pieces are bigger and denser');
+  for (const [name, src] of [
+    ['puzzle', PUZZLE_UI],
+    ['chess', CHESS_UI],
+    ['memory', MEMORY_UI],
+    ['numbers', NUMBERS_UI],
+    ['quiz', QUIZ_UI],
+  ]) {
+    assert.match(src, /GameCompletionModal\(/, `${name} congratulates with the score-card modal`);
+  }
+});
+
+test('the games hub cards are thumbnail and name only, no subtitle', () => {
+  assert.doesNotMatch(HUB, /val subtitle/, 'no subtitle field remains on the hub cards');
+  assert.doesNotMatch(HUB, /game\.subtitle/, 'no subtitle line is rendered under the thumbnails');
 });

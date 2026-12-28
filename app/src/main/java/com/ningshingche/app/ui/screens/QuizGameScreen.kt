@@ -78,11 +78,17 @@ fun QuizGameScreen(
     var index by remember { mutableIntStateOf(0) }
     var selected by remember { mutableStateOf<Int?>(null) }
     var score by remember { mutableIntStateOf(0) }
+    var finalScore by remember { mutableIntStateOf(0) }
+    var completionShown by remember { mutableStateOf(false) }
     val finished = bank.isNotEmpty() && index >= questions.size
 
     LaunchedEffect(finished) {
         if (finished) {
-            recordScore(score * 10)
+            // Freeze the recorded points: the chip shows correct answers
+            // while playing, the stored score is ten points a correct answer.
+            finalScore = score * 10
+            recordScore(finalScore)
+            completionShown = true
             GameAudio.play(context, if (score >= 6) "complete" else "lose")
         }
     }
@@ -118,6 +124,7 @@ fun QuizGameScreen(
     }
 
     fun restart() {
+        completionShown = false
         val dealt = ManipuriQuiz.deal(bank, seenIds)
         questions = dealt.first
         seenIds = dealt.second
@@ -363,6 +370,16 @@ fun QuizGameScreen(
             }
         }
         GameCelebration(show = finished && score >= 6)
+        GameCompletionModal(
+            show = finished && completionShown,
+            celebrate = score >= 6,
+            title = if (score >= 6) t("অভিনন্দন!") else t("খেলা শেষ!"),
+            message = t("{1}/{2} সঠিক উত্তর", toBengaliNumeral(score), toBengaliNumeral(questions.size)),
+            score = finalScore,
+            bestScore = rememberGameBestScore(userId, GameScoreStore.GAME_QUIZ),
+            onPlayAgain = { restart() },
+            onClose = { completionShown = false }
+        )
         }
     }
 }

@@ -79,6 +79,8 @@ fun MemoryGameScreen(
     var deck by remember { mutableStateOf(MemoryLogic.newDeck(MEMORY_PAIRS)) }
     val context = LocalContext.current
     val recordScore = rememberGameScore(userId, GameScoreStore.GAME_MEMORY)
+    var finalScore by remember { mutableIntStateOf(0) }
+    var completionShown by remember { mutableStateOf(false) }
     var faceUp by remember { mutableStateOf<Set<Int>>(emptySet()) }
     var matched by remember { mutableStateOf<Set<Int>>(emptySet()) }
     var firstPick by remember { mutableStateOf<Int?>(null) }
@@ -96,9 +98,17 @@ fun MemoryGameScreen(
         }
     }
 
+    // The score the current run is earning right now, shown on the game
+    // window as it stands; on solving it freezes as the final score and is
+    // stored locally (best / plays / total in GameScoreStore).
+    val liveScore = if (solved) finalScore else maxOf(50, 600 - moves * 4 - seconds * 2)
+
     LaunchedEffect(solved) {
         if (solved) {
-            recordScore(maxOf(50, 600 - moves * 4 - seconds * 2))
+            val earned = maxOf(50, 600 - moves * 4 - seconds * 2)
+            finalScore = earned
+            recordScore(earned)
+            completionShown = true
             GameAudio.play(context, "complete")
         }
     }
@@ -113,7 +123,11 @@ fun MemoryGameScreen(
 
     fun tapCard(index: Int) {
         if (solved || pendingClear != null) return
-        if (index in faceUp || index in matched) return
+        if (index in faceUp || index in matched) {
+            // Already up or already kept: a wrong tap gets the error sound.
+            GameAudio.play(context, "wrong")
+            return
+        }
         val first = firstPick
         faceUp = faceUp + index
         GameAudio.play(context, "flip")
@@ -140,6 +154,8 @@ fun MemoryGameScreen(
         pendingClear = null
         moves = 0
         seconds = 0
+        finalScore = 0
+        completionShown = false
     }
 
     val backColor = MaterialTheme.colorScheme.primary
@@ -195,6 +211,12 @@ fun MemoryGameScreen(
                     label = t("জোড়া"),
                     value = toBengaliNumeral(matched.size / 2) + "/" + toBengaliNumeral(MEMORY_PAIRS),
                     tag = "memory_pairs",
+                    modifier = Modifier.weight(1f)
+                )
+                MemoryStatChip(
+                    label = t("স্কোর"),
+                    value = toBengaliNumeral(liveScore),
+                    tag = "memory_score",
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -333,6 +355,15 @@ fun MemoryGameScreen(
             }
         }
         GameCelebration(show = solved)
+        GameCompletionModal(
+            show = solved && completionShown,
+            title = t("সাবাশ!"),
+            message = t("সব জোড়া মিলেছে।"),
+            score = finalScore,
+            bestScore = rememberGameBestScore(userId, GameScoreStore.GAME_MEMORY),
+            onPlayAgain = { newGame() },
+            onClose = { completionShown = false }
+        )
         }
     }
 }

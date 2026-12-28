@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -29,6 +31,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -48,7 +52,10 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.ningshingche.app.games.GameAudio
 import com.ningshingche.app.games.GameScoreStore
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
@@ -82,7 +89,7 @@ fun GameTopBar(
     val best = store.best(userId, gameKey)
 
     DisposableEffect(Unit) {
-        GameAudio.startMusic(context)
+        GameAudio.startMusic(context, gameKey)
         onDispose { GameAudio.stopMusic() }
     }
     LaunchedEffect(Unit) { GameAudio.play(context, "intro") }
@@ -154,7 +161,7 @@ fun GameTopBar(
             onClick = {
                 musicOn = !musicOn
                 GameAudio.setMusicEnabled(context, musicOn)
-                if (musicOn) GameAudio.startMusic(context)
+                if (musicOn) GameAudio.startMusic(context, gameKey)
                 GameAudio.play(context, "tap")
             },
             modifier = Modifier.testTag("games_music_toggle")
@@ -180,6 +187,161 @@ fun GameTopBar(
     }
 }
 
+/**
+ * Full-screen congratulation modal shown when a game is completed: big
+ * confetti covers the whole screen behind a centered score card carrying
+ * the score just earned (already stored locally by the owning screen) and
+ * the player's best for this game. The card offers an immediate replay;
+ * dismissing it (close button, back press or outside tap) returns to the
+ * board, whose own result banner and buttons stay underneath.
+ */
+@Composable
+fun GameCompletionModal(
+    show: Boolean,
+    celebrate: Boolean = true,
+    title: String,
+    message: String? = null,
+    score: Int,
+    bestScore: Int,
+    onPlayAgain: () -> Unit,
+    onClose: () -> Unit
+) {
+    if (!show) return
+    val context = LocalContext.current
+    Dialog(
+        onDismissRequest = onClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            GameCelebration(show = celebrate, modifier = Modifier.fillMaxSize())
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = MaterialTheme.colorScheme.surface,
+                tonalElevation = 6.dp,
+                shadowElevation = 10.dp,
+                modifier = Modifier
+                    .padding(horizontal = 24.dp)
+                    .widthIn(max = 360.dp)
+                    .fillMaxWidth()
+                    .testTag("games_completion_modal")
+            ) {
+                Column(
+                    modifier = Modifier.padding(28.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(76.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(MaterialTheme.colorScheme.primaryContainer),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Filled.EmojiEvents,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(44.dp)
+                        )
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        text = title,
+                        fontFamily = Kalpurush,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = textSize(26),
+                        lineHeight = leading(26),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center
+                    )
+                    if (message != null) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = message,
+                            fontFamily = Kalpurush,
+                            fontSize = textSize(15),
+                            lineHeight = leading(15),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center
+                        )
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        text = t("স্কোর"),
+                        fontFamily = Kalpurush,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = textSize(14),
+                        lineHeight = leading(14),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    Text(
+                        text = toBengaliNumeral(score),
+                        fontFamily = Kalpurush,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = textSize(44),
+                        lineHeight = leading(44),
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.testTag("games_completion_score")
+                    )
+                    if (bestScore > 0) {
+                        Text(
+                            text = t("সেরা স্কোর {1}", toBengaliNumeral(bestScore)),
+                            fontFamily = Kalpurush,
+                            fontSize = textSize(15),
+                            lineHeight = leading(15),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("games_completion_best")
+                        )
+                    }
+                    Spacer(Modifier.height(20.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Button(
+                            onClick = {
+                                GameAudio.play(context, "select")
+                                onPlayAgain()
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(52.dp)
+                                .testTag("games_completion_again_button")
+                        ) {
+                            Text(
+                                text = t("আবার খেলুন"),
+                                fontFamily = Kalpurush,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = textSize(16),
+                                lineHeight = leading(16)
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                GameAudio.play(context, "tap")
+                                onClose()
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(52.dp)
+                                .testTag("games_completion_close_button")
+                        ) {
+                            Text(
+                                text = t("বন্ধ করুন"),
+                                fontFamily = Kalpurush,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = textSize(16),
+                                lineHeight = leading(16)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 /** Confetti burst drawn over the game while [show] is true. */
 @Composable
 fun GameCelebration(show: Boolean, modifier: Modifier = Modifier) {
@@ -190,15 +352,15 @@ fun GameCelebration(show: Boolean, modifier: Modifier = Modifier) {
     )
     val pieces = remember(show) {
         val rnd = Random(20261228)
-        List(90) { i ->
+        List(170) { i ->
             ConfettiPiece(
                 x = rnd.nextFloat(),
                 delay = rnd.nextFloat() * 0.45f,
                 speed = 0.55f + rnd.nextFloat() * 0.6f,
                 color = palette[i % palette.size],
-                size = 5f + rnd.nextFloat() * 8f,
+                size = 10f + rnd.nextFloat() * 18f,
                 spin = (rnd.nextFloat() - 0.5f) * 720f,
-                sway = 10f + rnd.nextFloat() * 24f
+                sway = 14f + rnd.nextFloat() * 36f
             )
         }
     }
@@ -240,6 +402,14 @@ private data class ConfettiPiece(
     val spin: Float,
     val sway: Float
 )
+
+/** Reads a game's stored best score locally for the completion score card. */
+@Composable
+fun rememberGameBestScore(userId: String, gameKey: String): Int {
+    val context = LocalContext.current
+    val store = remember { GameScoreStore(context) }
+    return store.best(userId, gameKey)
+}
 
 /** Returns a recorder that saves a finished score locally for this user. */
 @Composable

@@ -71,13 +71,13 @@ private const val GAMES_PAGE_SIZE = 4
 private data class GameEntry(
     val id: String,
     val title: String,
-    val subtitle: String,
     val tag: String,
     val onOpen: () -> Unit
 )
 
 /**
- * The games shelf, as a page that loads a page at a time: the grid
+ * The games shelf, as a page that loads a page at a time: each card is
+ * just its thumbnail and its game name, no subtitle. The grid
  * shows the first [GAMES_PAGE_SIZE] games, and reaching the end (or
  * tapping the footer) appends the next page behind a brief spinner.
  * Every game is offline and drawn with Android's core Canvas APIs —
@@ -97,12 +97,12 @@ fun GamesScreen(
     onOpenQuiz: () -> Unit
 ) {
     val games = listOf(
-        GameEntry("word", t("শব্দজট"), t("অক্ষর সাজিয়ে শব্দ বানান"), "games_word_card", onOpenWord),
-        GameEntry("puzzle", t("স্লাইডিং পাজল"), t("টাইল সরিয়ে ক্রমে সাজান"), "games_puzzle_card", onOpenPuzzle),
-        GameEntry("chess", t("দাবা"), t("কম্পিউটারের বিপক্ষে দাবা খেলুন"), "games_chess_card", onOpenChess),
-        GameEntry("memory", t("স্মৃতি জোড়া"), t("কার্ড উল্টে একই ছবি মিলান"), "games_memory_card", onOpenMemory),
-        GameEntry("numbers", t("সংখ্যা খোঁজ"), t("ছোট থেকে বড় ক্রমে টিপুন"), "games_numbers_card", onOpenNumbers),
-        GameEntry("quiz", t("মণিপুরী কুইজ"), t("মণিপুরি জ্ঞান যাচাই করুন"), "games_quiz_card", onOpenQuiz)
+        GameEntry("word", t("শব্দজট"), "games_word_card", onOpenWord),
+        GameEntry("puzzle", t("স্লাইডিং পাজল"), "games_puzzle_card", onOpenPuzzle),
+        GameEntry("chess", t("দাবা"), "games_chess_card", onOpenChess),
+        GameEntry("memory", t("স্মৃতি জোড়া"), "games_memory_card", onOpenMemory),
+        GameEntry("numbers", t("সংখ্যা খোঁজ"), "games_numbers_card", onOpenNumbers),
+        GameEntry("quiz", t("মণিপুরী কুইজ"), "games_quiz_card", onOpenQuiz)
     )
 
     var loadedCount by remember { mutableIntStateOf(GAMES_PAGE_SIZE) }
@@ -363,16 +363,6 @@ fun GamesScreen(
                             fontSize = textSize(16),
                             lineHeight = leading(16),
                             color = MaterialTheme.colorScheme.onSurface,
-                            textAlign = TextAlign.Center,
-                            maxLines = 2
-                        )
-                        Spacer(Modifier.height(3.dp))
-                        Text(
-                            text = game.subtitle,
-                            fontFamily = Kalpurush,
-                            fontSize = textSize(12),
-                            lineHeight = leading(12),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = TextAlign.Center,
                             maxLines = 2
                         )

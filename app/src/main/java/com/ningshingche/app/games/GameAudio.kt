@@ -7,11 +7,13 @@ import android.media.SoundPool
 import androidx.core.content.edit
 import com.ningshingche.app.R
 
-// Game audio: synthesized effects and a looping music bed, all generated
+// Game audio: synthesized effects and looping music beds, all generated
 // locally (res/raw) so the app needs no network and no licensed audio files.
 // SoundPool keeps effects light and instant; one MediaPlayer loops the music
-// only while a game screen is on screen. Muting is stored locally and the
-// engine is a process-wide singleton created lazily from the first game.
+// only while a game screen is on screen, and each game has its own track
+// (see MUSIC_TRACKS) so the bed changes with the game being played. Muting
+// is stored locally and the engine is a process-wide singleton created
+// lazily from the first game.
 object GameAudio {
 
     private var pool: SoundPool? = null
@@ -19,6 +21,7 @@ object GameAudio {
     private val soundIds = HashMap<String, Int>()
     private var appContext: Context? = null
     private var musicStarted = false
+    private var currentTrackKey: String? = null
 
     @Volatile
     var soundEnabled: Boolean = true
@@ -53,6 +56,7 @@ object GameAudio {
             "check" to R.raw.game_check,
             "correct" to R.raw.game_correct,
             "wrong" to R.raw.game_wrong,
+            "error" to R.raw.game_wrong,
             "intro" to R.raw.game_intro,
             "complete" to R.raw.game_complete,
             "lose" to R.raw.game_lose
@@ -96,16 +100,24 @@ object GameAudio {
         }
     }
 
-    fun startMusic(context: Context) {
+    /** Starts [game]'s own looping track (the shared bed when [game] is
+     * null or unknown). Switching games swaps the player to that game's
+     * track; re-entering the same game resumes its track. */
+    fun startMusic(context: Context, game: String? = null) {
         ensure(context)
-        if (!musicEnabled || musicStarted) return
+        if (!musicEnabled) return
+        val trackKey = game ?: "default"
+        if (musicStarted && currentTrackKey == trackKey) return
         val ctx = appContext ?: return
         try {
-            if (musicPlayer == null) {
-                musicPlayer = MediaPlayer.create(ctx, R.raw.game_music)?.apply {
+            if (musicPlayer == null || currentTrackKey != trackKey) {
+                musicPlayer?.release()
+                val resId = MUSIC_TRACKS[game] ?: R.raw.game_music
+                musicPlayer = MediaPlayer.create(ctx, resId)?.apply {
                     isLooping = true
                     setVolume(0.35f, 0.35f)
                 }
+                currentTrackKey = trackKey
             }
             musicPlayer?.start()
             musicStarted = true
@@ -129,6 +141,7 @@ object GameAudio {
         }
         musicPlayer = null
         musicStarted = false
+        currentTrackKey = null
         try {
             pool?.release()
         } catch (_: Exception) {
@@ -137,6 +150,15 @@ object GameAudio {
         soundIds.clear()
         appContext = null
     }
+
+    private val MUSIC_TRACKS = mapOf(
+        GameScoreStore.GAME_WORD to R.raw.game_music_word,
+        GameScoreStore.GAME_PUZZLE to R.raw.game_music_puzzle,
+        GameScoreStore.GAME_CHESS to R.raw.game_music_chess,
+        GameScoreStore.GAME_MEMORY to R.raw.game_music_memory,
+        GameScoreStore.GAME_NUMBERS to R.raw.game_music_numbers,
+        GameScoreStore.GAME_QUIZ to R.raw.game_music_quiz
+    )
 
     private const val PREFS = "nsc_game_audio"
     private const val KEY_SOUND = "sound_enabled"

@@ -76,6 +76,8 @@ fun NumberGameScreen(
     var grid by remember { mutableStateOf(NumberLogic.newGrid(NUMBERS_COUNT)) }
     val context = LocalContext.current
     val recordScore = rememberGameScore(userId, GameScoreStore.GAME_NUMBERS)
+    var finalScore by remember { mutableIntStateOf(0) }
+    var completionShown by remember { mutableStateOf(false) }
     var nextNumber by remember { mutableIntStateOf(1) }
     var mistakes by remember { mutableIntStateOf(0) }
     var seconds by remember { mutableIntStateOf(0) }
@@ -91,9 +93,17 @@ fun NumberGameScreen(
         }
     }
 
+    // The score the current run is earning right now, shown on the game
+    // window as it stands; on solving it freezes as the final score and is
+    // stored locally (best / plays / total in GameScoreStore).
+    val liveScore = if (solved) finalScore else maxOf(50, 500 - mistakes * 15 - seconds * 2)
+
     LaunchedEffect(solved) {
         if (solved) {
-            recordScore(maxOf(50, 500 - mistakes * 15 - seconds * 2))
+            val earned = maxOf(50, 500 - mistakes * 15 - seconds * 2)
+            finalScore = earned
+            recordScore(earned)
+            completionShown = true
             GameAudio.play(context, "complete")
         }
     }
@@ -128,6 +138,8 @@ fun NumberGameScreen(
         mistakes = 0
         seconds = 0
         wrongIndex = null
+        finalScore = 0
+        completionShown = false
     }
 
     val foundColor = MaterialTheme.colorScheme.primary
@@ -180,6 +192,12 @@ fun NumberGameScreen(
                     label = t("ভুল"),
                     value = toBengaliNumeral(mistakes),
                     tag = "numbers_mistakes",
+                    modifier = Modifier.weight(1f)
+                )
+                NumberStatChip(
+                    label = t("স্কোর"),
+                    value = toBengaliNumeral(liveScore),
+                    tag = "numbers_score",
                     modifier = Modifier.weight(1f)
                 )
             }
@@ -300,6 +318,15 @@ fun NumberGameScreen(
             }
         }
         GameCelebration(show = solved)
+        GameCompletionModal(
+            show = solved && completionShown,
+            title = t("সাবাশ!"),
+            message = t("সব সংখ্যা পেয়েছেন।"),
+            score = finalScore,
+            bestScore = rememberGameBestScore(userId, GameScoreStore.GAME_NUMBERS),
+            onPlayAgain = { newGame() },
+            onClose = { completionShown = false }
+        )
         }
     }
 }

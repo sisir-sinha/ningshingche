@@ -107,9 +107,15 @@ fun WordGameScreen(
 
     fun tapTile(tileIndex: Int) {
         if (feedback != 0) return
-        if (slots.contains(tileIndex)) return
+        if (slots.contains(tileIndex)) {
+            GameAudio.play(context, "wrong")
+            return
+        }
         val emptySlot = slots.indexOfFirst { it == null }
-        if (emptySlot < 0) return
+        if (emptySlot < 0) {
+            GameAudio.play(context, "wrong")
+            return
+        }
         val nextSlots = slots.mapIndexed { i, value -> if (i == emptySlot) tileIndex else value }
         slots = nextSlots
         GameAudio.play(context, "tap")
@@ -129,7 +135,10 @@ fun WordGameScreen(
 
     fun tapSlot(slotIndex: Int) {
         if (feedback != 0) return
-        if (slots[slotIndex] == null) return
+        if (slots[slotIndex] == null) {
+            GameAudio.play(context, "wrong")
+            return
+        }
         slots = slots.mapIndexed { i, value -> if (i == slotIndex) null else value }
         GameAudio.play(context, "select")
     }

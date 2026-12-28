@@ -104,11 +104,24 @@ fun ChessGameScreen(
     var depth by remember { mutableIntStateOf(2) }
     var flipped by remember { mutableStateOf(false) }
     var resultKind by remember { mutableIntStateOf(RESULT_NONE) }
+    var finalScore by remember { mutableIntStateOf(0) }
+    var completionShown by remember { mutableStateOf(false) }
+    var movesPlayed by remember { mutableIntStateOf(0) }
     var inCheckNow by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     val legalAll = remember(boardState, thinking) {
         if (thinking) emptyList() else engine.legalMoves()
+    }
+
+    // The score the current game is earning right now, shown on the game
+    // window as it stands: material captured so far; once the game is
+    // decided it freezes at the result score, which is stored locally.
+    val liveScore = when (resultKind) {
+        RESULT_WIN -> 1000
+        RESULT_DRAW -> 400
+        RESULT_LOSE -> 150
+        else -> materialScore(boardState)
     }
 
     fun syncAfterMove(move: ChessMove) {
@@ -127,6 +140,7 @@ fun ChessGameScreen(
     }
 
     fun playPlayer(move: ChessMove) {
+        movesPlayed++
         val isCapture = engine.board[move.to] != ChessEngine.EMPTY
         engine.make(move)
         syncAfterMove(move)
@@ -153,6 +167,9 @@ fun ChessGameScreen(
         lastMove = null
         resultKind = RESULT_NONE
         inCheckNow = false
+        finalScore = 0
+        completionShown = false
+        movesPlayed = 0
     }
 
     fun tapSquare(square: Int) {
@@ -164,24 +181,40 @@ fun ChessGameScreen(
                 playPlayer(move)
                 return
             }
+            // A tap that is neither a legal destination nor one of the
+            // player's own pieces is a wrong move: error sound below.
+            if (boardState[square] <= 0) {
+                GameAudio.play(context, "wrong")
+                return
+            }
         }
         val picked = if (boardState[square] > 0) square else null
-        if (picked != null) GameAudio.play(context, "select")
+        if (picked != null) {
+            GameAudio.play(context, "select")
+        } else if (current == null) {
+            GameAudio.play(context, "wrong")
+        }
         selected = picked
     }
 
     LaunchedEffect(resultKind) {
         when (resultKind) {
             RESULT_WIN -> {
+                finalScore = 1000
                 recordScore(1000)
+                completionShown = true
                 GameAudio.play(context, "complete")
             }
             RESULT_DRAW -> {
+                finalScore = 400
                 recordScore(400)
+                completionShown = true
                 GameAudio.play(context, "correct")
             }
             RESULT_LOSE -> {
+                finalScore = 150
                 recordScore(150)
+                completionShown = true
                 GameAudio.play(context, "lose")
             }
         }
@@ -288,6 +321,21 @@ fun ChessGameScreen(
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.testTag("chess_captured_by_player")
                 )
+                Surface(
+                    shape = RoundedCornerShape(9.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.testTag("chess_score")
+                ) {
+                    Text(
+                        text = "${t("স্কোর")} ${toBengaliNumeral(liveScore)}",
+                        fontFamily = Kalpurush,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = textSize(14),
+                        lineHeight = leading(14),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                    )
+                }
                 Text(
                     text = t("আপনি সাদা"),
                     fontFamily = Kalpurush,
@@ -593,8 +641,38 @@ fun ChessGameScreen(
             }
         }
         GameCelebration(show = resultKind == RESULT_WIN)
+        GameCompletionModal(
+            show = resultKind != RESULT_NONE && completionShown,
+            celebrate = resultKind == RESULT_WIN,
+            title = when (resultKind) {
+                RESULT_WIN -> t("অভিনন্দন!")
+                RESULT_DRAW -> t("খেলা শেষ!")
+                else -> t("খেলা শেষ!")
+            },
+            message = when (resultKind) {
+                RESULT_WIN -> t("আপনি জিতেছেন।")
+                RESULT_LOSE -> t("কম্পিউটার জিতেছে। আবার চেষ্টা করুন।")
+                else -> t("খেলা ড্র হয়েছে।")
+            },
+            score = finalScore,
+            bestScore = rememberGameBestScore(userId, GameScoreStore.GAME_CHESS),
+            onPlayAgain = { newGame() },
+            onClose = { completionShown = false }
+        )
         }
     }
+}
+
+/** Material captured so far, in pawn units ×10 — the live chess score
+ * while the game is still running (the result scores take over at the
+ * end of the game). */
+private fun materialScore(board: IntArray): Int {
+    val values = intArrayOf(0, 1, 3, 3, 5, 9, 0)
+    var taken = 0
+    for (p in board) {
+        if (p < 0) taken += values[abs(p)]
+    }
+    return taken * 10
 }
 
 /** The glyphs of [ofWhite]'s pieces that are no longer on the board, strongest first. */

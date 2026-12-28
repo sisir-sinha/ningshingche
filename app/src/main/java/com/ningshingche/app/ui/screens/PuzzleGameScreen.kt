@@ -83,6 +83,8 @@ fun PuzzleGameScreen(
     var size by remember { mutableIntStateOf(3) }
     val context = LocalContext.current
     val recordScore = rememberGameScore(userId, GameScoreStore.GAME_PUZZLE)
+    var finalScore by remember(size) { mutableIntStateOf(0) }
+    var completionShown by remember(size) { mutableStateOf(false) }
     var board by remember(size) { mutableStateOf(PuzzleLogic.shuffled(size)) }
     var moves by remember(size) { mutableIntStateOf(0) }
     var seconds by remember(size) { mutableIntStateOf(0) }
@@ -97,9 +99,17 @@ fun PuzzleGameScreen(
         }
     }
 
+    // The score the current run is earning right now, shown on the game
+    // window as it stands; on solving it freezes as the final score and is
+    // stored locally (best / plays / total in GameScoreStore).
+    val liveScore = if (solved) finalScore else maxOf(100, 900 - moves * 3 - seconds * 2)
+
     LaunchedEffect(solved) {
         if (solved) {
-            recordScore(maxOf(100, 900 - moves * 3 - seconds * 2))
+            val earned = maxOf(100, 900 - moves * 3 - seconds * 2)
+            finalScore = earned
+            recordScore(earned)
+            completionShown = true
             GameAudio.play(context, "complete")
         }
     }
@@ -112,7 +122,12 @@ fun PuzzleGameScreen(
 
     fun tapTile(position: Int) {
         if (slidingTile != 0 || solved) return
-        val next = PuzzleLogic.slide(board, size, position) ?: return
+        val next = PuzzleLogic.slide(board, size, position)
+        if (next == null) {
+            // Not next to the blank space: a wrong move gets the error sound.
+            GameAudio.play(context, "wrong")
+            return
+        }
         GameAudio.play(context, "move")
         slidingTile = board[position]
         slideFrom = position
@@ -133,6 +148,8 @@ fun PuzzleGameScreen(
         moves = 0
         seconds = 0
         slidingTile = 0
+        finalScore = 0
+        completionShown = false
     }
 
     val panel = MaterialTheme.colorScheme.surfaceVariant
@@ -218,6 +235,21 @@ fun PuzzleGameScreen(
                     color = muted,
                     modifier = Modifier.testTag("puzzle_moves")
                 )
+                Surface(
+                    shape = RoundedCornerShape(9.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    modifier = Modifier.testTag("puzzle_score")
+                ) {
+                    Text(
+                        text = "${t("স্কোর")} ${toBengaliNumeral(liveScore)}",
+                        fontFamily = Kalpurush,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = textSize(14),
+                        lineHeight = leading(14),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                    )
+                }
             }
 
             Spacer(Modifier.height(16.dp))
@@ -364,6 +396,15 @@ fun PuzzleGameScreen(
             }
         }
         GameCelebration(show = solved)
+        GameCompletionModal(
+            show = solved && completionShown,
+            title = t("অভিনন্দন!"),
+            message = t("পাজল মিলে গেছে।"),
+            score = finalScore,
+            bestScore = rememberGameBestScore(userId, GameScoreStore.GAME_PUZZLE),
+            onPlayAgain = { newGame() },
+            onClose = { completionShown = false }
+        )
         }
     }
 }
