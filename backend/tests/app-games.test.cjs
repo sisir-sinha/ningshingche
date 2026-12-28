@@ -151,7 +151,8 @@ test('the word and quiz banks are content, not interface copy', () => {
 test('the hub is a page that loads four games at a time', () => {
   assert.match(HUB, /GAMES_PAGE_SIZE = 4/, 'the page size');
   assert.match(HUB, /LazyVerticalGrid\(/, 'the paged grid');
-  assert.match(HUB, /derivedStateOf/, 'scrolling to the end asks for more');
+  assert.match(HUB, /snapshotFlow/, 'scrolling to the end asks for more (layoutInfo observed in an effect, never in composition)');
+  assert.doesNotMatch(HUB, /derivedStateOf \{[^}]*layoutInfo/, 'layoutInfo is not read during composition');
   assert.match(HUB, /loadedCount/, 'pages accumulate');
   assert.match(HUB, /games_load_more/, 'the load-more footer');
   for (const tag of ['games_word_card', 'games_memory_card', 'games_numbers_card', 'games_quiz_card']) {

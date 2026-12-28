@@ -37,13 +37,13 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -120,14 +120,17 @@ fun GamesScreen(
         }
     }
 
-    val shouldLoadMore by remember(gridState, visibleGames.size, hasMore) {
-        derivedStateOf {
-            val lastVisible = gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
-            hasMore && lastVisible >= visibleGames.size - 1
-        }
-    }
-    LaunchedEffect(shouldLoadMore, loadingMore) {
-        if (shouldLoadMore) loadMore()
+    // Reaching the last visible item asks for the next page. This must
+    // observe layoutInfo through snapshotFlow in an effect: reading it
+    // from derivedStateOf during composition crashes the screen open
+    // ("Unsupported concurrent change during composition").
+    LaunchedEffect(gridState) {
+        snapshotFlow { gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1 }
+            .collect { lastVisible ->
+                if (!loadingMore && loadedCount < games.size && lastVisible >= loadedCount - 1) {
+                    loadMore()
+                }
+            }
     }
 
     val primary = MaterialTheme.colorScheme.primary
