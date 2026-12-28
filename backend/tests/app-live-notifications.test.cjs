@@ -178,3 +178,17 @@ test('the dashboard notices speak the live words and jump the same way', () => {
   assert.match(LIVE_TEXT, /tNow\("\{1\} আপনার আলোচনায় উত্তর দিয়েছেন"/, 'with-actor wording exists');
   assert.match(LIVE_TEXT, /tNow\("আপনার উত্তরে নতুন প্রতিক্রিয়া এসেছে"\)/, 'no-actor wording exists');
 });
+
+test('a reaction notice names the reaction itself (067)', () => {
+  const sql = MIG('067_reaction_kind');
+  assert.match(sql, /add column if not exists reaction_kind/, 'the column exists');
+  assert.match(sql, /set reaction_kind = new\.kind/, 'the trigger stamps the reaction');
+  assert.match(sql, /split_part\(related_id, ':', 4\)/, 'older rows backfill from related_id');
+  assert.match(MODELS, /val reactionKind: String/, 'the record carries the reaction');
+  assert.match(MODELS, /liveReactionKind/, 'the fallback reads related_id');
+  assert.match(MODELS, /optString\("reaction_kind"/, 'REST parses the column');
+  assert.match(LIVE_TEXT, /"like" -> tNow\("পছন্দ"\)/, 'like is named');
+  assert.match(LIVE_TEXT, /"agree" -> tNow\("একমত"\)/, 'agree is named');
+  assert.match(LIVE_TEXT, /"dislike" -> tNow\("অপছন্দ"\)/, 'dislike is named');
+  assert.match(LIVE_TEXT, /\{2\} প্রতিক্রিয়া দিয়েছেন/, 'the toast and tray sentence names it');
+});

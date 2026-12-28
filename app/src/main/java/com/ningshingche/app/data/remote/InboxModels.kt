@@ -19,6 +19,8 @@ data class UserNotificationRecord(
     val targetId: String = "",
     /** The answer, reply or comment itself (060+); related_id's second part on older rows. */
     val subjectId: String = ""
+    /** Which forum reaction this was (067): like / agree / dislike. */
+    val reactionKind: String = ""
 ) {
     val isArticle: Boolean get() = kind == KIND_ARTICLE
     val isComment: Boolean get() = kind == KIND_COMMENT
@@ -54,6 +56,11 @@ data class UserNotificationRecord(
     /** The answer/reply/comment itself: the column, then related_id's second part. */
     val liveSubjectId: String get() = subjectId.ifBlank {
         if (relatedId.contains(':')) relatedId.substringAfter(':').substringBefore(':') else ""
+    }
+
+    /** The reaction itself (067): the column, then related_id's last part on older rows. */
+    val liveReactionKind: String get() = reactionKind.ifBlank {
+        relatedId.split(":").getOrNull(3)?.takeIf { it in setOf("like", "agree", "dislike") } ?: ""
     }
 
     /** The thread to open: both kinds carry the discussion id. */
@@ -105,7 +112,8 @@ data class UserNotificationRecord(
             actorId = json.optString("actor_id", ""),
             actorName = json.optString("actor_name", ""),
             targetId = json.optString("target_id", ""),
-            subjectId = json.optString("subject_id", "")
+            subjectId = json.optString("subject_id", ""),
+            reactionKind = json.optString("reaction_kind", "")
         )
     }
 }

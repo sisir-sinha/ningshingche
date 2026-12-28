@@ -92,6 +92,7 @@ type Rec = {
   related_id?: string;
   target_id?: string;
   subject_id?: string;
+  reaction_kind?: string;
 };
 
 // Mirrors the app's routing (InboxModels liveTargetId/liveSubjectId and
@@ -177,6 +178,7 @@ Deno.serve(async (req) => {
           title: rec.title ?? "",
           body: rec.body ?? "",
           notifId: rec.id,
+          reaction: rec.reaction_kind ?? "",
         },
         android: { priority: "HIGH" },
       };

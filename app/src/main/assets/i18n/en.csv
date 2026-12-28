@@ -24,6 +24,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 {1} {2} {3}  নিংশিং চে,{1} {2} {3}  Ningshing Che
 {1} অক্ষর,{1} characters
 {1} আপনার আলোচনায় উত্তর দিয়েছেন,{1} replied in your discussion
+{1} আপনার উত্তরে {2} প্রতিক্রিয়া দিয়েছেন,{1} gave a {2} reaction to your answer
 {1} আপনার উত্তরে জবাব দিয়েছেন,{1} replied to your answer
 {1} আপনার উত্তরে প্রতিক্রিয়া দিয়েছেন,{1} reacted to your reply
 {1} আপনার প্রবন্ধে মন্তব্য করেছেন,{1} commented on your article
@@ -154,6 +155,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 "আপনার অ্যাকাউন্ট, প্রোফাইল, পয়েন্ট, সংরক্ষিত তালিকা, মন্তব্য ও ফোরামের উত্তর স্থায়ীভাবে মুছে যাবে। এটি ফেরানো যাবে না।","Your account, profile, points, saved lists, comments and forum answers will be permanently deleted. This cannot be undone."
 আপনার আলোচনায় নতুন উত্তর এসেছে,New reply in your discussion
 আপনার উত্তর,Your answer
+আপনার উত্তরে {1} প্রতিক্রিয়া এসেছে,Your answer received a {1} reaction
 আপনার উত্তরে নতুন জবাব এসেছে,New reply to your answer
 আপনার উত্তরে নতুন প্রতিক্রিয়া এসেছে,New reaction to your reply
 আপনার কোনো মন্তব্য পাওয়া যায়নি।,No comment of yours was found.

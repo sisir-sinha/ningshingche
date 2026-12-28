@@ -39,7 +39,8 @@ class PushMessagingService : FirebaseMessagingService() {
                 .filter { it.isNotBlank() }
                 .joinToString(":"),
             targetId = target,
-            subjectId = subject
+            subjectId = subject,
+            reactionKind = data["reaction"].orEmpty()
         )
         val app = application as? NinghsingCheApp ?: return
         val pending = goAsync()

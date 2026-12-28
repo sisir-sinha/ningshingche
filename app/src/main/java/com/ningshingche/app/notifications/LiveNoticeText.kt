@@ -21,9 +21,21 @@ fun liveNotificationText(record: UserNotificationRecord): String {
         UserNotificationRecord.KIND_FORUM_EDITED ->
             if (name.isNotBlank()) tNow("{1} একটি উত্তর সম্পাদনা করেছেন", name)
             else tNow("একটি উত্তর সম্পাদনা করা হয়েছে")
-        UserNotificationRecord.KIND_FORUM_REACTION ->
-            if (name.isNotBlank()) tNow("{1} আপনার উত্তরে প্রতিক্রিয়া দিয়েছেন", name)
-            else tNow("আপনার উত্তরে নতুন প্রতিক্রিয়া এসেছে")
+        UserNotificationRecord.KIND_FORUM_REACTION -> {
+            val word = when (record.liveReactionKind) {
+                "like" -> tNow("পছন্দ")
+                "agree" -> tNow("একমত")
+                "dislike" -> tNow("অপছন্দ")
+                else -> ""
+            }
+            when {
+                name.isNotBlank() && word.isNotBlank() ->
+                    tNow("{1} আপনার উত্তরে {2} প্রতিক্রিয়া দিয়েছেন", name, word)
+                name.isNotBlank() -> tNow("{1} আপনার উত্তরে প্রতিক্রিয়া দিয়েছেন", name)
+                word.isNotBlank() -> tNow("আপনার উত্তরে {1} প্রতিক্রিয়া এসেছে", word)
+                else -> tNow("আপনার উত্তরে নতুন প্রতিক্রিয়া এসেছে")
+            }
+        }
         UserNotificationRecord.KIND_ARTICLE_COMMENT ->
             if (name.isNotBlank()) tNow("{1} আপনার প্রবন্ধে মন্তব্য করেছেন", name)
             else tNow("আপনার প্রবন্ধে নতুন মন্তব্য এসেছে")
