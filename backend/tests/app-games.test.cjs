@@ -444,3 +444,10 @@ test('game music pauses while the app is not active and resumes on return', () =
   assert.match(MAIN_ACTIVITY, /GameAudio\.pauseMusic\(\)/, 'leaving the foreground pauses the game music');
   assert.match(MAIN_ACTIVITY, /GameAudio\.resumeMusic\(\)/, 'returning to the foreground resumes it');
 });
+
+test('the chess board spans the full width and takes the spare height', () => {
+  assert.match(CHESS_UI, /BoxWithConstraints/, 'the board area is measured before sizing');
+  assert.match(CHESS_UI, /\.weight\(1f\)/, 'the board area takes the height the chrome leaves behind');
+  assert.match(CHESS_UI, /minOf\(maxWidth, maxHeight\)/, 'the square board fits the smaller side whole');
+  assert.doesNotMatch(CHESS_UI, /padding\(horizontal = 16\.dp, vertical = 12\.dp\)/, 'no screen-edge inset keeps the board from the edges');
+});
