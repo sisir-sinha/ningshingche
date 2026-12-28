@@ -21,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ningshingche.app.data.model.AppThemeMode
 import com.ningshingche.app.ui.editorial.EditorialPalettes
 import com.ningshingche.app.data.model.ReaderPreferences
+import com.ningshingche.app.games.GameAudio
 import com.ningshingche.app.notifications.PushMessagingService
 import com.ningshingche.app.notifications.routeFromLaunchIntent
 import com.ningshingche.app.ui.editorial.EditorialTheme
@@ -177,10 +178,15 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         PushMessagingService.appResumed = true
+        // Back in the foreground: a game bed paused while away carries on.
+        GameAudio.resumeMusic()
     }
 
     override fun onPause() {
         PushMessagingService.appResumed = false
+        // Not active any more (home, switcher, lock...): the game music
+        // pauses with the app instead of playing on behind it.
+        GameAudio.pauseMusic()
         super.onPause()
     }
 

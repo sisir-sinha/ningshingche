@@ -28,6 +28,7 @@ const NUMBERS = read('games/NumberLogic.kt');
 const QUIZ = read('games/ManipuriQuiz.kt');
 const AUDIO = read('games/GameAudio.kt');
 const SCORES = read('games/GameScoreStore.kt');
+const MAIN_ACTIVITY = read('MainActivity.kt');
 const CHROME = read('ui/screens/GameChrome.kt');
 const QUIZ_CSV = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'src', 'main', 'assets', 'games', 'manipuri_quiz.csv'), 'utf8');
 const WORD_CSV = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'src', 'main', 'assets', 'games', 'word_bank.csv'), 'utf8');
@@ -434,4 +435,12 @@ test('the Manipuri quiz deals easy, medium and hard tiers', () => {
   assert.match(QUIZ, /difficulty in 1\.\.3/, 'dealing can filter to a single tier');
   assert.match(QUIZ_UI, /quiz_level_\$option/, 'the tier chips sit on the quiz screen');
   assert.match(QUIZ_UI, /ManipuriQuiz\.DIFF_MEDIUM/, 'the quiz opens on the medium tier');
+});
+
+test('game music pauses while the app is not active and resumes on return', () => {
+  assert.match(AUDIO, /fun pauseMusic\(\)/, 'the music bed can be paused');
+  assert.match(AUDIO, /musicPaused = true/, 'a background pause is remembered, not just a stop');
+  assert.match(AUDIO, /fun resumeMusic\(\)/, 'the bed resumes when the app returns');
+  assert.match(MAIN_ACTIVITY, /GameAudio\.pauseMusic\(\)/, 'leaving the foreground pauses the game music');
+  assert.match(MAIN_ACTIVITY, /GameAudio\.resumeMusic\(\)/, 'returning to the foreground resumes it');
 });

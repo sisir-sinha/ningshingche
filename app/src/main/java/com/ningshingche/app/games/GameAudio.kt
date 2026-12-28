@@ -10,8 +10,10 @@ import com.ningshingche.app.R
 // Game audio: synthesized effects and looping music beds, all generated
 // locally (res/raw) so the app needs no network and no licensed audio files.
 // SoundPool keeps effects light and instant; one MediaPlayer loops the music
-// only while a game screen is on screen, and each game has its own track
-// (see MUSIC_TRACKS) so the bed changes with the game being played. Muting
+// only while a game screen is on screen — paused when the app leaves
+// the foreground and resumed when it returns (see pauseMusic) — and
+// each game has its own track (see MUSIC_TRACKS) so the bed changes
+// with the game being played. Muting
 // is stored locally and the engine is a process-wide singleton created
 // lazily from the first game.
 object GameAudio {
@@ -21,6 +23,7 @@ object GameAudio {
     private val soundIds = HashMap<String, Int>()
     private var appContext: Context? = null
     private var musicStarted = false
+    private var musicPaused = false
     private var currentTrackKey: String? = null
 
     @Volatile
@@ -107,7 +110,18 @@ object GameAudio {
         ensure(context)
         if (!musicEnabled) return
         val trackKey = game ?: "default"
-        if (musicStarted && currentTrackKey == trackKey) return
+        if (musicStarted && currentTrackKey == trackKey) {
+            // Already this game's bed — but if the app backgrounded and
+            // paused it, being asked again must actually play it.
+            if (musicPaused) {
+                try {
+                    musicPlayer?.start()
+                    musicPaused = false
+                } catch (_: Exception) {
+                }
+            }
+            return
+        }
         val ctx = appContext ?: return
         try {
             if (musicPlayer == null || currentTrackKey != trackKey) {
@@ -121,6 +135,7 @@ object GameAudio {
             }
             musicPlayer?.start()
             musicStarted = true
+            musicPaused = false
         } catch (_: Exception) {
         }
     }
@@ -131,6 +146,33 @@ object GameAudio {
         } catch (_: Exception) {
         }
         musicStarted = false
+        musicPaused = false
+    }
+
+    /** Pauses the music bed because the app is no longer active (the
+     *  activity paused: home button, app switcher, screen lock). Only a
+     *  bed that was actually playing is marked, so [resumeMusic] never
+     *  wakes music the player had already stopped. */
+    fun pauseMusic() {
+        if (!musicStarted || musicPaused) return
+        try {
+            if (musicPlayer?.isPlaying == true) {
+                musicPlayer?.pause()
+                musicPaused = true
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    /** Resumes a bed [pauseMusic] paused, once the app is active again
+     *  and a game screen still wants it ([musicStarted]). */
+    fun resumeMusic() {
+        if (!musicEnabled || !musicStarted || !musicPaused) return
+        try {
+            musicPlayer?.start()
+            musicPaused = false
+        } catch (_: Exception) {
+        }
     }
 
     /** Releases everything; called when the app's process is finishing. */
@@ -141,6 +183,7 @@ object GameAudio {
         }
         musicPlayer = null
         musicStarted = false
+        musicPaused = false
         currentTrackKey = null
         try {
             pool?.release()
