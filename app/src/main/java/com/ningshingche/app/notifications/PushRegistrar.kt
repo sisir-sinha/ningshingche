@@ -29,8 +29,18 @@ object PushRegistrar {
 
     suspend fun registerCurrent(context: Context, client: SupabaseClient) {
         val token = suspendCancellableCoroutine { cont ->
-            FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
-                if (cont.isActive) cont.resume(task.result.orEmpty())
+            // Task.result rethrows on a failed task, so a failed fetch (the
+            // placeholder google-services.json, or no network) must read as
+            // an empty token here — reading .result unguarded crashes the
+            // process from inside the listener, outside any coroutine.
+            runCatching {
+                FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+                    if (cont.isActive) {
+                        cont.resume(if (task.isSuccessful) task.result.orEmpty() else "")
+                    }
+                }
+            }.onFailure {
+                if (cont.isActive) cont.resume("")
             }
         }
         if (token.isBlank()) return

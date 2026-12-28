@@ -36,6 +36,8 @@ test('the manifest declares the messaging service for FCM events', () => {
 
 test('the device token follows the signed-in account', () => {
   assert.match(REG, /FirebaseMessaging\.getInstance\(\)\.token/, 'the current token is fetched');
+  assert.match(REG, /task\.isSuccessful/, 'a failed token fetch must not be read through task.result (it throws)');
+  assert.doesNotMatch(REG, /cont\.resume\(task\.result/, 'the unguarded task.result crash pattern is back');
   assert.match(HOST, /PushRegistrar\.registerCurrent/, 'sign-in registers the device');
   assert.match(HOST, /PushRegistrar\.unregisterStored/, 'sign-out removes the device');
   assert.match(CLIENT, /suspend fun registerDeviceToken/, 'registration is a client call');

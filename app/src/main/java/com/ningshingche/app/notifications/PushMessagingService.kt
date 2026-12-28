@@ -94,7 +94,7 @@ class PushMessagingService : FirebaseMessagingService() {
     }
 
     override fun onNewToken(token: String) {
-        PushRegistrar.storeToken(this, token)
+        runCatching { PushRegistrar.storeToken(this, token) }
         val app = application as? NinghsingCheApp ?: return
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
