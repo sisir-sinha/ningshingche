@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Button
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -69,8 +70,8 @@ fun LoginScreen(
     val passwordResetActive by viewModel.passwordResetActive.collectAsStateWithLifecycle()
 
     // Registration needs names and a picture, so it is the full form rather than a
-    // third mode of the sign-in section. Reached from Settings → sign in, and from
-    // the first-run screen, which opens its own copy directly.
+    // third mode of the sign-in section. Reached from this screen's own
+    // registration button below — the first-run step sends readers here.
     var registering by rememberSaveable { mutableStateOf(false) }
 
     // Step two of password recovery signs the reader in, so a non-null user is not
@@ -182,8 +183,7 @@ fun LoginScreen(
                     onSendResetCode = { email -> viewModel.sendResetCode(email) },
                     onVerifyResetCode = { email, code -> viewModel.verifyResetCode(email, code) },
                     onSaveNewPassword = { password -> viewModel.saveNewPassword(password) },
-                    onCancelReset = { viewModel.cancelPasswordReset() },
-                    onOpenRegistration = { registering = true }
+                    onCancelReset = { viewModel.cancelPasswordReset() }
                 )
 
                 Text(
@@ -200,6 +200,26 @@ fun LoginScreen(
                     enabled = !inProgress && !emailInProgress,
                     onClick = { viewModel.signInWithGoogle(context) }
                 )
+
+                Spacer(Modifier.height(10.dp))
+
+                Button(
+                    onClick = { registering = true },
+                    enabled = !emailInProgress && !inProgress,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(52.dp)
+                        .testTag("login_register_button")
+                ) {
+                    Text(
+                        text = t("নতুন অ্যাকাউন্ট খুলুন"),
+                        fontFamily = Kalpurush,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = textSize(15),
+                        lineHeight = leading(15)
+                    )
+                }
             }
         }
     }

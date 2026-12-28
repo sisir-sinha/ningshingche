@@ -63,8 +63,7 @@ fun EmailAuthSection(
     onSendResetCode: (String) -> Unit,
     onVerifyResetCode: (String, String) -> Unit,
     onSaveNewPassword: (String) -> Unit,
-    onCancelReset: () -> Unit,
-    onOpenRegistration: () -> Unit
+    onCancelReset: () -> Unit
 ) {
     var recovering by rememberSaveable { mutableStateOf(false) }
     var email by rememberSaveable { mutableStateOf("") }
@@ -228,21 +227,8 @@ fun EmailAuthSection(
                     tag = "email_sign_in",
                     onClick = { onSignIn(email, password) }
                 )
-                // Registration is a different form, with names and a picture, and it
-                // lives on the first-run screen where a new reader meets it. A second
-                // signup here would be a poorer copy that has to be kept in step.
-                TextButton(
-                    onClick = onOpenRegistration,
-                    enabled = editable,
-                    modifier = Modifier.testTag("email_open_registration")
-                ) {
-                    Text(
-                        text = t("নতুন? অ্যাকাউন্ট খুলুন"),
-                        fontFamily = Kalpurush,
-                        fontSize = textSize(13),
-                        lineHeight = leading(13)
-                    )
-                }
+                // Registration is the full form on the login screen itself,
+                // reached by its own button there — not a mode of this section.
                 TextButton(
                     onClick = { recovering = true },
                     enabled = editable,

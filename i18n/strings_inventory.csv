@@ -722,7 +722,6 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 নতুন বই,,ui,1,0,NewBookScreen.kt
 নতুন ভিডিও যোগ হলে,,ui,1,0,AppNotificationManager.kt
 নতুন যোগ করুন,,ui,1,0,UserDashboardScreen.kt
-নতুন? অ্যাকাউন্ট খুলুন,,ui,1,0,EmailAuthForm.kt
 নথি,,content,1,0,NinghsingCheContentData.kt
 নবকুমার,,content,1,0,AuthorProfiles.kt
 নববর্ষ,,content,1,0,NinghsingCheContentData.kt
@@ -1230,7 +1229,6 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 "স্প্যাম, বিজ্ঞাপন, ছদ্মবেশ বা প্রতারণামূলক তথ্য ছড়ানো যাবে না।",,ui,1,0,TermsConsentDialog.kt
 স্বপন,,content,1,0,AuthorProfiles.kt
 স্বাগত টিউটোরিয়াল আবার দেখুন,,ui,1,0,SettingsScreen.kt
-স্বাগতম। অ্যাকাউন্ট খুলুন অথবা Google দিয়ে প্রবেশ করুন।,,ui,1,0,WelcomeOnboardingScreen.kt
 স্বাভাবিক আকারে ফিরতে দুই আঙুল টেনে ছোট করুন,,ui,1,0,AttachmentViewer.kt
 স্মারক,,ui,1,0,NingshingCheWebsiteClient.kt
 স্মারক ও উৎসব,,ui,1,0,NingshingCheWebsiteClient.kt
@@ -1310,3 +1308,4 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 অনুসরণ করুন,,ui,1,0,Follows.kt
 অনুসরণ করছেন,,ui,1,0,Follows.kt
 দেখুন,,ui,1,0,LiveNotifications.kt
+স্বাগতম। সাইন ইন করুন অথবা Google দিয়ে প্রবেশ করুন।,,ui,1,0,WelcomeOnboardingScreen.kt

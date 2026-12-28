@@ -187,8 +187,9 @@ test('creating an account asks for the password twice', () => {
   // nobody knows.
   // Registration moved to its own form (RegisterForm.kt) so an account can ask for
   // names and a picture; the sign-in section hands off rather than duplicating it.
-  assert.match(FORM, /testTag\("email_open_registration"\)/, 'no way to reach registration');
-  assert.match(FORM, /onClick = onOpenRegistration/, 'and the hand-off is not wired');
+  assert.match(LOGIN, /testTag\("login_register_button"\)/, 'no way to reach registration');
+  assert.match(LOGIN, /onClick = \{ registering = true \}/, 'and the hand-off is not wired');
+  assert.doesNotMatch(FORM, /email_open_registration/, 'the sign-in section grew a second registration door');
   const register = fs.readFileSync(
     path.join(APP, 'ui', 'components', 'RegisterForm.kt'), 'utf8');
   assert.match(register, /"register_password_confirm"/, 'the second field exists');

@@ -985,7 +985,8 @@ fun EditorialReaderApp(
                         navController.navigate(ReaderRoute.Home) {
                             popUpTo(ReaderRoute.FirstRun) { inclusive = true }
                         }
-                    }
+                    },
+                    onOpenLogin = { navController.navigate(ReaderRoute.Login) }
                 )
             }
 

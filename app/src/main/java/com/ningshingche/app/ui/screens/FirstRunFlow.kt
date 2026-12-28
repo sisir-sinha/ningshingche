@@ -54,7 +54,8 @@ fun FirstRunFlow(
     selected: ContentLanguage,
     onSelectLanguage: (ContentLanguage) -> Unit,
     viewModel: SettingsViewModel,
-    onFinished: () -> Unit
+    onFinished: () -> Unit,
+    onOpenLogin: () -> Unit = {}
 ) {
     // Survives the rotation that the Google sign-in dialog can cause, so the
     // reader does not land back on step one.
@@ -80,6 +81,7 @@ fun FirstRunFlow(
             2 -> WelcomeLoginScreen(
                 viewModel = viewModel,
                 onSignedIn = { step = 3 },
+                onOpenLogin = onOpenLogin,
                 onSkip = { step = 3 },
                 skipLabel = tNow("সাইন-ইন ছাড়া পরবর্তী")
             )

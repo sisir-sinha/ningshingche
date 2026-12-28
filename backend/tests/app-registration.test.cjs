@@ -114,7 +114,7 @@ test('registering signs the reader straight in', () => {
   assert.match(CLIENT, /postAuthForSession\("\$\{SupabaseConfig\.authBaseUrl}\/signup"/,
     'sign-up does not go through the session-returning path');
   assert.match(VIEW_MODEL, /supabaseClient\s*\.signUpWithEmail\(/);
-  assert.match(WELCOME, /onRegister = \{/, 'the onboarding step passes no register handler');
+  assert.match(read('ui', 'screens', 'LoginScreen.kt'), /onRegister = \{/, 'the login screen passes the register handler');
 });
 
 test('the name and picture travel with the sign-up, not after it', () => {
@@ -124,9 +124,11 @@ test('the name and picture travel with the sign-up, not after it', () => {
   }
 });
 
-test('the first-run step offers registration beside Google and skip', () => {
-  assert.match(WELCOME, /RegisterForm\(/, 'the form is not on the first-run screen');
-  assert.match(WELCOME, /welcome_register_button/, 'no way to reach it');
+test('the first-run step offers sign-in beside Google and skip', () => {
+  assert.doesNotMatch(WELCOME, /RegisterForm\(/, 'registration is still on the first-run screen');
+  assert.doesNotMatch(WELCOME, /welcome_register_button/, 'account creation is still offered here');
+  assert.match(WELCOME, /welcome_login_button/, 'no login button on the first-run screen');
+  assert.match(WELCOME, /onOpenLogin/, 'the login button opens nothing');
   assert.match(WELCOME, /GoogleSignInButton\(/, 'Google was removed');
   assert.match(WELCOME, /welcome_login_skip_button/, 'skip was removed');
   assert.match(WELCOME, /currentUser != null && !passwordResetActive && !emailInProgress && !inProgress && registrationWarning == null/,
@@ -150,14 +152,23 @@ test('optional phone and address reach the profile without becoming signup requi
   const submit = FORM.slice(FORM.indexOf('val canSubmit'), FORM.indexOf('Column('));
   assert.doesNotMatch(submit, /phone|address/);
   for (const screen of [login, WELCOME]) {
-    assert.match(screen, /phone = phone/); assert.match(screen, /address = address/);
     assert.match(screen, /!emailInProgress && !inProgress && registrationWarning == null/);
     assert.match(screen, /RegistrationProfileWarning\(/);
   }
+  assert.match(login, /phone = phone/); assert.match(login, /address = address/);
+  assert.doesNotMatch(WELCOME, /phone = phone/, 'registration forwarding is back on the first-run screen');
   assert.match(VIEW_MODEL, /phone = phone\.trim\(\)/);
   assert.match(VIEW_MODEL, /address = address\.trim\(\)/);
   assert.match(VIEW_MODEL, /upsertReaderProfile\(completed\)\.onFailure/);
   assert.match(CLIENT, /if \(!response\.isSuccessful\) throw IOException\("Profile save failed/);
   assert.match(CLIENT, /if \(rows\.length\(\) == 0\) throw IOException/);
   assert.doesNotMatch(RULES, /"tutanota\.de"|"protonmail\.ch"/);
+});
+
+test('the login page carries the registration button', () => {
+  const login = read('ui', 'screens', 'LoginScreen.kt');
+  assert.match(login, /login_register_button/, 'no registration button on the login page');
+  assert.match(login, /onClick = \{ registering = true \}/, 'the button does not open the form');
+  assert.match(login, /RegisterForm\(/, 'the form left the login page');
+  assert.match(login, /নতুন অ্যাকাউন্ট খুলুন/, 'the button lost its label');
 });

@@ -53,7 +53,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ningshingche.app.ui.components.GoogleSignInButton
-import com.ningshingche.app.ui.components.RegisterForm
 import com.ningshingche.app.ui.components.RegistrationProfileWarning
 import com.ningshingche.app.ui.components.NingshingCheBrandLogo
 import com.ningshingche.app.ui.theme.textSize
@@ -67,6 +66,7 @@ import com.ningshingche.app.ui.i18n.tNow
 fun WelcomeLoginScreen(
     viewModel: SettingsViewModel,
     onSignedIn: () -> Unit,
+    onOpenLogin: () -> Unit = {},
     onSkip: () -> Unit = onSignedIn,
     skipLabel: String = tNow("সাইন-ইন ছাড়া এগিয়ে যান")
 ) {
@@ -76,16 +76,12 @@ fun WelcomeLoginScreen(
     val inProgress by viewModel.googleAuthInProgress.collectAsStateWithLifecycle()
     val message by viewModel.googleAuthMessage.collectAsStateWithLifecycle()
     val emailInProgress by viewModel.emailAuthInProgress.collectAsStateWithLifecycle()
-    val emailMessage by viewModel.emailAuthMessage.collectAsStateWithLifecycle()
     val registrationWarning by viewModel.registrationProfileWarning.collectAsStateWithLifecycle()
     BackHandler(enabled = emailInProgress) { /* Let the auth operation finish. */ }
     val passwordResetActive by viewModel.passwordResetActive.collectAsStateWithLifecycle()
 
-    // false = the Google-or-skip step this screen has always been; true = the
-    // registration form. Signing in with an existing email lives on the login
-    // screen, reached from Settings, because a new install is far more likely to
-    // be a new reader than a returning one.
-    var registering by rememberSaveable { mutableStateOf(false) }
+    // Registration lives on the login screen, behind its own button there:
+    // this step only sends the reader to it, signs in with Google, or skips.
 
     LaunchedEffect(currentUser?.id, passwordResetActive, emailInProgress, inProgress, registrationWarning) {
         if (currentUser != null && !passwordResetActive && !emailInProgress && !inProgress && registrationWarning == null) {
@@ -117,7 +113,7 @@ fun WelcomeLoginScreen(
             color = MaterialTheme.colorScheme.onBackground
         )
         Text(
-            text = t("স্বাগতম। অ্যাকাউন্ট খুলুন অথবা Google দিয়ে প্রবেশ করুন।"),
+            text = t("স্বাগতম। সাইন ইন করুন অথবা Google দিয়ে প্রবেশ করুন।"),
             fontFamily = Kalpurush,
             fontSize = textSize(15),
             lineHeight = leading(15),
@@ -154,82 +150,46 @@ fun WelcomeLoginScreen(
             }
         }
 
-        if (registering) {
-            RegisterForm(
-                inProgress = emailInProgress || inProgress,
-                message = emailMessage,
-                onRegister = { firstName, lastName, email, password, avatarUrl, avatarDeleteUrl, phone, address ->
-                    viewModel.signUpWithEmail(
-                        firstName = firstName,
-                        lastName = lastName,
-                        email = email,
-                        password = password,
-                        avatarUrl = avatarUrl,
-                        avatarDeleteUrl = avatarDeleteUrl,
-                        phone = phone,
-                        address = address
-                    )
-                },
-                onSwitchToSignIn = { registering = false }
+        Button(
+            onClick = onOpenLogin,
+            enabled = !emailInProgress && !inProgress,
+            shape = RoundedCornerShape(14.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(52.dp)
+                .testTag("welcome_login_button")
+        ) {
+            Text(
+                text = t("সাইন ইন করুন"),
+                fontFamily = Kalpurush,
+                fontWeight = FontWeight.Bold,
+                fontSize = textSize(15),
+                lineHeight = leading(15)
             )
+        }
 
-            Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(10.dp))
 
-            TextButton(
-                onClick = onSkip,
-                enabled = !emailInProgress && !inProgress,
-                modifier = Modifier.testTag("welcome_login_skip_button")
-            ) {
-                Text(
-                    text = skipLabel,
-                    fontFamily = Kalpurush,
-                    fontSize = textSize(14),
-                    lineHeight = leading(14),
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
-        } else {
-            Button(
-                onClick = { registering = true },
-                enabled = !emailInProgress && !inProgress,
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp)
-                    .testTag("welcome_register_button")
-            ) {
-                Text(
-                    text = t("নতুন অ্যাকাউন্ট খুলুন"),
-                    fontFamily = Kalpurush,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = textSize(15),
-                    lineHeight = leading(15)
-                )
-            }
+        GoogleSignInButton(
+            isLoading = inProgress,
+            enabled = !inProgress && !emailInProgress,
+            onClick = { viewModel.signInWithGoogle(context) }
+        )
 
-            Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(14.dp))
 
-            GoogleSignInButton(
-                isLoading = inProgress,
-                enabled = !inProgress && !emailInProgress,
-                onClick = { viewModel.signInWithGoogle(context) }
+        TextButton(
+            onClick = onSkip,
+            enabled = !emailInProgress && !inProgress,
+            modifier = Modifier.testTag("welcome_login_skip_button")
+        ) {
+            Text(
+                text = skipLabel,
+                fontFamily = Kalpurush,
+                fontSize = textSize(14),
+                lineHeight = leading(14),
+                color = MaterialTheme.colorScheme.primary
             )
-
-            Spacer(Modifier.height(14.dp))
-
-            TextButton(
-                onClick = onSkip,
-                enabled = !emailInProgress && !inProgress,
-                modifier = Modifier.testTag("welcome_login_skip_button")
-            ) {
-                Text(
-                    text = skipLabel,
-                    fontFamily = Kalpurush,
-                    fontSize = textSize(14),
-                    lineHeight = leading(14),
-                    color = MaterialTheme.colorScheme.primary
-                )
-            }
         }
     }
 }
