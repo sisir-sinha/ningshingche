@@ -30,6 +30,7 @@ const AUDIO = read('games/GameAudio.kt');
 const SCORES = read('games/GameScoreStore.kt');
 const CHROME = read('ui/screens/GameChrome.kt');
 const QUIZ_CSV = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'src', 'main', 'assets', 'games', 'manipuri_quiz.csv'), 'utf8');
+const WORD_CSV = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'src', 'main', 'assets', 'games', 'word_bank.csv'), 'utf8');
 const RAW_DIR = path.join(__dirname, '..', '..', 'app', 'src', 'main', 'res', 'raw');
 const WORD_UI = read('ui/screens/WordGameScreen.kt');
 const MEMORY_UI = read('ui/screens/MemoryGameScreen.kt');
@@ -140,7 +141,9 @@ test('the word, memory, number and quiz engines are plain Kotlin too', () => {
     assert.doesNotMatch(src, /import android/, `${name} logic has no Android imports`);
   }
   assert.match(WORD, /fun clustersOf\(/, 'bengali grapheme-cluster splitting');
-  assert.match(WORD, /WordEntry\("পাহাড়"/, 'the word bank');
+  assert.match(WORD, /WordEntry\(1, "পাহাড়"/, 'the fallback mini-bank keeps the classic opener');
+  assert.match(WORD, /fun parseCsv\(/, 'the word CSV parser');
+  assert.match(WORD, /fun nextWord\(/, 'the no-repeat word deal');
   assert.match(WORD, /fun shuffledClusters\(/, 'the tile shuffle');
   assert.match(MEMORY, /fun newDeck\(/, 'the memory deck');
   assert.match(NUMBERS, /fun newGrid\(/, 'the number grid');
@@ -148,7 +151,7 @@ test('the word, memory, number and quiz engines are plain Kotlin too', () => {
   assert.match(QUIZ, /QUESTIONS_PER_GAME = 10/, 'ten questions per game');
   assert.match(QUIZ, /fun parseCsv\(/, 'the CSV bank parser');
   assert.match(QUIZ, /fun deal\(/, 'the no-repeat deal');
-  assert.match(QUIZ, /return picked to picked\.map \{ it\.id \}\.toSet\(\)/, 'the mid-deal fallback marks every pick of the round as seen, so the next game cannot repeat them immediately');
+  assert.match(QUIZ, /seenIds - poolIds/, 'exhausting a pool resets only its own seen questions, so the next game cycles without immediate repeats');
 });
 
 test('the word and quiz banks are content, not interface copy', () => {
@@ -210,13 +213,13 @@ test('মণিপুরী কুইজ shuffles options and scores the run', (
 
 test('the Manipuri quiz bank holds 200+ valid questions', () => {
   const lines = QUIZ_CSV.trim().split('\n');
-  assert.equal(lines[0], 'id,category,question,option1,option2,option3,option4,answer_index,source', 'the CSV header');
+  assert.equal(lines[0], 'id,category,question,option1,option2,option3,option4,answer_index,source,difficulty', 'the CSV header');
   const rows = lines.slice(1).map((l) => l.split(','));
   assert.ok(rows.length >= 200, `at least 200 questions (got ${rows.length})`);
   const questions = new Set();
   const allowedCategories = new Set(['সমাজ ও সংস্কৃতি', 'ইতিহাস', 'পর্যালোচনা', 'রকমারি', 'সংস্কৃতি', 'বিজ্ঞান ও প্রযুক্তি']);
   for (const r of rows) {
-    assert.equal(r.length, 9, 'every row has nine fields');
+    assert.equal(r.length, 10, 'every row has ten fields (nine plus difficulty)');
     assert.match(r[7], /^[0-3]$/, 'the answer index is 0..3');
     assert.equal(new Set(r.slice(3, 7)).size, 4, 'four distinct options');
     assert.ok(!questions.has(r[2]), 'questions are unique');
@@ -387,4 +390,48 @@ test('finishing a game shows a full-screen score card modal', () => {
 test('the games hub cards are thumbnail and name only, no subtitle', () => {
   assert.doesNotMatch(HUB, /val subtitle/, 'no subtitle field remains on the hub cards');
   assert.doesNotMatch(HUB, /game\.subtitle/, 'no subtitle line is rendered under the thumbnails');
+});
+
+test('the word bank CSV holds 200+ words dealt without repeats', () => {
+  const lines = WORD_CSV.trim().split('\n');
+  assert.equal(lines[0], 'id,word,hint,category,level', 'the shipped header');
+  const rows = lines.slice(1).map((l) => l.split(','));
+  assert.ok(rows.length >= 200, `at least 200 words (got ${rows.length})`);
+  const counts = { 1: 0, 2: 0, 3: 0 };
+  const words = new Set();
+  const ids = new Set();
+  for (const r of rows) {
+    assert.equal(r.length, 5, 'five fields per row');
+    assert.ok(r[1] && r[2] && r[3], 'word, hint and category are present');
+    assert.ok(!words.has(r[1]), `no duplicate word: ${r[1]}`);
+    words.add(r[1]);
+    assert.ok(!ids.has(r[0]), `ids are unique: ${r[0]}`);
+    ids.add(r[0]);
+    counts[r[4]] = (counts[r[4]] || 0) + 1;
+  }
+  for (const lv of [1, 2, 3]) {
+    assert.ok(counts[String(lv)] >= 60, `level ${lv} carries ${counts[String(lv)]} words`);
+  }
+  assert.match(WORD, /seenIds \+ pick\.id/, 'a dealt word joins the seen set');
+  assert.match(WORD_UI, /games\/word_bank\.csv/, 'the word screen loads the shipped bank');
+  assert.match(WORD_UI, /word_seen_/, 'dealt words are remembered per user and level');
+  assert.match(WORD_UI, /WordLogic\.nextWord/, 'the screen deals through the no-repeat rule');
+});
+
+test('the Manipuri quiz deals easy, medium and hard tiers', () => {
+  const lines = QUIZ_CSV.trim().split('\n');
+  const rows = lines.slice(1).map((l) => l.split(','));
+  const counts = { 1: 0, 2: 0, 3: 0 };
+  for (const r of rows) {
+    assert.equal(r.length, 10, 'ten fields including difficulty');
+    assert.ok(['1', '2', '3'].includes(r[9]), `difficulty is a tier on question ${r[0]}`);
+    counts[r[9]] = (counts[r[9]] || 0) + 1;
+  }
+  for (const lv of [1, 2, 3]) {
+    assert.ok(counts[String(lv)] >= 40, `tier ${lv} carries ${counts[String(lv)]} questions`);
+  }
+  assert.match(QUIZ, /DIFF_EASY = 1/, 'the tier constants');
+  assert.match(QUIZ, /difficulty in 1\.\.3/, 'dealing can filter to a single tier');
+  assert.match(QUIZ_UI, /quiz_level_\$option/, 'the tier chips sit on the quiz screen');
+  assert.match(QUIZ_UI, /ManipuriQuiz\.DIFF_MEDIUM/, 'the quiz opens on the medium tier');
 });

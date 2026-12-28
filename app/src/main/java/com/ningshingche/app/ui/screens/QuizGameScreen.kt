@@ -56,7 +56,9 @@ import com.ningshingche.app.ui.theme.textSize
  * — the right one lights up whatever was picked — and the next
  * question follows from the button. Seen questions are remembered
  * per user and only cycle back once the whole bank has been dealt.
- * The score lands at the end, saved locally.
+ * The সহজ / মাঝারি / কঠিন chips pick a difficulty tier: dealing then
+ * draws from that tier alone, and exhausting a tier resets only that
+ * tier's seen questions. The score lands at the end, saved locally.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,8 +70,9 @@ fun QuizGameScreen(
     val context = LocalContext.current
     val recordScore = rememberGameScore(userId, GameScoreStore.GAME_QUIZ)
     val bank = remember { loadManipuriBank(context) }
+    var difficulty by remember { mutableIntStateOf(ManipuriQuiz.DIFF_MEDIUM) }
     val initialDeal = remember(userId, bank) {
-        val dealt = ManipuriQuiz.deal(bank, loadSeenQuizIds(context, userId))
+        val dealt = ManipuriQuiz.deal(bank, loadSeenQuizIds(context, userId), difficulty = difficulty)
         saveSeenQuizIds(context, userId, dealt.second)
         dealt
     }
@@ -123,9 +126,9 @@ fun QuizGameScreen(
         }
     }
 
-    fun restart() {
+    fun restart(forDifficulty: Int = difficulty) {
         completionShown = false
-        val dealt = ManipuriQuiz.deal(bank, seenIds)
+        val dealt = ManipuriQuiz.deal(bank, seenIds, difficulty = forDifficulty)
         questions = dealt.first
         seenIds = dealt.second
         saveSeenQuizIds(context, userId, dealt.second)
@@ -154,6 +157,49 @@ fun QuizGameScreen(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                for (option in listOf(1, 2, 3)) {
+                    val active = option == difficulty
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(
+                                if (active) MaterialTheme.colorScheme.primary
+                                else MaterialTheme.colorScheme.surfaceVariant
+                            )
+                            .clickable {
+                                if (option != difficulty) {
+                                    difficulty = option
+                                    restart(option)
+                                }
+                            }
+                            .padding(horizontal = 14.dp, vertical = 7.dp)
+                            .testTag("quiz_level_$option"),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = when (option) {
+                                1 -> t("সহজ")
+                                2 -> t("মাঝারি")
+                                else -> t("কঠিন")
+                            },
+                            fontFamily = Kalpurush,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = textSize(14),
+                            lineHeight = leading(14),
+                            color = if (active) MaterialTheme.colorScheme.onPrimary
+                            else MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)

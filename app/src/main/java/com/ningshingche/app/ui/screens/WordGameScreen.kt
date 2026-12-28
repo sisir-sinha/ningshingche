@@ -51,15 +51,16 @@ import com.ningshingche.app.ui.theme.Kalpurush
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
 import kotlinx.coroutines.delay
-import kotlin.random.Random
 
 /**
  * শব্দজট: a Bengali word arrives shuffled onto letter tiles; tap the
  * tiles into the slots above to rebuild it from the hint. Tiles are
  * letter-clusters (see [WordLogic.clustersOf]) so conjuncts like ক্ষ
  * stay in one piece. A wrong spelling clears the slots, a right one
- * scores and deals the next word. All state changes are taps — the only
- * timer is the steady clock.
+ * scores and deals the next word. Words are dealt from
+ * `assets/games/word_bank.csv` without repeating until the level's
+ * bank is exhausted (seen words are remembered per user and level).
+ * All state changes are taps — the only timer is the steady clock.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,7 +72,15 @@ fun WordGameScreen(
     var level by remember { mutableIntStateOf(1) }
     val context = LocalContext.current
     val recordScore = rememberGameScore(userId, GameScoreStore.GAME_WORD)
-    var entry by remember { mutableStateOf(randomWordEntry(1, null)) }
+    val wordBank = remember { loadWordBank(context).ifEmpty { WordLogic.FALLBACK_WORDS } }
+    val opening = remember(userId, wordBank) {
+        val seenAtOpen = loadSeenWordIds(context, userId, 1)
+        val dealt = WordLogic.nextWord(wordBank, seenAtOpen, 1)
+        saveSeenWordIds(context, userId, 1, dealt.second)
+        dealt
+    }
+    var seenIds by remember { mutableStateOf(opening.second) }
+    var entry by remember { mutableStateOf(opening.first) }
     var tiles by remember { mutableStateOf(WordLogic.shuffledClusters(entry)) }
     var slots by remember { mutableStateOf<List<Int?>>(List(WordLogic.clustersOf(entry.word).size) { null }) }
     var score by remember { mutableIntStateOf(0) }
@@ -94,10 +103,19 @@ fun WordGameScreen(
         feedback = 0
     }
 
+    /** Deals the next unseen word of [forLevel] and remembers it, so no
+     *  word repeats until the level's bank is exhausted. */
+    fun dealNext(forLevel: Int, seen: Set<Int>) {
+        val dealt = WordLogic.nextWord(wordBank, seen, forLevel)
+        seenIds = dealt.second
+        saveSeenWordIds(context, userId, forLevel, dealt.second)
+        startRound(dealt.first)
+    }
+
     LaunchedEffect(feedback) {
         if (feedback == 1) {
             delay(1000)
-            startRound(randomWordEntry(level, entry))
+            dealNext(level, seenIds)
         } else if (feedback == 2) {
             delay(900)
             slots = List(slots.size) { null }
@@ -185,7 +203,7 @@ fun WordGameScreen(
                                 GameAudio.play(context, "select")
                                 if (option != level) {
                                     level = option
-                                    startRound(randomWordEntry(option, entry))
+                                    dealNext(option, loadSeenWordIds(context, userId, option))
                                 }
                             }
                             .padding(horizontal = 14.dp, vertical = 7.dp)
@@ -378,7 +396,7 @@ fun WordGameScreen(
             Button(
                 onClick = {
                     GameAudio.play(context, "select")
-                    startRound(randomWordEntry(level, entry))
+                    dealNext(level, seenIds)
                 },
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
@@ -430,17 +448,30 @@ private fun WordStatChip(label: String, value: String, tag: String, modifier: Mo
     }
 }
 
-private fun randomWordEntry(level: Int, exclude: WordEntry?): WordEntry {
-    val bank = WordLogic.wordsForLevel(level)
-    var pick = bank[Random.nextInt(bank.size)]
-    if (bank.size > 1) {
-        var guard = 0
-        while (pick == exclude && guard < 12) {
-            pick = bank[Random.nextInt(bank.size)]
-            guard++
-        }
+private fun loadWordBank(context: android.content.Context): List<WordEntry> {
+    return try {
+        val text = context.assets.open("games/word_bank.csv")
+            .bufferedReader(Charsets.UTF_8).use { it.readText() }
+        WordLogic.parseCsv(text)
+    } catch (_: Exception) {
+        emptyList()
     }
-    return pick
+}
+
+private fun loadSeenWordIds(context: android.content.Context, userId: String, level: Int): Set<Int> {
+    val raw = context.applicationContext
+        .getSharedPreferences(GameScoreStore.PREFS, android.content.Context.MODE_PRIVATE)
+        .getString("word_seen_${userId}_$level", "") ?: ""
+    if (raw.isBlank()) return emptySet()
+    return raw.split(",").mapNotNull { it.trim().toIntOrNull() }.toSet()
+}
+
+private fun saveSeenWordIds(context: android.content.Context, userId: String, level: Int, seen: Set<Int>) {
+    context.applicationContext
+        .getSharedPreferences(GameScoreStore.PREFS, android.content.Context.MODE_PRIVATE)
+        .edit()
+        .putString("word_seen_${userId}_$level", seen.joinToString(","))
+        .apply()
 }
 
 private fun formatClock(totalSeconds: Int): String {
