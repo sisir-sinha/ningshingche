@@ -87,10 +87,12 @@ fun GameTopBar(
     }
     LaunchedEffect(Unit) { GameAudio.play(context, "intro") }
 
+    // The back button, the game name and the sound controls sit 32dp
+    // below the top of every gameplay page.
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+            .padding(start = 8.dp, end = 8.dp, top = 32.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(

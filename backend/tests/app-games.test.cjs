@@ -264,6 +264,7 @@ test('each game welcomes the player by name', () => {
   assert.match(CHROME, /games_score_chip/, 'the saved best rides the top bar');
   assert.match(CHROME, /games_music_toggle/, 'the music toggle');
   assert.match(CHROME, /games_sound_toggle/, 'the sound toggle');
+  assert.match(CHROME, /top = 32\.dp/, 'the back button, game name and sound controls sit 32dp from the top');
   for (const [name, src] of [['word', WORD_UI], ['memory', MEMORY_UI], ['numbers', NUMBERS_UI], ['puzzle', PUZZLE_UI], ['chess', CHESS_UI], ['quiz', QUIZ_UI]]) {
     assert.match(src, /userName: String/, `the ${name} screen takes the player name`);
     assert.match(src, /GameTopBar\(/, `the ${name} screen wears the welcome bar`);
