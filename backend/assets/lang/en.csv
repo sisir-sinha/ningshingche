@@ -394,6 +394,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 ক্যাশ খালি করা হয়েছে এবং তথ্য হালনাগাদ করা হয়েছে,The cache was cleared and the data updated
 খ,খ
 খেলা,Games
+খেলা খেলতে লগইন করুন,Log in to play games
 খেলা ড্র হয়েছে।,The game is a draw.
 খেলাটি আবার খেলুন,Play the game again
 খোঁজ করুন,Search
@@ -486,7 +487,6 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 জুলাই,July
 জেলা / দেশ (ঐচ্ছিক),District / country (optional)
 জোড়া,Pairs
-জ্ঞান যাচাই করুন,Test your knowledge
 ঝলমলে গল্পগুলো এখানে নিজে নিজে স্লাইড হয়। যেকোনো ছবিতে ট্যাপ করলে পুরো প্রবন্ধ খুলবে।,Featured stories slide by on their own here. Tap any image to open the full article.
 টাইল সরিয়ে ক্রমে সাজান,Slide the tiles into order
 টিউটোরিয়াল শেষ। শুভ শ্রবণ!,Tutorial finished. Happy listening!
@@ -731,6 +731,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 প্রবন্ধের লিংক পাওয়া যায়নি; শুধু শিরোনাম শেয়ার করা হচ্ছে।,Article link unavailable; sharing the title only.
 প্রবেশ করা হচ্ছে...,Signing in...
 প্রশ্ন,Question
+প্রশ্ন লোড করা যায়নি।,Questions could not be loaded.
 প্রস্থ,Width
 প্রস্থ ও উচ্চতা দুটোই,Both width and height
 প্রিভিউ,Preview
@@ -816,7 +817,6 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 বন্ধ বিভাগ,Closed category
 বাঁকা,Italic
 বাংলা,Bengali
-বাংলা কুইজ,Bengali Quiz
 বাংলাদেশ,Bangladesh
 বাংলাদেশ / ভারত,Bangladesh / India
 বাতিল,Cancel
@@ -900,6 +900,8 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 "ভুল হলো, আবার চেষ্টা করুন",Wrong — try again
 ভূমিকা,Introduction
 মডারেটর,Moderator
+মণিপুরি জ্ঞান যাচাই করুন,Test your Manipuri knowledge
+মণিপুরী কুইজ,Manipuri Quiz
 মণিপুরী ব্যান্ড,Manipuri band
 মন্তব্য,Comments
 মন্তব্য আবশ্যক।,A comment is required.
@@ -963,6 +965,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 রিলোড,Reload
 রিসেট,Reset
 লগ আউট,Log out
+লগইন করুন,Log in
 লাইক,Like
 লাইক {1} ·,Like {1} ·
 লাইট,Light
@@ -987,6 +990,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 লেখা সম্পাদকীয় পর্যালোচনার পর প্রকাশিত হবে। শিরোনাম ও মূল লেখা জমা দেওয়া পর্যন্ত সংরক্ষিত থাকবে।,The writing is published after editorial review. The title and the body stay saved until they are submitted.
 লোকগীতি,Folk songs
 লোড হচ্ছে…,Loading…
+শব্দ,Sound
 শব্দজট,Word Tangle
 শর্তাবলি ও নীতিমালা,Terms & policies
 শর্তাবলিতে সম্মতি সংরক্ষণ করা যায়নি।,Your agreement could not be saved on this device.
@@ -1007,6 +1011,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 শিশু,Children
 শীর্ষ উত্তর,Top answer
 শুধু ছবি ও পিডিএফ ফাইল যুক্ত করা যাবে।,Only photo and PDF files can be attached.
+শুধু নিবন্ধিত ব্যবহারকারীরা খেলা খেলতে পারবেন।,Only registered users can play games.
 শুধু বৈধ PDF ফাইল নির্বাচন করুন।,Choose a valid PDF file only.
 শুনুন,Listen
 শুভেচ্ছা,Greetings
@@ -1118,6 +1123,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 সেপ্টেম্বর,September
 সেপ্টেম্বর মাস,The month of September
 সেরা অবদানকারী,Top contributor
+সেরা স্কোর {1},Best score {1}
 সেশন শেষ হয়ে গেছে। আবার সাইন ইন করুন।,The session has ended. Sign in again.
 সেশন শেষ হয়েছে। আবার সাইন ইন করুন।,Your session has expired. Sign in again.
 সেশনের মেয়াদ শেষ হয়েছে। আবার প্রবেশ করুন।,The session has ended. Sign in again.
@@ -1130,6 +1136,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 স্প্যাম বা বিজ্ঞাপন,Spam or advertising
 "স্প্যাম, বিজ্ঞাপন, ছদ্মবেশ বা প্রতারণামূলক তথ্য ছড়ানো যাবে না।","Do not post spam, advertising, impersonation, or deceptive information."
 স্বাগত টিউটোরিয়াল আবার দেখুন,Replay the welcome tutorial
+"স্বাগতম, {1}!","Welcome, {1}!"
 স্বাগতম। সাইন ইন করুন অথবা Google দিয়ে প্রবেশ করুন।,"Welcome. Sign in, or continue with Google."
 স্বাভাবিক আকারে ফিরতে দুই আঙুল টেনে ছোট করুন,Pinch in with two fingers to go back to the normal size
 স্মারক,Memorial

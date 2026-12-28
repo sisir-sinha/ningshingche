@@ -88,6 +88,7 @@ import com.ningshingche.app.data.music.MusicShelfKind
 import com.ningshingche.app.ui.screens.PdfArchiveScreen
 import com.ningshingche.app.ui.screens.ContributorScreen
 import com.ningshingche.app.ui.screens.ChessGameScreen
+import com.ningshingche.app.ui.screens.GameLoginGate
 import com.ningshingche.app.ui.screens.GamesScreen
 import com.ningshingche.app.ui.screens.PuzzleGameScreen
 import com.ningshingche.app.ui.screens.MemoryGameScreen
@@ -527,12 +528,19 @@ fun EditorialReaderApp(
         }
     }
 
+    // Game screens run full-height without the fixed bottom menu bar.
+    val gameRoutes = setOf(
+        ReaderRoute.Games, ReaderRoute.PuzzleGame, ReaderRoute.ChessGame,
+        ReaderRoute.WordGame, ReaderRoute.MemoryGame, ReaderRoute.NumberGame,
+        ReaderRoute.QuizGame
+    )
     // The dashboard provides its own bottom tabs; avoid stacking two menus.
     val dashboardHasBottomNavigation = isDashboardRoute(currentRoute)
     // A keyboard needs the space, and onboarding must finish before top-level navigation.
     val keyboardVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val showBottomNavigation = navBackStackEntry != null &&
         currentRoute != ReaderRoute.Splash && currentRoute != ReaderRoute.FirstRun &&
+        gameRoutes.none { it == currentRoute } &&
         !dashboardHasBottomNavigation && !keyboardVisible
     // Keep existing edge-swipe behavior on the home/explore screens without
     // stealing horizontal gestures from forum threads, players or editors.
@@ -1370,39 +1378,92 @@ fun EditorialReaderApp(
             // খেলা — offline Canvas games. The hub cards open the sliding
             // puzzle and chess; back returns to the hub, then the drawer.
             composable(ReaderRoute.Games, enterTransition = navEnter, exitTransition = navExit, popEnterTransition = navPopEnter, popExitTransition = navPopExit) {
-                GamesScreen(
-                    onBackClick = { navController.popBackStack() },
-                    onOpenWord = { navController.navigate(ReaderRoute.WordGame) },
-                    onOpenPuzzle = { navController.navigate(ReaderRoute.PuzzleGame) },
-                    onOpenChess = { navController.navigate(ReaderRoute.ChessGame) },
-                    onOpenMemory = { navController.navigate(ReaderRoute.MemoryGame) },
-                    onOpenNumbers = { navController.navigate(ReaderRoute.NumberGame) },
-                    onOpenQuiz = { navController.navigate(ReaderRoute.QuizGame) }
-                )
+                if (isSignedIn) {
+                    GamesScreen(
+                        userName = currentUser?.fullName ?: tNow("পাঠক"),
+                        onBackClick = { navController.popBackStack() },
+                        onOpenWord = { navController.navigate(ReaderRoute.WordGame) },
+                        onOpenPuzzle = { navController.navigate(ReaderRoute.PuzzleGame) },
+                        onOpenChess = { navController.navigate(ReaderRoute.ChessGame) },
+                        onOpenMemory = { navController.navigate(ReaderRoute.MemoryGame) },
+                        onOpenNumbers = { navController.navigate(ReaderRoute.NumberGame) },
+                        onOpenQuiz = { navController.navigate(ReaderRoute.QuizGame) }
+                    )
+                } else {
+                    GameLoginGate(onLoginClick = { navController.navigate(ReaderRoute.Login) })
+                }
             }
 
             composable(ReaderRoute.PuzzleGame, enterTransition = navEnter, exitTransition = navExit, popEnterTransition = navPopEnter, popExitTransition = navPopExit) {
-                PuzzleGameScreen(onBackClick = { navController.popBackStack() })
+                if (isSignedIn) {
+                    PuzzleGameScreen(
+                        userName = currentUser?.fullName ?: tNow("পাঠক"),
+                        userId = currentUser?.id ?: "guest",
+                        onBackClick = { navController.popBackStack() }
+                    )
+                } else {
+                    GameLoginGate(onLoginClick = { navController.navigate(ReaderRoute.Login) })
+                }
             }
 
             composable(ReaderRoute.ChessGame, enterTransition = navEnter, exitTransition = navExit, popEnterTransition = navPopEnter, popExitTransition = navPopExit) {
-                ChessGameScreen(onBackClick = { navController.popBackStack() })
+                if (isSignedIn) {
+                    ChessGameScreen(
+                        userName = currentUser?.fullName ?: tNow("পাঠক"),
+                        userId = currentUser?.id ?: "guest",
+                        onBackClick = { navController.popBackStack() }
+                    )
+                } else {
+                    GameLoginGate(onLoginClick = { navController.navigate(ReaderRoute.Login) })
+                }
             }
 
             composable(ReaderRoute.WordGame, enterTransition = navEnter, exitTransition = navExit, popEnterTransition = navPopEnter, popExitTransition = navPopExit) {
-                WordGameScreen(onBackClick = { navController.popBackStack() })
+                if (isSignedIn) {
+                    WordGameScreen(
+                        userName = currentUser?.fullName ?: tNow("পাঠক"),
+                        userId = currentUser?.id ?: "guest",
+                        onBackClick = { navController.popBackStack() }
+                    )
+                } else {
+                    GameLoginGate(onLoginClick = { navController.navigate(ReaderRoute.Login) })
+                }
             }
 
             composable(ReaderRoute.MemoryGame, enterTransition = navEnter, exitTransition = navExit, popEnterTransition = navPopEnter, popExitTransition = navPopExit) {
-                MemoryGameScreen(onBackClick = { navController.popBackStack() })
+                if (isSignedIn) {
+                    MemoryGameScreen(
+                        userName = currentUser?.fullName ?: tNow("পাঠক"),
+                        userId = currentUser?.id ?: "guest",
+                        onBackClick = { navController.popBackStack() }
+                    )
+                } else {
+                    GameLoginGate(onLoginClick = { navController.navigate(ReaderRoute.Login) })
+                }
             }
 
             composable(ReaderRoute.NumberGame, enterTransition = navEnter, exitTransition = navExit, popEnterTransition = navPopEnter, popExitTransition = navPopExit) {
-                NumberGameScreen(onBackClick = { navController.popBackStack() })
+                if (isSignedIn) {
+                    NumberGameScreen(
+                        userName = currentUser?.fullName ?: tNow("পাঠক"),
+                        userId = currentUser?.id ?: "guest",
+                        onBackClick = { navController.popBackStack() }
+                    )
+                } else {
+                    GameLoginGate(onLoginClick = { navController.navigate(ReaderRoute.Login) })
+                }
             }
 
             composable(ReaderRoute.QuizGame, enterTransition = navEnter, exitTransition = navExit, popEnterTransition = navPopEnter, popExitTransition = navPopExit) {
-                QuizGameScreen(onBackClick = { navController.popBackStack() })
+                if (isSignedIn) {
+                    QuizGameScreen(
+                        userName = currentUser?.fullName ?: tNow("পাঠক"),
+                        userId = currentUser?.id ?: "guest",
+                        onBackClick = { navController.popBackStack() }
+                    )
+                } else {
+                    GameLoginGate(onLoginClick = { navController.navigate(ReaderRoute.Login) })
+                }
             }
 
             // About Screen

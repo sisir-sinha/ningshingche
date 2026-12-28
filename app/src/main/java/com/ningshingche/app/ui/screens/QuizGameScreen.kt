@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -34,10 +35,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.ningshingche.app.games.QuizLogic
+import com.ningshingche.app.games.GameAudio
+import com.ningshingche.app.games.GameScoreStore
+import com.ningshingche.app.games.ManipuriQuestion
+import com.ningshingche.app.games.ManipuriQuiz
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.theme.Kalpurush
@@ -45,37 +50,65 @@ import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
 
 /**
- * বাংলা কুইজ: twelve general-knowledge questions from [QuizLogic]'s
- * bank, options shuffled each round. Tapping an option locks the
- * answer in — the right one lights up whatever was picked — and the
- * next question follows from the button. The score lands at the end.
- * Pure Compose state, no clock, no canvas: the questions are the game.
+ * মণিপুরী কুইজ: ten questions dealt from the Manipuri bank shipped in
+ * `assets/games/manipuri_quiz.csv` (sourced from ningshingche.com),
+ * options shuffled each round. Tapping an option locks the answer in
+ * — the right one lights up whatever was picked — and the next
+ * question follows from the button. Seen questions are remembered
+ * per user and only cycle back once the whole bank has been dealt.
+ * The score lands at the end, saved locally.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun QuizGameScreen(onBackClick: () -> Unit) {
-    var questions by remember { mutableStateOf(QuizLogic.shuffledQuestions()) }
+fun QuizGameScreen(
+    userName: String,
+    userId: String,
+    onBackClick: () -> Unit
+) {
+    val context = LocalContext.current
+    val recordScore = rememberGameScore(userId, GameScoreStore.GAME_QUIZ)
+    val bank = remember { loadManipuriBank(context) }
+    val initialDeal = remember(userId, bank) {
+        val dealt = ManipuriQuiz.deal(bank, loadSeenQuizIds(context, userId))
+        saveSeenQuizIds(context, userId, dealt.second)
+        dealt
+    }
+    var seenIds by remember(userId) { mutableStateOf(initialDeal.second) }
+    var questions by remember(userId) { mutableStateOf(initialDeal.first) }
     var index by remember { mutableIntStateOf(0) }
     var selected by remember { mutableStateOf<Int?>(null) }
     var score by remember { mutableIntStateOf(0) }
-    val finished = index >= questions.size
+    val finished = bank.isNotEmpty() && index >= questions.size
+
+    LaunchedEffect(finished) {
+        if (finished) {
+            recordScore(score * 10)
+            GameAudio.play(context, if (score >= 6) "complete" else "lose")
+        }
+    }
 
     val roundSetup = remember(index, questions) {
-        if (index < questions.size) QuizLogic.shuffledOptions(questions[index]) else null
+        if (index < questions.size) ManipuriQuiz.shuffledOptions(questions[index]) else null
     }
     val currentOptions = roundSetup?.first ?: emptyList()
     val correctIndex = roundSetup?.second ?: -1
-    val currentQuestion = if (finished) null else questions[index]
+    val currentQuestion = if (finished || index >= questions.size) null else questions[index]
 
     val optionLetters = listOf("ক", "খ", "গ", "ঘ")
 
     fun tapOption(option: Int) {
         if (finished || selected != null) return
         selected = option
-        if (option == correctIndex) score++
+        if (option == correctIndex) {
+            score++
+            GameAudio.play(context, "correct")
+        } else {
+            GameAudio.play(context, "wrong")
+        }
     }
 
     fun nextQuestion() {
+        GameAudio.play(context, "tap")
         if (index + 1 >= questions.size) {
             index = questions.size
         } else {
@@ -85,7 +118,11 @@ fun QuizGameScreen(onBackClick: () -> Unit) {
     }
 
     fun restart() {
-        questions = QuizLogic.shuffledQuestions()
+        val dealt = ManipuriQuiz.deal(bank, seenIds)
+        questions = dealt.first
+        seenIds = dealt.second
+        saveSeenQuizIds(context, userId, dealt.second)
+        GameAudio.play(context, "select")
         index = 0
         selected = null
         score = 0
@@ -93,23 +130,20 @@ fun QuizGameScreen(onBackClick: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(t("বাংলা কুইজ"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick, modifier = Modifier.testTag("quiz_back_button")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = t("ফিরুন"))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+            GameTopBar(
+                title = t("মণিপুরী কুইজ"),
+                userName = userName,
+                userId = userId,
+                gameKey = GameScoreStore.GAME_QUIZ,
+                backTag = "quiz_back_button",
+                onBack = onBackClick
             )
         }
     ) { padding ->
+        Box(modifier = Modifier.padding(padding)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -318,7 +352,17 @@ fun QuizGameScreen(onBackClick: () -> Unit) {
                         )
                     }
                 }
+            } else {
+                Text(
+                    text = t("প্রশ্ন লোড করা যায়নি।"),
+                    fontFamily = Kalpurush,
+                    fontSize = textSize(16),
+                    lineHeight = leading(16),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
+        }
+        GameCelebration(show = finished && score >= 6)
         }
     }
 }
@@ -351,4 +395,30 @@ private fun QuizStatChip(label: String, value: String, tag: String, modifier: Mo
             )
         }
     }
+}
+
+private fun loadManipuriBank(context: android.content.Context): List<ManipuriQuestion> {
+    return try {
+        val text = context.assets.open("games/manipuri_quiz.csv")
+            .bufferedReader(Charsets.UTF_8).use { it.readText() }
+        ManipuriQuiz.parseCsv(text)
+    } catch (_: Exception) {
+        emptyList()
+    }
+}
+
+private fun loadSeenQuizIds(context: android.content.Context, userId: String): Set<Int> {
+    val raw = context.applicationContext
+        .getSharedPreferences(GameScoreStore.PREFS, android.content.Context.MODE_PRIVATE)
+        .getString("quiz_seen_$userId", "") ?: ""
+    if (raw.isBlank()) return emptySet()
+    return raw.split(",").mapNotNull { it.trim().toIntOrNull() }.toSet()
+}
+
+private fun saveSeenQuizIds(context: android.content.Context, userId: String, seen: Set<Int>) {
+    context.applicationContext
+        .getSharedPreferences(GameScoreStore.PREFS, android.content.Context.MODE_PRIVATE)
+        .edit()
+        .putString("quiz_seen_$userId", seen.joinToString(","))
+        .apply()
 }

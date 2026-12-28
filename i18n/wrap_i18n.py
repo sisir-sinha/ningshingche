@@ -36,7 +36,7 @@ BENGALI = re.compile(r'[\u0980-\u09FF]')
 
 # Publication text, not interface copy: names and standing copy that read the
 # same in every language.
-CONTENT_FILES = {'NinghsingCheContentData.kt', 'AuthorProfiles.kt', 'SiteContact.kt', 'WordLogic.kt', 'QuizLogic.kt'}
+CONTENT_FILES = {'NinghsingCheContentData.kt', 'AuthorProfiles.kt', 'SiteContact.kt', 'WordLogic.kt', 'ManipuriQuiz.kt'}
 
 # Where the interface lives. `data/` is deliberately out of scope: its Bengali is
 # mostly vocabulary the app *matches* and *stores* — a genre written to the

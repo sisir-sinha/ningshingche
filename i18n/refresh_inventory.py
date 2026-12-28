@@ -35,7 +35,7 @@ OUT = ROOT / "i18n/strings_inventory.csv"
 CONTENT_FILES = frozenset({
     "NinghsingCheContentData.kt",
     "WordLogic.kt",
-    "QuizLogic.kt",
+    "ManipuriQuiz.kt",
     "LibrarySections.kt",  # Publication-title matching, not interface copy.
     "AuthorProfiles.kt",
     "SiteContact.kt",

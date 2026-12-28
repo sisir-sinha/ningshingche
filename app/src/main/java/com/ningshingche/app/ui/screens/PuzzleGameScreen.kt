@@ -48,10 +48,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.ningshingche.app.games.GameAudio
+import com.ningshingche.app.games.GameScoreStore
 import com.ningshingche.app.games.PuzzleLogic
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.i18n.t
@@ -72,8 +75,14 @@ import kotlinx.coroutines.launch
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PuzzleGameScreen(onBackClick: () -> Unit) {
+fun PuzzleGameScreen(
+    userName: String,
+    userId: String,
+    onBackClick: () -> Unit
+) {
     var size by remember { mutableIntStateOf(3) }
+    val context = LocalContext.current
+    val recordScore = rememberGameScore(userId, GameScoreStore.GAME_PUZZLE)
     var board by remember(size) { mutableStateOf(PuzzleLogic.shuffled(size)) }
     var moves by remember(size) { mutableIntStateOf(0) }
     var seconds by remember(size) { mutableIntStateOf(0) }
@@ -88,6 +97,13 @@ fun PuzzleGameScreen(onBackClick: () -> Unit) {
         }
     }
 
+    LaunchedEffect(solved) {
+        if (solved) {
+            recordScore(maxOf(100, 900 - moves * 3 - seconds * 2))
+            GameAudio.play(context, "complete")
+        }
+    }
+
     val slideProgress = remember { Animatable(0f) }
     var slidingTile by remember { mutableIntStateOf(0) }
     var slideFrom by remember { mutableIntStateOf(-1) }
@@ -97,6 +113,7 @@ fun PuzzleGameScreen(onBackClick: () -> Unit) {
     fun tapTile(position: Int) {
         if (slidingTile != 0 || solved) return
         val next = PuzzleLogic.slide(board, size, position) ?: return
+        GameAudio.play(context, "move")
         slidingTile = board[position]
         slideFrom = position
         slideTo = PuzzleLogic.blankIndex(board)
@@ -132,23 +149,20 @@ fun PuzzleGameScreen(onBackClick: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(t("স্লাইডিং পাজল"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick, modifier = Modifier.testTag("puzzle_back_button")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = t("ফিরুন"))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+            GameTopBar(
+                title = t("স্লাইডিং পাজল"),
+                userName = userName,
+                userId = userId,
+                gameKey = GameScoreStore.GAME_PUZZLE,
+                backTag = "puzzle_back_button",
+                onBack = onBackClick
             )
         }
     ) { padding ->
+        Box(modifier = Modifier.padding(padding)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -167,7 +181,10 @@ fun PuzzleGameScreen(onBackClick: () -> Unit) {
                                     if (selected) MaterialTheme.colorScheme.primary
                                     else MaterialTheme.colorScheme.surfaceVariant
                                 )
-                                .clickable { size = option }
+                                .clickable {
+                                    GameAudio.play(context, "select")
+                                    size = option
+                                }
                                 .padding(horizontal = 14.dp, vertical = 7.dp)
                                 .testTag("puzzle_size_$option"),
                             contentAlignment = Alignment.Center
@@ -327,7 +344,10 @@ fun PuzzleGameScreen(onBackClick: () -> Unit) {
             }
 
             Button(
-                onClick = { newGame() },
+                onClick = {
+                    GameAudio.play(context, "select")
+                    newGame()
+                },
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -342,6 +362,8 @@ fun PuzzleGameScreen(onBackClick: () -> Unit) {
                     lineHeight = leading(15)
                 )
             }
+        }
+        GameCelebration(show = solved)
         }
     }
 }

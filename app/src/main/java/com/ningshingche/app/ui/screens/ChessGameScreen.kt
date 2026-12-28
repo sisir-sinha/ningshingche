@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -48,12 +49,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ningshingche.app.games.ChessEngine
 import com.ningshingche.app.games.ChessMove
+import com.ningshingche.app.games.GameAudio
+import com.ningshingche.app.games.GameScoreStore
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.theme.Kalpurush
@@ -85,8 +89,14 @@ private const val RESULT_DRAW = 3
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ChessGameScreen(onBackClick: () -> Unit) {
+fun ChessGameScreen(
+    userName: String,
+    userId: String,
+    onBackClick: () -> Unit
+) {
     val engine = remember { ChessEngine() }
+    val context = LocalContext.current
+    val recordScore = rememberGameScore(userId, GameScoreStore.GAME_CHESS)
     var boardState by remember { mutableStateOf(engine.board.copyOf()) }
     var selected by remember { mutableStateOf<Int?>(null) }
     var lastMove by remember { mutableStateOf<ChessMove?>(null) }
@@ -111,19 +121,26 @@ fun ChessGameScreen(onBackClick: () -> Unit) {
             engine.isStalemate() -> RESULT_DRAW
             else -> RESULT_NONE
         }
+        if (inCheckNow && resultKind == RESULT_NONE) {
+            GameAudio.play(context, "check")
+        }
     }
 
     fun playPlayer(move: ChessMove) {
+        val isCapture = engine.board[move.to] != ChessEngine.EMPTY
         engine.make(move)
         syncAfterMove(move)
+        GameAudio.play(context, if (isCapture) "capture" else "move")
         if (resultKind != RESULT_NONE) return
         thinking = true
         scope.launch {
             val reply = withContext(Dispatchers.Default) { engine.bestMove(depth) }
             thinking = false
             if (reply != null) {
+                val replyCapture = engine.board[reply.to] != ChessEngine.EMPTY
                 engine.make(reply)
                 syncAfterMove(reply)
+                GameAudio.play(context, if (replyCapture) "capture" else "move")
             }
         }
     }
@@ -148,7 +165,26 @@ fun ChessGameScreen(onBackClick: () -> Unit) {
                 return
             }
         }
-        selected = if (boardState[square] > 0) square else null
+        val picked = if (boardState[square] > 0) square else null
+        if (picked != null) GameAudio.play(context, "select")
+        selected = picked
+    }
+
+    LaunchedEffect(resultKind) {
+        when (resultKind) {
+            RESULT_WIN -> {
+                recordScore(1000)
+                GameAudio.play(context, "complete")
+            }
+            RESULT_DRAW -> {
+                recordScore(400)
+                GameAudio.play(context, "correct")
+            }
+            RESULT_LOSE -> {
+                recordScore(150)
+                GameAudio.play(context, "lose")
+            }
+        }
     }
 
     val statusText = when {
@@ -180,23 +216,20 @@ fun ChessGameScreen(onBackClick: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(t("দাবা"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick, modifier = Modifier.testTag("chess_back_button")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = t("ফিরুন"))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+            GameTopBar(
+                title = t("দাবা"),
+                userName = userName,
+                userId = userId,
+                gameKey = GameScoreStore.GAME_CHESS,
+                backTag = "chess_back_button",
+                onBack = onBackClick
             )
         }
     ) { padding ->
+        Box(modifier = Modifier.padding(padding)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -218,7 +251,10 @@ fun ChessGameScreen(onBackClick: () -> Unit) {
                                 if (active) MaterialTheme.colorScheme.primary
                                 else MaterialTheme.colorScheme.surfaceVariant
                             )
-                            .clickable { depth = option }
+                            .clickable {
+                                GameAudio.play(context, "select")
+                                depth = option
+                            }
                             .padding(horizontal = 14.dp, vertical = 7.dp)
                             .testTag("chess_depth_$option"),
                         contentAlignment = Alignment.Center
@@ -289,9 +325,11 @@ fun ChessGameScreen(onBackClick: () -> Unit) {
                         .testTag("chess_board")
                         .pointerInput(boardState, flipped, thinking, resultKind) {
                             detectTapGestures { offset ->
-                                val cell = this.size.minDimension / 8f
-                                var col = (offset.x / cell).toInt()
-                                var row = (offset.y / cell).toInt()
+                                val boardPx = this.size.minDimension
+                                val framePad = boardPx * 0.045f
+                                val cell = (boardPx - framePad * 2) / 8f
+                                var col = ((offset.x - framePad) / cell).toInt()
+                                var row = ((offset.y - framePad) / cell).toInt()
                                 if (flipped) {
                                     col = 7 - col
                                     row = 7 - row
@@ -300,7 +338,11 @@ fun ChessGameScreen(onBackClick: () -> Unit) {
                             }
                         }
                 ) {
-                    val cell = this.size.minDimension / 8f
+                    val boardPx = this.size.minDimension
+                    val framePad = boardPx * 0.045f
+                    val cell = (boardPx - framePad * 2) / 8f
+                    val ox = framePad
+                    val oy = framePad
 
                     fun dispRowOf(sq: Int): Int {
                         val r = sq / 8
@@ -311,18 +353,52 @@ fun ChessGameScreen(onBackClick: () -> Unit) {
                         return if (flipped) 7 - c else c
                     }
                     fun topLeftOf(sq: Int) =
-                        Offset(dispColOf(sq) * cell, dispRowOf(sq) * cell)
+                        Offset(ox + dispColOf(sq) * cell, oy + dispRowOf(sq) * cell)
                     fun centerOf(sq: Int) =
-                        Offset((dispColOf(sq) + 0.5f) * cell, (dispRowOf(sq) + 0.5f) * cell)
+                        Offset(ox + (dispColOf(sq) + 0.5f) * cell, oy + (dispRowOf(sq) + 0.5f) * cell)
 
+                    // Wooden frame around the board, then beveled
+                    // squares: a pale sheen strip along each top
+                    // edge, a shade strip along the bottom and a
+                    // hairline grout — flat rects only, so the
+                    // repaint stays as cheap as before.
+                    drawRoundRect(
+                        color = Color(0xFF6B4A2F),
+                        topLeft = Offset(ox - framePad * 0.55f, oy - framePad * 0.55f),
+                        size = Size(cell * 8 + framePad * 1.1f, cell * 8 + framePad * 1.1f),
+                        cornerRadius = CornerRadius(cell * 0.18f, cell * 0.18f)
+                    )
+                    drawRoundRect(
+                        color = Color.White.copy(alpha = 0.16f),
+                        topLeft = Offset(ox - framePad * 0.55f, oy - framePad * 0.55f),
+                        size = Size(cell * 8 + framePad * 1.1f, cell * 0.10f),
+                        cornerRadius = CornerRadius(cell * 0.05f, cell * 0.05f)
+                    )
                     for (dr in 0..7) {
                         for (dc in 0..7) {
                             val sqRow = if (flipped) 7 - dr else dr
                             val sqCol = if (flipped) 7 - dc else dc
+                            val isLight = (sqRow + sqCol) % 2 == 0
+                            val tl = Offset(ox + dc * cell, oy + dr * cell)
                             drawRect(
-                                color = if ((sqRow + sqCol) % 2 == 0) lightSquare else darkSquare,
-                                topLeft = Offset(dc * cell, dr * cell),
+                                color = if (isLight) lightSquare else darkSquare,
+                                topLeft = tl,
                                 size = Size(cell, cell)
+                            )
+                            drawRect(
+                                color = Color.White.copy(alpha = if (isLight) 0.30f else 0.15f),
+                                topLeft = tl,
+                                size = Size(cell, cell * 0.16f)
+                            )
+                            drawRect(
+                                color = Color.Black.copy(alpha = if (isLight) 0.10f else 0.20f),
+                                topLeft = Offset(tl.x, tl.y + cell * 0.86f),
+                                size = Size(cell, cell * 0.14f)
+                            )
+                            drawRect(
+                                color = Color.Black.copy(alpha = 0.08f),
+                                topLeft = tl,
+                                size = Size(cell * 0.022f, cell)
                             )
                         }
                     }
@@ -335,6 +411,11 @@ fun ChessGameScreen(onBackClick: () -> Unit) {
 
                     val legalForSelected = legalAll.filter { it.from == selected }
                     selected?.let { sq ->
+                        drawCircle(
+                            color = accent.copy(alpha = 0.16f),
+                            radius = cell * 0.46f,
+                            center = centerOf(sq)
+                        )
                         drawRoundRect(
                             color = accent,
                             topLeft = topLeftOf(sq),
@@ -375,8 +456,8 @@ fun ChessGameScreen(onBackClick: () -> Unit) {
                         val file = ('a' + sqCol).toString()
                         drawContext.canvas.nativeCanvas.drawText(
                             file,
-                            (dispColOf(sq) + 0.82f) * cell,
-                            (dispRowOf(sq) + 0.92f) * cell,
+                            ox + (dispColOf(sq) + 0.82f) * cell,
+                            oy + (dispRowOf(sq) + 0.92f) * cell,
                             coordPaint
                         )
                     }
@@ -392,14 +473,14 @@ fun ChessGameScreen(onBackClick: () -> Unit) {
                         val rank = ('8' - sqRow).toString()
                         drawContext.canvas.nativeCanvas.drawText(
                             rank,
-                            (dispColOf(sq) + 0.18f) * cell,
-                            (dispRowOf(sq) + 0.30f) * cell,
+                            ox + (dispColOf(sq) + 0.18f) * cell,
+                            oy + (dispRowOf(sq) + 0.30f) * cell,
                             coordPaint
                         )
                     }
 
                     // Pieces: shadow pass, face pass, keyline on White.
-                    glyphPaint.textSize = cell * 0.82f
+                    glyphPaint.textSize = cell * 0.86f
                     for (sq in 0..63) {
                         val piece = boardState[sq]
                         if (piece == ChessEngine.EMPTY) continue
@@ -407,10 +488,25 @@ fun ChessGameScreen(onBackClick: () -> Unit) {
                         val glyph = if (piece > 0) WHITE_GLYPHS[type] else BLACK_GLYPHS[type]
                         val center = centerOf(sq)
                         val baseline = center.y - (glyphPaint.descent() + glyphPaint.ascent()) / 2f
+                        // Soft contact shadow pooling under the piece.
+                        drawOval(
+                            color = Color.Black.copy(alpha = 0.28f),
+                            topLeft = Offset(center.x - cell * 0.30f, center.y + cell * 0.16f),
+                            size = Size(cell * 0.60f, cell * 0.22f)
+                        )
                         glyphPaint.style = Paint.Style.FILL
                         glyphPaint.color = android.graphics.Color.argb(95, 43, 24, 12)
                         drawContext.canvas.nativeCanvas.drawText(
                             glyph, center.x + cell * 0.035f, baseline + cell * 0.05f, glyphPaint
+                        )
+                        // Rim light: a pale copy nudged up-left reads as gloss.
+                        glyphPaint.color = if (piece > 0) {
+                            android.graphics.Color.argb(90, 255, 255, 255)
+                        } else {
+                            android.graphics.Color.argb(70, 255, 240, 210)
+                        }
+                        drawContext.canvas.nativeCanvas.drawText(
+                            glyph, center.x - cell * 0.018f, baseline - cell * 0.022f, glyphPaint
                         )
                         glyphPaint.color = if (piece > 0) {
                             android.graphics.Color.rgb(250, 246, 239)
@@ -452,7 +548,10 @@ fun ChessGameScreen(onBackClick: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Button(
-                    onClick = { newGame() },
+                    onClick = {
+                        GameAudio.play(context, "select")
+                        newGame()
+                    },
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
                         .weight(1f)
@@ -468,7 +567,10 @@ fun ChessGameScreen(onBackClick: () -> Unit) {
                     )
                 }
                 OutlinedButton(
-                    onClick = { flipped = !flipped },
+                    onClick = {
+                        GameAudio.play(context, "tap")
+                        flipped = !flipped
+                    },
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier
                         .weight(1f)
@@ -489,6 +591,8 @@ fun ChessGameScreen(onBackClick: () -> Unit) {
                     )
                 }
             }
+        }
+        GameCelebration(show = resultKind == RESULT_WIN)
         }
     }
 }

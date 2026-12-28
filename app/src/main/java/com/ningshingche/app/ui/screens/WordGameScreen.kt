@@ -36,11 +36,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ningshingche.app.games.WordEntry
+import com.ningshingche.app.games.GameAudio
+import com.ningshingche.app.games.GameScoreStore
 import com.ningshingche.app.games.WordLogic
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.i18n.t
@@ -60,8 +63,14 @@ import kotlin.random.Random
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WordGameScreen(onBackClick: () -> Unit) {
+fun WordGameScreen(
+    userName: String,
+    userId: String,
+    onBackClick: () -> Unit
+) {
     var level by remember { mutableIntStateOf(1) }
+    val context = LocalContext.current
+    val recordScore = rememberGameScore(userId, GameScoreStore.GAME_WORD)
     var entry by remember { mutableStateOf(randomWordEntry(1, null)) }
     var tiles by remember { mutableStateOf(WordLogic.shuffledClusters(entry)) }
     var slots by remember { mutableStateOf<List<Int?>>(List(WordLogic.clustersOf(entry.word).size) { null }) }
@@ -103,14 +112,17 @@ fun WordGameScreen(onBackClick: () -> Unit) {
         if (emptySlot < 0) return
         val nextSlots = slots.mapIndexed { i, value -> if (i == emptySlot) tileIndex else value }
         slots = nextSlots
+        GameAudio.play(context, "tap")
         if (nextSlots.none { it == null }) {
             val placed = nextSlots.mapNotNull { slot -> slot?.let { tiles[it] } }
             if (WordLogic.isCorrect(entry, placed)) {
                 feedback = 1
                 score++
+                GameAudio.play(context, "correct")
             } else {
                 feedback = 2
                 mistakes++
+                GameAudio.play(context, "wrong")
             }
         }
     }
@@ -119,29 +131,30 @@ fun WordGameScreen(onBackClick: () -> Unit) {
         if (feedback != 0) return
         if (slots[slotIndex] == null) return
         slots = slots.mapIndexed { i, value -> if (i == slotIndex) null else value }
+        GameAudio.play(context, "select")
     }
 
     val slotTextSize = if (slots.size <= 4) 26 else 20
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(t("শব্দজট"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick, modifier = Modifier.testTag("word_back_button")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = t("ফিরুন"))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+            GameTopBar(
+                title = t("শব্দজট"),
+                userName = userName,
+                userId = userId,
+                gameKey = GameScoreStore.GAME_WORD,
+                backTag = "word_back_button",
+                onBack = {
+                    if (score > 0) recordScore(score)
+                    onBackClick()
+                }
             )
         }
     ) { padding ->
+        Box(modifier = Modifier.padding(padding)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -160,6 +173,7 @@ fun WordGameScreen(onBackClick: () -> Unit) {
                                 else MaterialTheme.colorScheme.surfaceVariant
                             )
                             .clickable {
+                                GameAudio.play(context, "select")
                                 if (option != level) {
                                     level = option
                                     startRound(randomWordEntry(option, entry))
@@ -353,7 +367,10 @@ fun WordGameScreen(onBackClick: () -> Unit) {
             Spacer(Modifier.height(16.dp))
 
             Button(
-                onClick = { startRound(randomWordEntry(level, entry)) },
+                onClick = {
+                    GameAudio.play(context, "select")
+                    startRound(randomWordEntry(level, entry))
+                },
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -368,6 +385,8 @@ fun WordGameScreen(onBackClick: () -> Unit) {
                     lineHeight = leading(15)
                 )
             }
+        }
+        GameCelebration(show = feedback == 1)
         }
     }
 }

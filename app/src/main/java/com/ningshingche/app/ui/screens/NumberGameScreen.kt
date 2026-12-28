@@ -5,6 +5,7 @@ import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,10 +41,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.ningshingche.app.games.GameAudio
+import com.ningshingche.app.games.GameScoreStore
 import com.ningshingche.app.games.NumberLogic
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.i18n.t
@@ -64,8 +68,14 @@ private const val NUMBERS_SIDE = 5
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NumberGameScreen(onBackClick: () -> Unit) {
+fun NumberGameScreen(
+    userName: String,
+    userId: String,
+    onBackClick: () -> Unit
+) {
     var grid by remember { mutableStateOf(NumberLogic.newGrid(NUMBERS_COUNT)) }
+    val context = LocalContext.current
+    val recordScore = rememberGameScore(userId, GameScoreStore.GAME_NUMBERS)
     var nextNumber by remember { mutableIntStateOf(1) }
     var mistakes by remember { mutableIntStateOf(0) }
     var seconds by remember { mutableIntStateOf(0) }
@@ -81,6 +91,13 @@ fun NumberGameScreen(onBackClick: () -> Unit) {
         }
     }
 
+    LaunchedEffect(solved) {
+        if (solved) {
+            recordScore(maxOf(50, 500 - mistakes * 15 - seconds * 2))
+            GameAudio.play(context, "complete")
+        }
+    }
+
     LaunchedEffect(wrongIndex) {
         if (wrongIndex != null) {
             delay(450)
@@ -92,10 +109,14 @@ fun NumberGameScreen(onBackClick: () -> Unit) {
         if (solved) return
         val value = grid[index]
         when {
-            value == nextNumber -> nextNumber++
+            value == nextNumber -> {
+                nextNumber++
+                GameAudio.play(context, "tap")
+            }
             value > nextNumber -> {
                 wrongIndex = index
                 mistakes++
+                GameAudio.play(context, "wrong")
             }
             else -> Unit // already found; ignore quietly
         }
@@ -122,23 +143,20 @@ fun NumberGameScreen(onBackClick: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(t("সংখ্যা খোঁজ"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick, modifier = Modifier.testTag("numbers_back_button")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = t("ফিরুন"))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+            GameTopBar(
+                title = t("সংখ্যা খোঁজ"),
+                userName = userName,
+                userId = userId,
+                gameKey = GameScoreStore.GAME_NUMBERS,
+                backTag = "numbers_back_button",
+                onBack = onBackClick
             )
         }
     ) { padding ->
+        Box(modifier = Modifier.padding(padding)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -262,7 +280,10 @@ fun NumberGameScreen(onBackClick: () -> Unit) {
             Spacer(Modifier.height(16.dp))
 
             Button(
-                onClick = { newGame() },
+                onClick = {
+                    GameAudio.play(context, "select")
+                    newGame()
+                },
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -277,6 +298,8 @@ fun NumberGameScreen(onBackClick: () -> Unit) {
                     lineHeight = leading(15)
                 )
             }
+        }
+        GameCelebration(show = solved)
         }
     }
 }

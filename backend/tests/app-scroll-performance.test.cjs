@@ -59,6 +59,7 @@ test('no badge or row animates for ever', () => {
     'ui/editorial/EditorialComponents.kt': 'LoadingFeed, which exists only while loading',
     'ui/editorial/LazyImage.kt': 'an image placeholder, which ends when the image arrives',
     'ui/components/SkeletonShimmer.kt': 'the loading skeletons, composed only while a screen has nothing to show',
+    'ui/screens/GameChrome.kt': 'the confetti celebration, composed only while a finished game is on screen',
   };
   const found = [];
   for (const file of kotlinFiles(APP)) {

@@ -5,6 +5,7 @@ import android.graphics.Typeface
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,10 +43,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.ningshingche.app.games.GameAudio
+import com.ningshingche.app.games.GameScoreStore
 import com.ningshingche.app.games.MemoryLogic
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.i18n.t
@@ -67,8 +71,14 @@ private const val MEMORY_ROWS = 3
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MemoryGameScreen(onBackClick: () -> Unit) {
+fun MemoryGameScreen(
+    userName: String,
+    userId: String,
+    onBackClick: () -> Unit
+) {
     var deck by remember { mutableStateOf(MemoryLogic.newDeck(MEMORY_PAIRS)) }
+    val context = LocalContext.current
+    val recordScore = rememberGameScore(userId, GameScoreStore.GAME_MEMORY)
     var faceUp by remember { mutableStateOf<Set<Int>>(emptySet()) }
     var matched by remember { mutableStateOf<Set<Int>>(emptySet()) }
     var firstPick by remember { mutableStateOf<Int?>(null) }
@@ -86,6 +96,13 @@ fun MemoryGameScreen(onBackClick: () -> Unit) {
         }
     }
 
+    LaunchedEffect(solved) {
+        if (solved) {
+            recordScore(maxOf(50, 600 - moves * 4 - seconds * 2))
+            GameAudio.play(context, "complete")
+        }
+    }
+
     LaunchedEffect(pendingClear) {
         val pair = pendingClear ?: return@LaunchedEffect
         delay(800)
@@ -99,6 +116,7 @@ fun MemoryGameScreen(onBackClick: () -> Unit) {
         if (index in faceUp || index in matched) return
         val first = firstPick
         faceUp = faceUp + index
+        GameAudio.play(context, "flip")
         if (first == null) {
             firstPick = index
             return
@@ -107,8 +125,10 @@ fun MemoryGameScreen(onBackClick: () -> Unit) {
         if (deck[index] == deck[first]) {
             matched = matched + first + index
             firstPick = null
+            GameAudio.play(context, "correct")
         } else {
             pendingClear = first to index
+            GameAudio.play(context, "wrong")
         }
     }
 
@@ -138,23 +158,20 @@ fun MemoryGameScreen(onBackClick: () -> Unit) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(t("স্মৃতি জোড়া"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold) },
-                navigationIcon = {
-                    IconButton(onClick = onBackClick, modifier = Modifier.testTag("memory_back_button")) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = t("ফিরুন"))
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                )
+            GameTopBar(
+                title = t("স্মৃতি জোড়া"),
+                userName = userName,
+                userId = userId,
+                gameKey = GameScoreStore.GAME_MEMORY,
+                backTag = "memory_back_button",
+                onBack = onBackClick
             )
         }
     ) { padding ->
+        Box(modifier = Modifier.padding(padding)) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -296,7 +313,10 @@ fun MemoryGameScreen(onBackClick: () -> Unit) {
             Spacer(Modifier.height(16.dp))
 
             Button(
-                onClick = { newGame() },
+                onClick = {
+                    GameAudio.play(context, "select")
+                    newGame()
+                },
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -311,6 +331,8 @@ fun MemoryGameScreen(onBackClick: () -> Unit) {
                     lineHeight = leading(15)
                 )
             }
+        }
+        GameCelebration(show = solved)
         }
     }
 }

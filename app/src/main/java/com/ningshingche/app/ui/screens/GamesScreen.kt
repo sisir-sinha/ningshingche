@@ -52,10 +52,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.ningshingche.app.games.GameAudio
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.theme.Kalpurush
@@ -85,6 +87,7 @@ private data class GameEntry(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GamesScreen(
+    userName: String,
     onBackClick: () -> Unit,
     onOpenWord: () -> Unit,
     onOpenPuzzle: () -> Unit,
@@ -99,11 +102,12 @@ fun GamesScreen(
         GameEntry("chess", t("দাবা"), t("কম্পিউটারের বিপক্ষে দাবা খেলুন"), "games_chess_card", onOpenChess),
         GameEntry("memory", t("স্মৃতি জোড়া"), t("কার্ড উল্টে একই ছবি মিলান"), "games_memory_card", onOpenMemory),
         GameEntry("numbers", t("সংখ্যা খোঁজ"), t("ছোট থেকে বড় ক্রমে টিপুন"), "games_numbers_card", onOpenNumbers),
-        GameEntry("quiz", t("বাংলা কুইজ"), t("জ্ঞান যাচাই করুন"), "games_quiz_card", onOpenQuiz)
+        GameEntry("quiz", t("মণিপুরী কুইজ"), t("মণিপুরি জ্ঞান যাচাই করুন"), "games_quiz_card", onOpenQuiz)
     )
 
     var loadedCount by remember { mutableIntStateOf(GAMES_PAGE_SIZE) }
     var loadingMore by remember { mutableStateOf(false) }
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val gridState = rememberLazyGridState()
 
@@ -170,6 +174,20 @@ fun GamesScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             contentPadding = PaddingValues(top = 14.dp, bottom = 24.dp)
         ) {
+            item(span = { GridItemSpan(2) }, key = "games_welcome") {
+                Text(
+                    text = t("স্বাগতম, {1}!", userName),
+                    fontFamily = Kalpurush,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = textSize(18),
+                    lineHeight = leading(18),
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp, bottom = 2.dp)
+                        .testTag("games_welcome")
+                )
+            }
             itemsIndexed(visibleGames, key = { _, game -> game.id }) { _, game ->
                 Surface(
                     shape = RoundedCornerShape(18.dp),
@@ -181,7 +199,10 @@ fun GamesScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(18.dp))
-                        .clickable(onClick = game.onOpen)
+                        .clickable {
+                            GameAudio.play(context, "select")
+                            game.onOpen()
+                        }
                         .testTag(game.tag)
                 ) {
                     Column(
