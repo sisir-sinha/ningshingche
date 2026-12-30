@@ -126,6 +126,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -156,6 +157,8 @@ import com.ningshingche.app.data.portal.ForumThread
 import com.ningshingche.app.data.portal.PortalError
 import com.ningshingche.app.data.remote.ForumAttachmentUploader
 import com.ningshingche.app.data.remote.ImgBbUploader
+import com.ningshingche.app.ui.components.AppToasts
+import com.ningshingche.app.ui.components.GatePrompts
 import com.ningshingche.app.ui.components.AttachmentViewer
 import com.ningshingche.app.ui.components.ContentReportDialog
 import com.ningshingche.app.ui.components.ContentSafetyRow
@@ -431,7 +434,7 @@ private fun forumTutorialSteps(
         SpotlightTutorialStep(
             "search",
             tNow("খোঁজ করুন"),
-            tNow("এই বাক্সে লিখলেই আলোচনা খোঁজা শুরু হবে। উপরের ম্যাগনিফায়ার বোতাম চাপলেও এখানে কার্সর চলে আসবে।")
+            tNow("এই বাক্সে লিখলেই আলোচনা খোঁজা শুরু হবে। উপরের ম্যাগনিফায়ার বোতাম চাপলেই বাক্সটি খুলবে আর কার্সর চলে আসবে; আবার চাপলে বন্ধ হয়ে যাবে।")
         ),
         SpotlightTutorialStep(
             "create",
@@ -495,11 +498,19 @@ fun ForumHomeScreen(
     var query by remember { mutableStateOf("") }
     var results by remember { mutableStateOf<ForumSearchResult?>(null) }
     var searching by remember { mutableStateOf(false) }
-    // The field is on the page, under the bar, from the moment the forum opens. The
-    // magnifier in the bar is not a door to it any more: a tap puts the caret in it.
-    // (It used to be behind a toggle, and a field that is not on screen is not a
-    // filter the reader can see.)
+    // Like the music page: the field is not pinned under the bar. The bar's
+    // search icon toggles it — opening takes focus (and raises the keyboard),
+    // closing clears the query and puts the keyboard away.
+    var searchVisible by remember { mutableStateOf(false) }
+    var searchSignal by remember { mutableIntStateOf(0) }
+    val keyboardController = LocalSoftwareKeyboardController.current
     val searchFocus = remember { FocusRequester() }
+    LaunchedEffect(searchSignal) {
+        if (searchSignal > 0) {
+            searchFocus.requestFocus()
+            keyboardController?.show()
+        }
+    }
 
     // First-time forum guide: spotlight steps over the real controls, shown
     // only on this page and only until finished or skipped. It starts once
@@ -515,6 +526,8 @@ fun ForumHomeScreen(
                 hasCategories = loaded.categories.isNotEmpty(),
                 hasDiscussions = loaded.latest.isNotEmpty()
             )
+            // The guide spotlights the search field, so open it for the tour.
+            searchVisible = true
             forumStep = 0
         }
     }
@@ -558,15 +571,30 @@ fun ForumHomeScreen(
         onBackClick = onBackClick,
         refreshing = loading && overview != null,
         onRefreshClick = { reloadToken += 1 },
-        onSearchClick = { searchFocus.requestFocus() },
+        onSearchClick = {
+            searchVisible = !searchVisible
+            if (searchVisible) {
+                searchSignal += 1
+            } else {
+                query = ""
+                results = null
+                keyboardController?.hide()
+            }
+        },
         searchField = {
-            Box(Modifier.spotlightAnchor("search", forumTutorialTargets)) {
-                ForumSearchField(
-                    value = query,
-                    onValueChange = { query = it },
-                    searching = searching,
-                    focusRequester = searchFocus
-                )
+            AnimatedVisibility(
+                visible = searchVisible,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                Box(Modifier.spotlightAnchor("search", forumTutorialTargets)) {
+                    ForumSearchField(
+                        value = query,
+                        onValueChange = { query = it },
+                        searching = searching,
+                        focusRequester = searchFocus
+                    )
+                }
             }
         }
     ) { padding ->
@@ -1462,6 +1490,15 @@ fun ForumThreadScreen(
                 editReply(target.id, forumWithAttachments(body, attachments))
                     .onSuccess { changed ->
                         holder.thread = holder.thread?.with(changed)
+                        // Bottom toast with Undo: the previous words go back.
+                        AppToasts.undo(tNow("সম্পাদনা সংরক্ষণ হয়েছে")) {
+                            scope.launch {
+                                editReply(target.id, target.body)
+                                    .onSuccess { restored ->
+                                        holder.thread = holder.thread?.with(restored)
+                                    }
+                            }
+                        }
                         actionsOpen = ""
                         closeComposer()
                     }
@@ -1495,6 +1532,19 @@ fun ForumThreadScreen(
                     editor.dismiss()
                     draftStore.clearReply(discussionId)
                     holder.thread = loadThread(discussionId, false).getOrNull() ?: holder.thread
+                    // Bottom toast with Undo: taking it back deletes the
+                    // answer that was just posted.
+                    AppToasts.undo(tNow("উত্তর প্রকাশিত হয়েছে")) {
+                        scope.launch {
+                            deleteReply(posted.id)
+                                .onSuccess {
+                                    holder.thread =
+                                        holder.thread?.with(posted.copy(isDeleted = true))
+                                    holder.thread =
+                                        loadThread(discussionId, false).getOrNull() ?: holder.thread
+                                }
+                        }
+                    }
                 }
                 .onFailure { failure ->
                     replyError = failure.message ?: tNow("উত্তর পাঠানো যায়নি।")
@@ -1511,6 +1561,12 @@ fun ForumThreadScreen(
     val openAuthor: (String) -> Unit = { id -> if (id.isNotBlank()) onAuthorClick(id) }
 
     val reactTo: (ForumReply, String) -> Unit = { reply, kind ->
+        // A reaction is a database deed: a guest gets the gate modal
+        // (sign-in door) instead of a refused call and an error toast.
+        if (!isSignedIn) {
+            GatePrompts.guest()
+            return@reactTo
+        }
         scope.launch {
             react(reply.id, kind)
                 .onSuccess { state ->
@@ -1522,6 +1578,16 @@ fun ForumThreadScreen(
                             myReaction = state.mine
                         )
                     )
+                    // One tap, one toast: Undo taps the same reaction again,
+                    // which is exactly how a reaction comes off.
+                    AppToasts.undo(
+                        when (kind) {
+                            ForumReply.REACTION_LIKE -> tNow("পছন্দ দেওয়া হয়েছে")
+                            ForumReply.REACTION_AGREE -> tNow("একমত দেওয়া হয়েছে")
+                            ForumReply.REACTION_DISLIKE -> tNow("অপছন্দ দেওয়া হয়েছে")
+                            else -> tNow("প্রতিক্রিয়া দেওয়া হয়েছে")
+                        }
+                    ) { reactTo(reply, kind) }
                 }
                 .onFailure { failure ->
                     Toast.makeText(
@@ -1551,6 +1617,17 @@ fun ForumThreadScreen(
                         if (editing?.id == reply.id) closeComposer()
                         holder.thread = loadThread(discussionId, false).getOrNull()
                             ?: holder.thread
+                        // Bottom toast with Undo: the same words go back up
+                        // under the reply they hung from, then a fresh read.
+                        AppToasts.undo(tNow("উত্তর সরানো হয়েছে")) {
+                            scope.launch {
+                                postReply(discussionId, reply.body, reply.parentId)
+                                    .onSuccess {
+                                        holder.thread =
+                                            loadThread(discussionId, false).getOrNull() ?: holder.thread
+                                    }
+                            }
+                        }
                     }
                     .onFailure { failure ->
                         Toast.makeText(
@@ -3338,9 +3415,11 @@ private fun ForumScaffold(
     onBackClick: (() -> Unit)?,
     refreshing: Boolean = false,
     onRefreshClick: (() -> Unit)? = null,
-    /** What the bar's magnifier does. The field is on the page already; this puts the caret in it. */
+    /** What the bar's magnifier does: toggles the search field under the bar
+     *  open (focused, keyboard up) or closed again — the music page's pattern. */
     onSearchClick: (() -> Unit)? = null,
-    /** The field itself — only the forum home has one to give. It sits under the bar, always. */
+    /** The field itself — only the forum home has one to give. It sits under
+     *  the bar only while the magnifier has it open. */
     searchField: (@Composable () -> Unit)? = null,
     bottomBar: (@Composable () -> Unit)? = null,
     content: @Composable (PaddingValues) -> Unit
@@ -3396,10 +3475,9 @@ private fun ForumScaffold(
                     },
                     // No bell here: notices are the dashboard's, and the forum's bar
                     // belongs to the forum. The search stays an icon in the corner,
-                    // **before** the reload icon — the owner's order — and it points
-                    // at a field that lives on the page under the bar: the owner asked
-                    // for that field to be visible, so the tap puts the caret in it
-                    // rather than opening it.
+                    // **before** the reload icon — the owner's order — and the tap
+                    // toggles the field under the bar: open (focused, keyboard up)
+                    // or closed again, exactly like the music page's search.
                     actions = {
                         if (onSearchClick != null) {
                             IconButton(

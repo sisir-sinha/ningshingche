@@ -1,9 +1,15 @@
 package com.ningshingche.app.ui.components
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateFloatAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +44,7 @@ import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.ViewModule
@@ -49,10 +56,13 @@ import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -110,6 +120,15 @@ fun PortalDrawerContent(
 ) {
     val exploreRoute = Screen.Explore.route
     val onExploreRoute = currentRoute.startsWith(exploreRoute)
+
+    // The games row wears the animated gamepad: one welcoming pulse each
+    // time the drawer is composed, on top of the spring the row itself
+    // plays while pressed. Both are finite — nothing loops in the drawer.
+    val gameIconPulse = remember { Animatable(1f) }
+    LaunchedEffect(Unit) {
+        gameIconPulse.animateTo(1.3f, tween(durationMillis = 150, delayMillis = 80))
+        gameIconPulse.animateTo(1f, tween(durationMillis = 280))
+    }
 
     ModalDrawerSheet(
         drawerContainerColor = MaterialTheme.colorScheme.surface,
@@ -193,7 +212,13 @@ fun PortalDrawerContent(
             DrawerRow(tNow("ফোরাম"), Icons.Default.Forum, currentRoute == Screen.Forum.route) {
                 onCloseDrawer(); onNavigate(Screen.Forum.route)
             }
-            DrawerRow(tNow("খেলা"), Icons.Default.EmojiEvents, currentRoute.startsWith(Screen.Games.route)) {
+            DrawerRow(
+                tNow("খেলা"),
+                Icons.Default.SportsEsports,
+                currentRoute.startsWith(Screen.Games.route),
+                iconScale = gameIconPulse.value,
+                animateIconOnPress = true
+            ) {
                 onCloseDrawer(); onNavigate(Screen.Games.route)
             }
 
@@ -335,11 +360,23 @@ private fun DrawerRow(
     selected: Boolean,
     /** Overrides the row tint for this icon alone (the trophy is gold). */
     iconTint: Color? = null,
+    /** Caller-driven icon scale (the games row's welcoming pulse). */
+    iconScale: Float = 1f,
+    /** Spring the icon up for as long as the row is pressed (games row). */
+    animateIconOnPress: Boolean = false,
     onClick: () -> Unit
 ) {
     val background = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.12f) else Color.Transparent
     val tint = iconTint ?: if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     val textColor = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val pressScale by animateFloatAsState(
+        targetValue = if (animateIconOnPress && pressed) 1.35f else 1f,
+        animationSpec = spring(dampingRatio = 0.4f, stiffness = 320f),
+        label = "drawerIconPress"
+    )
+    val indication = LocalIndication.current
 
     Row(
         modifier = Modifier
@@ -347,7 +384,7 @@ private fun DrawerRow(
             .padding(horizontal = 12.dp, vertical = 2.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(background)
-            .clickable(onClick = onClick)
+            .clickable(interactionSource = interactionSource, indication = indication, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 11.dp)
             .testTag("drawer_$label"),
         verticalAlignment = Alignment.CenterVertically,
@@ -358,7 +395,7 @@ private fun DrawerRow(
                 imageVector = icon,
                 contentDescription = null,
                 tint = tint,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(22.dp).scale(iconScale * pressScale)
             )
         }
         Text(

@@ -83,7 +83,9 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 অনুসন্ধানের ফল,Search results
 অনুসরণ করছেন,Following
 অনুসরণ করা লেখকের নতুন প্রবন্ধ এসেছে,New article from a writer you follow
+অনুসরণ করা হয়েছে,Following
 অনুসরণ করুন,Follow
+অনুসরণ বাতিল করা হয়েছে,Unfollowed
 অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।,Too many attempts. Try again in a little while.
 অন্তত {1} অক্ষর,At least {1} characters
 "অন্তত দুই অক্ষর লিখুন। শিরোনাম, উপশিরোনাম, লেখক, ট্যাগ ও লেখার ভেতরে খোঁজা হয়।","Type at least two letters. Titles, subtitles, authors, tags and the writing itself are searched."
@@ -97,6 +99,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 অন্যের পরিচয়ে প্রতারণা,Impersonation
 অপছন্দ,Dislike
 অপছন্দ {1} ·,Dislike {1} ·
+অপছন্দ দেওয়া হয়েছে,Dislike given
 অপেক্ষমাণ,Pending
 অফলাইন,Offline
 অফলাইন ক্যাশ সিঙ্ক ও পরিষ্কার করুন,Sync and clear the offline cache
@@ -104,7 +107,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 অফলাইন ডাউনলোড,Offline download
 অফলাইনে পড়ার জন্য সংরক্ষিত লেখা,Texts saved to read offline
 অফলাইনে সংরক্ষিত,Saved offline
-"অবতার বোতামে ট্যাপ করলে ড্যাশবোর্ড, প্রোফাইল আর বিজ্ঞপ্তির মেনু খুলবে।","Tap the avatar button to open the menu for your dashboard, profile and notifications."
+"অবতার বোতামে ট্যাপ করলে ড্যাশবোর্ড, প্রোফাইল আর সেরা অবদানকারীর মেনু খুলবে।","Tapping the avatar button opens a menu with your dashboard, profile and top contributors."
 অবতার বোতামে ট্যাপ করলে সাইন ইন করা যাবে। সাইন ইন করলে মন্তব্য করা যাবে আর আলোচনায় অংশ নেওয়া যাবে।,"Tap the avatar button to sign in. Signed in, you can comment and take part in discussions."
 অবদান পয়েন্ট,Contribution points
 অবদানকারী,Contributor
@@ -157,12 +160,16 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 আপনার অ্যাকাউন্ট,Your account
 আপনার অ্যাকাউন্ট ও সংশ্লিষ্ট তথ্য মুছে ফেলা হয়েছে।,Your account and its associated data have been deleted.
 "আপনার অ্যাকাউন্ট, প্রোফাইল, পয়েন্ট, সংরক্ষিত তালিকা, মন্তব্য ও ফোরামের উত্তর স্থায়ীভাবে মুছে যাবে। এটি ফেরানো যাবে না।","Your account, profile, points, saved lists, comments and forum answers will be permanently deleted. This cannot be undone."
+আপনার আলোচনা প্রকাশিত হয়েছে,Your discussion has been published
+আপনার আলোচনা প্রকাশিত হয়েছে: {1},Your discussion has been published: {1}
 আপনার আলোচনায় নতুন উত্তর এসেছে,New reply in your discussion
 আপনার উত্তর,Your answer
 আপনার উত্তরে {1} প্রতিক্রিয়া এসেছে,Your answer received a {1} reaction
 আপনার উত্তরে নতুন জবাব এসেছে,New reply to your answer
 আপনার উত্তরে নতুন প্রতিক্রিয়া এসেছে,New reaction to your reply
 আপনার কোনো মন্তব্য পাওয়া যায়নি।,No comment of yours was found.
+আপনার গান প্রকাশিত হয়েছে,Your song has been published
+আপনার গান প্রকাশিত হয়েছে: {1},Your song has been published: {1}
 আপনার গানে শ্রোতাদের মোট শোনার সময় (মিনিট),Total time listeners spent on your songs (minutes)
 আপনার গানের তালিকা লোড হয়নি ({1}).,Your song list could not be loaded ({1}).
 আপনার চাল,Your move
@@ -171,6 +178,8 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 আপনার পছন্দের প্রদর্শন শৈলী নির্বাচন করুন:,Choose how you would like it shown:
 আপনার পয়েন্ট,Your points
 আপনার পরিসংখ্যান,Your statistics
+আপনার প্রবন্ধ প্রকাশিত হয়েছে,Your article has been published
+আপনার প্রবন্ধ প্রকাশিত হয়েছে: {1},Your article has been published: {1}
 আপনার প্রবন্ধে নতুন মন্তব্য এসেছে,New comment on your article
 আপনার প্রোফাইল,Your profile
 আপনার মন্তব্য সফলভাবে প্রকাশিত হয়েছে!,Your comment was published!
@@ -248,11 +257,13 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 উত্তর দিতে সাইন ইন করুন,Sign in to answer
 উত্তর দিন,Answer
 উত্তর পাঠানো যায়নি।,Could not send the answer.
+উত্তর প্রকাশিত হয়েছে,Reply posted
 উত্তর মুছে ফেলা যায়নি।,Could not delete the answer.
 উত্তর যোগ করুন,Add an answer
 উত্তর লিখুন।,Write an answer.
 উত্তর লিখুন…,Write an answer…
 উত্তর সম্পাদনা,Edit the answer
+উত্তর সরানো হয়েছে,Reply removed
 উত্তর ৪০০০ অক্ষরের বেশি হতে পারবে না।,An answer cannot be longer than 4000 characters.
 "উত্তর, জবাব, প্রতিক্রিয়া আর মন্তব্য এলে","When answers, replies, reactions or comments arrive"
 উত্তরগুলো লুকান,Hide the answers
@@ -274,12 +285,13 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 এই গানের লিরিক এখনো যোগ করা হয়নি।,The lyrics of this song have not been added yet.
 "এই ট্যাবগুলো বদলালে নিচের অংশ বদলে যাবে: পয়েন্টে আপনার অবদানের পয়েন্ট, ফোরামে আপনার আলোচনার খবর, ভিউতে দৈনিক ভিউয়ের গ্রাফ ও পাঠক-অতিথির হিসাব, কার্যক্রমে আপনার জমার ইতিহাস, আর বিশ্লেষণে প্রতিটি প্রবন্ধের অবস্থা।","Switching these tabs changes the part below: Points shows your contributor points, Forum your discussion activity, Views the daily views chart with the reader and guest split, Activity your submission history, and Analytics each article's status."
 এই ডিভাইসে কোনো Google অ্যাকাউন্ট পাওয়া যায়নি। একটি Google অ্যাকাউন্ট যোগ করে আবার চেষ্টা করুন।,No Google account was found on this device. Add a Google account and try again.
+"এই ডিভাইসে বিজ্ঞপ্তি বন্ধ থাকায় আপনার লেখা প্রকাশিত হলে, উত্তরে জবাব এলে বা নতুন কিছু প্রকাশিত হলে খবর পাবেন না। এখনই চালু করুন।","Notifications are off on this device, so you will not hear when your writing is published, a reply arrives, or something new appears. Turn them on now."
 এই ডিভাইসে সংরক্ষিত MP3,MP3 saved on this device
 এই পাতা নিবন্ধিত পাঠকের জন্য,This page is for registered readers
 এই পৃষ্ঠা ছাড়বেন?,Leave this page?
 এই প্রবন্ধে কোনো বিষয়বস্তু পাওয়া যায়নি।,No content was found in this article.
 এই বইয়ের পিডিএফ লিংক নেই।,This book has no PDF link.
-এই বাক্সে লিখলেই আলোচনা খোঁজা শুরু হবে। উপরের ম্যাগনিফায়ার বোতাম চাপলেও এখানে কার্সর চলে আসবে।,Typing here starts searching discussions. The magnifier button above also moves the cursor here.
+এই বাক্সে লিখলেই আলোচনা খোঁজা শুরু হবে। উপরের ম্যাগনিফায়ার বোতাম চাপলেই বাক্সটি খুলবে আর কার্সর চলে আসবে; আবার চাপলে বন্ধ হয়ে যাবে।,Typing here starts searching discussions. Tap the magnifier above to open this box and place the cursor here; tap again to close it.
 এই বাটনে চাপলে নতুন আলোচনা লেখার পাতা খুলবে।,Pressing this button opens the new-discussion page.
 "এই বাটনে ট্যাপ করলে প্রবন্ধ, গান বা বই জমা দেওয়ার অপশন খুলবে।","Tapping this button opens the options to submit an article, a song, or a book."
 এই বার ধরে টেনে গানের যেকোনো জায়গায় যেতে পারেন।,Drag this bar to jump anywhere in the song.
@@ -302,6 +314,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 একটি মন্তব্য সম্পাদনা করা হয়েছে,A comment was edited
 একমত,Agree
 একমত {1} ·,Agree {1} ·
+একমত দেওয়া হয়েছে,Agree given
 এখন নয়,Not now
 এখন বাজছে,Playing now
 এখনো কেউ উত্তর দেয়নি। আপনিই প্রথম উত্তর দিন।,Nobody has answered yet. Be the first to answer.
@@ -358,12 +371,15 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 কয়েক ধাপে হোম পাতার সব অংশ চিনে নিন — যেকোনো ধাপে এড়িয়ে যেতে পারেন।,Get to know every part of the home page in a few steps — you can skip at any step.
 কাউকে ব্লক করা নেই।,No blocked users.
 "কাউকে হয়রানি, অপমান বা হেয় করা","Harassing, insulting or humiliating anyone"
+কাজটি হয়নি — আবার চেষ্টা করুন,That did not work — please try again
 কাটা লেখা,Strikethrough
 কার্ড উল্টে একই ছবি মিলান,Flip the cards and match the pairs
 কার্যক্রম,Activity
 কিউ,Queue
 কিছু একটা ভুল হয়েছে। আবার চেষ্টা করুন।,Something went wrong. Try again.
 কিছু তথ্য লোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।,Some information could not be loaded. Check your connection and try again.
+কিছুদিন ফোরামে আসা হয়নি — আলোচনায় নতুন কিছু এসেছে,You have not visited the forum for a while — new things have arrived in the discussions
+কিছুদিন সঙ্গীত শোনা হয়নি — নতুন প্রকাশিত গান অপেক্ষা করছে,You have not listened to music for a while — newly published songs are waiting
 কী সমস্যা?,What is wrong?
 কুমেই,Kumei
 কেহেম আইটি,Kehem IT
@@ -634,6 +650,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 নৃত্য,Dance
 প,P
 পছন্দ,Like
+পছন্দ দেওয়া হয়েছে,Like given
 পছন্দের গান,Favourite songs
 পঠন ইতিহাস মুছে ফেলা হয়েছে,The reading history was cleared
 পঠন ইতিহাস রিসেট করুন,Reset the reading history
@@ -647,6 +664,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 পয়েন্ট,Points
 পয়েন্টের হিসাব এখনো পাওয়া যায়নি।,The points total could not be fetched yet.
 পরবর্তী,Next
+পরে,Later
 পরে সেটিংস থেকে ভাষা বদলাতে পারবেন।,You can change the language later in the settings.
 পরের কাজ,Redo
 পরের গান,Next song
@@ -710,6 +728,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 প্রচ্ছদের গল্প,Cover stories
 প্রতিক্রিয়া,Reaction
 প্রতিক্রিয়া দেওয়া যায়নি।,Could not post your reaction. Please try again.
+প্রতিক্রিয়া দেওয়া হয়েছে,Reaction given
 প্রত্যাখ্যাত,Rejected
 প্রথম ইনস্টলের গাইডটি আবার চালান,Replay the first-install guide
 প্রথম নাম,First name
@@ -837,7 +856,6 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 বার্ষিক সাহিত্য সংকলন,Annual literary collection
 বি,বি
 বিজ্ঞপ্তি,Notifications
-বিজ্ঞপ্তি ({1}),Notifications ({1})
 বিজ্ঞপ্তি ও আপডেট,Notifications and updates
 বিজ্ঞপ্তি চালু করুন,Turn on notifications
 বিজ্ঞান,Science
@@ -911,6 +929,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 মন্তব্য ও পাঠক রচনা পর্যালোচনা,Review comments and reader writing
 মন্তব্য ও বার্তা,Comments and messages
 মন্তব্য করতে সাইন ইন করুন।,Sign in to comment.
+"মন্তব্য করতে, আলোচনায় অংশ নিতে, প্রতিক্রিয়া দিতে বা অনুসরণ করতে অ্যাকাউন্ট লাগবে। সাইন ইন করলে বিজ্ঞপ্তিও পাবেন — আপনার লেখা প্রকাশিত হলে খবরটি সরাসরি পৌঁছে যাবে।","An account is needed to comment, join discussions, react or follow. Sign in and you will also get notifications — you will hear directly when your writing is published."
 মন্তব্য করিক,Comment
 মন্তব্য করুন,Comment
 মন্তব্য জমা দিন,Submit the comment
@@ -920,6 +939,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 মন্তব্য প্রকাশিত হয়েছে,The comment is published
 মন্তব্য প্রকাশিত হয়েছে।,The comment is published
 মন্তব্য মুছে ফেলা যায়নি।,Could not delete the comment.
+মন্তব্য সরানো হয়েছে,Comment removed
 মন্তব্যের খবর,Comment updates
 মাঝখানের বড় বাটনটি গান চালু ও বন্ধ করে।,The big middle button plays and pauses the song.
 মাঝারি,Medium
@@ -1079,6 +1099,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 সম্পাদকীয়,Editorial
 সম্পাদনা,Edit
 সম্পাদনা সংরক্ষণ হয়নি।,The edit was not saved.
+সম্পাদনা সংরক্ষণ হয়েছে,Edit saved
 সম্পাদিত,Edited
 সম্পূর্ণ ব্যবহারের শর্তাবলি পড়ুন,Read the full Terms of Use
 সম্প্রদায়,Community

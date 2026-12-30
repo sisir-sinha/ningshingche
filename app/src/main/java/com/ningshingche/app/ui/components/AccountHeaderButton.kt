@@ -8,8 +8,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Dashboard
-import androidx.compose.material.icons.filled.Forum
-import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -40,9 +39,7 @@ fun AccountHeaderButton(
     onLoginClick: () -> Unit,
     onDashboardClick: () -> Unit,
     onProfileClick: () -> Unit,
-    onNotificationsClick: () -> Unit = {},
-    unreadCount: Int = 0,
-    onForumClick: () -> Unit = {},
+    onContributorsClick: () -> Unit = {},
     onLogoutClick: () -> Unit
 ) {
     var menuOpen by remember { mutableStateOf(false) }
@@ -102,26 +99,14 @@ fun AccountHeaderButton(
             )
             DropdownMenuItem(
                 text = {
-                    val label = if (unreadCount > 0) tNow("বিজ্ঞপ্তি ({1})", unreadCount) else tNow("বিজ্ঞপ্তি")
-                    Text(label, fontFamily = Kalpurush, fontWeight = FontWeight.SemiBold)
+                    Text(tNow("সেরা অবদানকারী"), fontFamily = Kalpurush, fontWeight = FontWeight.SemiBold)
                 },
-                leadingIcon = { Icon(Icons.Default.Notifications, contentDescription = null) },
+                leadingIcon = { Icon(Icons.Default.EmojiEvents, contentDescription = null) },
                 onClick = {
                     menuOpen = false
-                    onNotificationsClick()
+                    onContributorsClick()
                 },
-                modifier = Modifier.testTag("account_menu_notifications")
-            )
-            DropdownMenuItem(
-                text = {
-                    Text(tNow("ফোরাম"), fontFamily = Kalpurush, fontWeight = FontWeight.SemiBold)
-                },
-                leadingIcon = { Icon(Icons.Default.Forum, contentDescription = null) },
-                onClick = {
-                    menuOpen = false
-                    onForumClick()
-                },
-                modifier = Modifier.testTag("account_menu_forum")
+                modifier = Modifier.testTag("account_menu_contributors")
             )
             DropdownMenuItem(
                 text = {

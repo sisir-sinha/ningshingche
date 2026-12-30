@@ -45,6 +45,19 @@ fun liveNotificationText(record: UserNotificationRecord): String {
         UserNotificationRecord.KIND_ARTICLE_COMMENT_EDITED ->
             if (name.isNotBlank()) tNow("{1} একটি মন্তব্য সম্পাদনা করেছেন", name)
             else tNow("একটি মন্তব্য সম্পাদনা করা হয়েছে")
+        UserNotificationRecord.KIND_FORUM_PUBLISHED ->
+            if (record.body.isNotBlank()) tNow("আপনার আলোচনা প্রকাশিত হয়েছে: {1}", record.body)
+            else tNow("আপনার আলোচনা প্রকাশিত হয়েছে")
+        UserNotificationRecord.KIND_MUSIC_PUBLISHED ->
+            if (record.body.isNotBlank()) tNow("আপনার গান প্রকাশিত হয়েছে: {1}", record.body)
+            else tNow("আপনার গান প্রকাশিত হয়েছে")
+        UserNotificationRecord.KIND_ARTICLE ->
+            if (record.body.isNotBlank()) tNow("আপনার প্রবন্ধ প্রকাশিত হয়েছে: {1}", record.body)
+            else tNow("আপনার প্রবন্ধ প্রকাশিত হয়েছে")
+        UserNotificationRecord.KIND_REENGAGE_MUSIC ->
+            tNow("কিছুদিন সঙ্গীত শোনা হয়নি — নতুন প্রকাশিত গান অপেক্ষা করছে")
+        UserNotificationRecord.KIND_REENGAGE_FORUM ->
+            tNow("কিছুদিন ফোরামে আসা হয়নি — আলোচনায় নতুন কিছু এসেছে")
         else -> record.title.ifBlank { record.body }
     }
 }

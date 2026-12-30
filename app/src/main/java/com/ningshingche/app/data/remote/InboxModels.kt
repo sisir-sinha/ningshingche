@@ -46,9 +46,26 @@ data class UserNotificationRecord(
     val isFollowedArticle: Boolean
         get() = kind == KIND_FOLLOWED_ARTICLE
 
+    /** This reader's own discussion was approved and published (072). */
+    val isForumPublished: Boolean
+        get() = kind == KIND_FORUM_PUBLISHED
+
+    /** This reader's own uploaded song was approved and published (072). */
+    val isMusicPublished: Boolean
+        get() = kind == KIND_MUSIC_PUBLISHED
+
+    /** The re-engagement sweep's nudge (072): a stale music / forum habit. */
+    val isReengageMusic: Boolean
+        get() = kind == KIND_REENGAGE_MUSIC
+
+    val isReengageForum: Boolean
+        get() = kind == KIND_REENGAGE_FORUM
+
     /** Kinds that raise a live toast (and a tray notice) the moment they land. */
     val isLiveKind: Boolean
-        get() = isForumLive || isArticleLive || isFollowedArticle || isAdminMessage || kind == "staff_notice"
+        get() = isForumLive || isArticleLive || isFollowedArticle || isAdminMessage ||
+            isForumPublished || isMusicPublished || isReengageMusic || isReengageForum ||
+            kind == "staff_notice"
 
     /** Where the notice points: the column first, then related_id's head. */
     val liveTargetId: String get() = targetId.ifBlank { relatedId.substringBefore(':') }
@@ -99,6 +116,15 @@ data class UserNotificationRecord(
 
         /** Someone this reader follows published a new article (063). */
         const val KIND_FOLLOWED_ARTICLE = "followed_article"
+
+        /** This reader's own work went public (072): approval of a discussion,
+         *  a song, or a submitted article. `related_id` is the published id. */
+        const val KIND_FORUM_PUBLISHED = "forum_published"
+        const val KIND_MUSIC_PUBLISHED = "music_published"
+
+        /** The re-engagement sweep's weekly nudges (072). */
+        const val KIND_REENGAGE_MUSIC = "reengage_music"
+        const val KIND_REENGAGE_FORUM = "reengage_forum"
 
         fun fromJson(json: JSONObject): UserNotificationRecord = UserNotificationRecord(
             id = json.optString("id", UUID.randomUUID().toString()),

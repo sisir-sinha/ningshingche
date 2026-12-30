@@ -144,19 +144,24 @@ test('every forum screen has room at the top, and its own back arrow', async (t)
 
   await t.test('the bell itself is not deleted from the app', () => {
     // What the owner asked for was for the forum to stop carrying it — the home
-    // page still has its own, and so does the account menu.
+    // page still has its own. The account menu lost its notifications link in
+    // the same pass (the bell carries those now); the contributors board took
+    // the menu place.
     assert.match(read('ui', 'reader', 'HomeScreen.kt'), /onNotificationsClick/,
       'the home page still knows about notices');
+    assert.match(read('ui', 'reader', 'HomeScreen.kt'), /Icons\.Default\.Notifications/,
+      'and the bell itself still hangs on the home page');
     const account = read('ui', 'components', 'AccountHeaderButton.kt');
-    assert.match(account, /Icons\.Default\.Notifications|unreadCount/, 'and the account menu still counts them');
+    assert.ok(!/Icons\.Default\.Notifications|unreadCount/.test(account),
+      'the account menu no longer counts them');
+    assert.match(account, /account_menu_contributors/, 'the contributors board sits there instead');
   });
 
-  await t.test('the field is on the page, and the icon goes to it', () => {
-    // The owner's third correction made this field a line the icon opens ("only the
-    // search icon beside the header right corner before the reload icon"); later they
-    // asked for the input to be visible and chose "both": the field stays on the page
-    // and the magnifier stays in the bar, pointing at it. Three things follow — and
-    // the third is the bug that turned this into a correction.
+  await t.test('the field hides until the magnifier opens it, like music', () => {
+    // The field's history: first a line the icon opens, then pinned visible,
+    // and now hidden again behind the magnifier — exactly the music page's
+    // search, which is the pattern the owner pointed at. Opening focuses the
+    // field and raises the keyboard; closing clears the query.
     assert.match(FORUM_SCREENS, /testTag\("forum_search_toggle"\)/, 'the icon in the bar');
     assert.match(FORUM_SCREENS, /onSearchClick: \(\(\) -> Unit\)\? = null/,
       'which the scaffold takes');
@@ -164,15 +169,23 @@ test('every forum screen has room at the top, and its own back arrow', async (t)
       'and a slot for the field itself');
     const scaffold = screen('ForumScaffold');
 
-    // 1. Nothing opens or closes the field: it is on the page whenever it is given.
-    assert.ok(!/searchOpen/.test(scaffold), 'no toggle state is left to hide it behind');
+    // 1. The scaffold only ever calls the slot; the hiding lives with the
+    // forum home that owns the field, behind its own visibility state.
     assert.match(scaffold, /if \(searchField != null\) searchField\(\)/,
       'the field is called whenever there is one to call');
+    assert.match(FORUM_SCREENS, /var searchVisible by remember \{ mutableStateOf\(false\) \}/,
+      'and it starts hidden, like the music page\'s search');
+    assert.match(FORUM_SCREENS, /AnimatedVisibility\(\s*visible = searchVisible/,
+      'sliding in and out rather than blinking');
 
-    // 2. The magnifier puts the caret in it.
+    // 2. The magnifier toggles it: open takes focus (and the keyboard),
+    // close clears the query and puts the keyboard away.
     assert.match(scaffold, /Icons\.Default\.Search/, 'the magnifier is still the magnifier');
-    assert.match(FORUM_SCREENS, /onSearchClick = \{ searchFocus\.requestFocus\(\) \}/,
-      'and a tap sends the caret to the field');
+    assert.match(FORUM_SCREENS, /searchVisible = !searchVisible/, 'a tap flips it');
+    assert.match(FORUM_SCREENS, /searchFocus\.requestFocus\(\)[\s\S]{0,80}keyboardController\?\.show\(\)/,
+      'and opening puts the caret in the field with the keyboard up');
+    assert.match(FORUM_SCREENS, /query = ""[\s\S]{0,60}keyboardController\?\.hide\(\)/,
+      'while closing clears the search and lowers the keyboard');
     const field = screen('ForumSearchField');
     // The parameter lives in the declaration, and bodyOf() returns the body only.
     assert.match(FORUM_SCREENS, /focusRequester: FocusRequester,\n/, 'which the field takes');

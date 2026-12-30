@@ -64,10 +64,14 @@ import com.ningshingche.app.data.model.AppThemeMode
 import com.ningshingche.app.data.portal.IssueTags
 import com.ningshingche.app.data.remote.StartupAnnouncement
 import com.ningshingche.app.data.remote.SubmittedBlogRecord
+import com.ningshingche.app.data.remote.UserFollowRecord
 import com.ningshingche.app.data.remote.UserNotificationRecord
 import androidx.compose.ui.Alignment
 import com.ningshingche.app.ui.components.LiveNotificationCenter
 import com.ningshingche.app.ui.components.FollowController
+import com.ningshingche.app.ui.components.GatePromptHost
+import com.ningshingche.app.ui.components.GatePrompts
+import com.ningshingche.app.notifications.AppNotificationManager
 import com.ningshingche.app.notifications.LiveSeenStore
 import com.ningshingche.app.notifications.PushRegistrar
 import com.ningshingche.app.ui.components.LiveNotificationHost
@@ -353,10 +357,19 @@ fun EditorialReaderApp(
         when {
             record.isForumLive || record.isForum ->
                 navController.navigate(ReaderRoute.forumThread(record.liveTargetId, record.liveSubjectId))
+            // The reader's own discussion went public (072): open the thread.
+            record.isForumPublished ->
+                navController.navigate(ReaderRoute.forumThread(record.liveTargetId, ""))
             record.isArticleLive ->
                 navController.navigate(ReaderRoute.article(record.liveTargetId, "comment:${record.liveSubjectId}"))
             record.isFollowedArticle ->
                 navController.navigate(ReaderRoute.article(record.liveTargetId))
+            // The reader's own song went public, or the music nudge (072):
+            // both land on the music page, where the song now plays.
+            record.isMusicPublished || record.isReengageMusic ->
+                navController.navigate(ReaderRoute.Music)
+            record.isReengageForum ->
+                navController.navigate(ReaderRoute.Forum)
             record.isArticle ->
                 navController.navigate(ReaderRoute.article(record.liveTargetId))
             else -> navController.navigate(ReaderRoute.dashboard("notices"))
@@ -373,11 +386,11 @@ fun EditorialReaderApp(
         )
     }
     val toggleUserFollow: (String) -> Unit = { id ->
-        if (!isSignedIn) navController.navigate(ReaderRoute.Login)
+        if (!isSignedIn) GatePrompts.guest()
         else followController.toggleUser(id)
     }
     val toggleAuthorFollow: (String) -> Unit = { id ->
-        if (!isSignedIn) navController.navigate(ReaderRoute.Login)
+        if (!isSignedIn) GatePrompts.guest()
         else followController.toggleAuthor(id)
     }
     var lastAccountId by remember { mutableStateOf<String?>(null) }
@@ -582,10 +595,19 @@ fun EditorialReaderApp(
     // sheet arrives.
     val drawerPanelReady = navBackStackEntry != null && currentRoute != ReaderRoute.Splash
 
-    // System Back, app-wide: a scrolled screen first scrolls to its top; on
-    // Home, a second press within the window exits (occasionally asking for a
-    // Play Store review on the way out). Screens with their own handlers —
-    // the full player, editors, sign-in — compose later and win over this.
+    // Every page this reader lands on joins the device's short memory
+    // (VisitHistory, at most three), so Back can walk page by page through
+    // where they have actually been instead of only unwinding the stack.
+    LaunchedEffect(navBackStackEntry) {
+        navBackStackEntry?.let { VisitHistory.record(context, it) }
+    }
+
+    // System Back, app-wide: the keyboard first, then a scrolled screen
+    // scrolls to its top, then Back walks the remembered pages (VisitHistory)
+    // newest-first, then falls Home, and only on Home does the second press
+    // within the window exit (occasionally asking for a Play Store review on
+    // the way out). Screens with their own handlers — the full player,
+    // editors, sign-in — compose later and win over this.
     BackHandler(enabled = currentRoute != ReaderRoute.Splash && currentRoute != ReaderRoute.FirstRun) {
         // With the keyboard up, Back's first job is to put it away.
         if (imeVisible) {
@@ -605,7 +627,31 @@ fun EditorialReaderApp(
                 AppToasts.show(tNow("বের হতে আবার চাপুন"))
             }
         } else {
-            navController.popBackStack()
+            val currentFilled = navBackStackEntry?.let { VisitHistory.filledRoute(it) }
+            val previous = VisitHistory.popPrevious(context, currentFilled)
+            if (previous != null) {
+                // Reopen the remembered page: pop back to it when the very
+                // same page is still on the stack, else navigate to it.
+                val onStack = navController.currentBackStack.value.firstOrNull {
+                    VisitHistory.filledRoute(it) == previous
+                }
+                val pattern = onStack?.destination?.route
+                if (pattern == null || !navController.popBackStack(pattern, false)) {
+                    runCatching {
+                        navController.navigate(previous) { launchSingleTop = true }
+                    }.onFailure {
+                        navController.navigate(ReaderRoute.Home) {
+                            popUpTo(ReaderRoute.Home) { inclusive = false }
+                            launchSingleTop = true
+                        }
+                    }
+                }
+            } else {
+                navController.navigate(ReaderRoute.Home) {
+                    popUpTo(ReaderRoute.Home) { inclusive = false }
+                    launchSingleTop = true
+                }
+            }
         }
     }
 
@@ -728,10 +774,15 @@ fun EditorialReaderApp(
                     onLiveNotificationOpen = openNotification,
                     followingAuthorIds = followController.followingAuthors,
                     onToggleAuthorFollow = toggleAuthorFollow,
+                    loadAuthorFollowerCounts = { ids ->
+                        app.supabaseClient
+                            .getFollowerCounts(UserFollowRecord.TYPE_AUTHOR, ids)
+                            .getOrDefault(emptyMap())
+                    },
                     followingUserIds = followController.followingUsers,
                     onToggleUserFollow = toggleUserFollow,
                     currentUserId = currentUser?.id,
-                    onForumClick = { navController.navigate(ReaderRoute.Forum) },
+                    onContributorsClick = { navController.navigate(ReaderRoute.Contributors) },
                     onLogoutClick = { workspaceViewModel.signOut() },
                     isSignedIn = isSignedIn,
                     avatarUrl = currentUser?.avatarUrl.orEmpty(),
@@ -781,7 +832,7 @@ fun EditorialReaderApp(
                     onBackClick = { navController.popBackStack() },
                     onRelatedClick = { navController.navigate(ReaderRoute.article(it)) },
                     isSignedIn = isSignedIn,
-                    onSignInClick = { navController.navigate(ReaderRoute.Login) },
+                    onSignInClick = { GatePrompts.guest() },
                     scrollToComments = focusArg == "comments" || focusComment.isNotBlank(),
                     highlightCommentId = focusComment,
                     // A comment is UGC too: the same acceptance the forum asks for.
@@ -829,7 +880,7 @@ fun EditorialReaderApp(
                     onBackClick = { navController.popBackStack() },
                     onRelatedClick = { navController.navigate(ReaderRoute.article(it)) },
                     isSignedIn = isSignedIn,
-                    onSignInClick = { navController.navigate(ReaderRoute.Login) },
+                    onSignInClick = { GatePrompts.guest() },
                     scrollToComments = entry.arguments?.getString("focus") == "comments",
                     // A comment is UGC too: the same acceptance the forum asks for.
                     termsAccepted = localTermsAccepted,
@@ -1238,8 +1289,7 @@ fun EditorialReaderApp(
             // Explore: categories, authors, annual issues, popular
             composable(
                 enterTransition = navEnter,
-                exitTransition = navExit,
-                popEnterTransition = navPopEnter,
+                exitTropEnter,
                 popExitTransition = navPopExit,
                 route = ReaderRoute.ExplorePattern,
                 arguments = listOf(
@@ -1368,7 +1418,7 @@ fun EditorialReaderApp(
                         }
                     },
                     onBackClick = { navController.popBackStack() },
-                    onSignInClick = { navController.navigate(ReaderRoute.Login) },
+                    onSignInClick = { GatePrompts.guest() },
                     onContributorClick = { navController.navigate(ReaderRoute.publicProfile(it)) },
                     followingUserIds = followController.followingUsers,
                     onToggleUserFollow = toggleUserFollow
@@ -1493,7 +1543,7 @@ fun EditorialReaderApp(
                     onDiscussionClick = { id -> navController.navigate(ReaderRoute.forumThread(id)) },
                     onAuthorClick = { id -> navController.navigate(ReaderRoute.publicProfile(id)) },
                     onNewDiscussion = { navController.navigate(ReaderRoute.newDiscussion()) },
-                    onSignInClick = { navController.navigate(ReaderRoute.Login) },
+                    onSignInClick = { GatePrompts.guest() },
                     // The forum's own bar carries a back arrow and a refresh; the
                     // bell it used to hold was taken away by the owner, who wanted
                     // the forum to look like a page and not a dashboard.
@@ -1525,7 +1575,7 @@ fun EditorialReaderApp(
                     onDiscussionClick = { id -> navController.navigate(ReaderRoute.forumThread(id)) },
                     onAuthorClick = { id -> navController.navigate(ReaderRoute.publicProfile(id)) },
                     onNewDiscussion = { room -> navController.navigate(ReaderRoute.newDiscussion(room)) },
-                    onSignInClick = { navController.navigate(ReaderRoute.Login) }
+                    onSignInClick = { GatePrompts.guest() }
                 )
             }
 
@@ -1581,7 +1631,7 @@ fun EditorialReaderApp(
                     },
                     draftStore = app.forumDraftStore,
                     onBackClick = { navController.popBackStack() },
-                    onSignInClick = { navController.navigate(ReaderRoute.Login) },
+                    onSignInClick = { GatePrompts.guest() },
                     onAuthorClick = { id -> navController.navigate(ReaderRoute.publicProfile(id)) }
                 )
             }
@@ -1624,7 +1674,7 @@ fun EditorialReaderApp(
                             popUpTo(ReaderRoute.ForumNewPattern) { inclusive = true }
                         }
                     },
-                    onSignInClick = { navController.navigate(ReaderRoute.Login) }
+                    onSignInClick = { GatePrompts.guest() }
                 )
             }
 
@@ -1658,6 +1708,28 @@ fun EditorialReaderApp(
         onOpen = openNotification,
         modifier = Modifier.align(Alignment.TopCenter)
     )
+    // Once per cold start, a signed-in reader whose device notifications are
+    // off gets the gate modal instead of silently missing their own
+    // publication and reply notices. It waits for the route to settle and
+    // for no other modal to be up, asks once, and never nags twice.
+    var gateNotifAsked by remember { mutableStateOf(false) }
+    LaunchedEffect(currentRoute, isSignedIn, startupAnnouncement) {
+        if (gateNotifAsked || !isSignedIn) return@LaunchedEffect
+        if (currentRoute == ReaderRoute.Splash || currentRoute == ReaderRoute.FirstRun) {
+            return@LaunchedEffect
+        }
+        if (startupAnnouncement != null) return@LaunchedEffect
+        kotlinx.coroutines.delay(2000)
+        if (gateNotifAsked || !isSignedIn || startupAnnouncement != null) return@LaunchedEffect
+        val enabled = runCatching {
+            AppNotificationManager(context).areNotificationsEnabled()
+        }.getOrDefault(true)
+        if (!enabled) {
+            gateNotifAsked = true
+            GatePrompts.notifications()
+        }
+    }
+    GatePromptHost(onLoginClick = { navController.navigate(ReaderRoute.Login) })
     AppToastHost(
         modifier = Modifier.padding(
             // The host itself handles the system inset. Clear both fixed bars.

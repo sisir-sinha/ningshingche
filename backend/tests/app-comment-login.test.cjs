@@ -15,7 +15,9 @@ const migration = read('backend/supabase/migrations/050_authenticated_article_co
 const schema = read('backend/supabase/schema.sql');
 
 test('both article routes provide an actionable sign-in prompt; comments remain readable', () => {
-  assert.equal((nav.match(/onSignInClick = \{ navController\.navigate\(ReaderRoute\.Login\) \}/g) || []).length >= 2, true);
+  // The prompt now opens the shared gate modal, whose own button walks to
+  // the login page — still actionable, and asked the same way everywhere.
+  assert.equal((nav.match(/onSignInClick = \{ GatePrompts\.guest\(\) \}/g) || []).length >= 2, true);
   assert.match(screen, /if \(isSignedIn\) \{\s*ArticleCommentForm\(/);
   assert.match(screen, /CommentSignInPrompt\(onSignInClick\)/);
   assert.match(screen, /items\(comments, key = \{ it\.id \}\)/);

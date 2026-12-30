@@ -591,6 +591,17 @@ fun AuthorScreen(
     LaunchedEffect(author.id) {
         loadFollowerCount(author.id).onSuccess { followerCount = it }
     }
+    // The counter answers the tap at once, ahead of the database echo:
+    // following adds one, unfollowing takes one away, never below zero.
+    val toggleFollowNow: (() -> Unit)? = onToggleFollow?.let { toggle ->
+        {
+            val wasFollowing = following
+            toggle()
+            followerCount = followerCount?.let {
+                (it + if (wasFollowing) -1 else 1).coerceAtLeast(0)
+            }
+        }
+    }
 
     Scaffold(
         modifier = modifier,
@@ -615,7 +626,7 @@ fun AuthorScreen(
             onRetry = { viewModel.load() },
             modifier = Modifier.padding(padding)
         ) {
-            AuthorHeader(author = author, following = following, onToggleFollow = onToggleFollow)
+            AuthorHeader(author = author, following = following, onToggleFollow = toggleFollowNow)
         }
     }
 }

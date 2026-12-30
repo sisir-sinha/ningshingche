@@ -37,6 +37,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.ningshingche.app.ui.components.AppToasts
+import com.ningshingche.app.ui.components.GatePrompts
 import com.ningshingche.app.ui.i18n.tNow
 
 /**
@@ -705,6 +707,9 @@ class ArticleViewModel(
         if (_isPostingComment.value || !_commentForm.value.detailsLoaded) return
         val account = currentUser.value
         if (account == null || account.id.isBlank()) {
+            // A guest reached for a database deed: the shared gate modal
+            // asks for sign-in (its button walks to the login page).
+            GatePrompts.guest()
             _commentStatus.value = tNow("মন্তব্য করতে সাইন ইন করুন।")
             return
         }
@@ -727,6 +732,9 @@ class ArticleViewModel(
             _commentStatus.value = invalid
             return
         }
+        // The comments on screen before this post: afterwards, the new one
+        // is the row that was not here — that is the one Undo removes.
+        val previousCommentIds = current.comments.map { it.id }.toSet()
         // Set synchronously, before launching: rapid taps must not create duplicate POSTs.
         _isPostingComment.value = true
         _commentForm.update { it.copy(isError = false) }
@@ -764,6 +772,15 @@ class ArticleViewModel(
                         (state as? ArticleUiState.Ready)?.takeIf { it.article.id == current.article.id }
                             ?.copy(commentPosted = true, comments = refreshedComments ?: it.comments) ?: state
                     }
+                    // The shared bottom toast (with Undo) every database deed
+                    // raises: undoing removes the comment just posted.
+                    refreshedComments
+                        ?.firstOrNull { it.id !in previousCommentIds && it.userId == account.id }
+                        ?.let { posted ->
+                            AppToasts.undo(tNow("মন্তব্য প্রকাশিত হয়েছে")) {
+                                deleteComment(posted.id)
+                            }
+                        }
                     PortalProvider.refreshPublicCacheSoon()
                 }.onFailure { error ->
                     if (currentUser.value?.id != account.id) return@onFailure
@@ -793,6 +810,8 @@ class ArticleViewModel(
         val accountId = currentUser.value?.id.orEmpty()
         if (accountId.isBlank()) return
         if (ready.comments.none { it.id == id && it.userId == accountId }) return
+        // Kept for the Undo toast: the same words can be posted back.
+        val removed = ready.comments.firstOrNull { it.id == id }
         _state.update { state ->
             (state as? ArticleUiState.Ready)?.copy(deletingCommentId = id) ?: state
         }
@@ -815,6 +834,14 @@ class ArticleViewModel(
                             )
                         } ?: state
                     }
+                    // Bottom toast with Undo: the words can come back as a
+                    // fresh comment (the tombstone itself stays deleted).
+                    val removedComment = removed
+                    if (removedComment != null && removedComment.content.isNotBlank()) {
+                        AppToasts.undo(tNow("মন্তব্য সরানো হয়েছে")) {
+                            restoreComment(removedComment)
+                        }
+                    }
                 }
                 .onFailure { error ->
                     _state.update { state ->
@@ -826,6 +853,40 @@ class ArticleViewModel(
                         } else (error as? PortalError).message() ?: tNow("মন্তব্য মুছে ফেলা যায়নি।")
                     }
                 }
+        }
+    }
+
+    /**
+     * Undo for a just-deleted comment: the same words go back up under the
+     * reader's own name as a new comment, and the thread re-reads itself.
+     * The tombstone stays deleted (057); what returns is the reader's voice.
+     */
+    private fun restoreComment(removed: CommentItem) {
+        val account = currentUser.value ?: return
+        if (account.id.isBlank()) return
+        val current = _state.value as? ArticleUiState.Ready ?: return
+        viewModelScope.launch {
+            repository.postComment(
+                blogId = current.article.id,
+                blogTitle = current.article.title,
+                name = removed.name
+                    .ifBlank { account.composedFullName().ifBlank { account.fullName } }
+                    .ifBlank { tNow("পাঠক") },
+                email = account.email,
+                phone = account.phone,
+                content = removed.content,
+                address = removed.address.ifBlank { account.address },
+                avatarUrl = removed.avatarUrl.ifBlank { account.avatarUrl },
+                userId = account.id
+            ).onSuccess {
+                if (currentUser.value?.id != account.id) return@onSuccess
+                val refreshedComments = repository.comments(current.article.id).getOrNull()
+                _state.update { state ->
+                    (state as? ArticleUiState.Ready)?.takeIf { it.article.id == current.article.id }
+                        ?.copy(comments = refreshedComments ?: it.comments) ?: state
+                }
+                PortalProvider.refreshPublicCacheSoon()
+            }
         }
     }
 

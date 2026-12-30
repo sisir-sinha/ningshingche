@@ -461,8 +461,10 @@ test('one tap on a reaction counts it', async (t) => {
     assert.ok(!/reactionTarget/.test(FORUM_SCREENS), 'and the state that held the target');
     assert.ok(!/import androidx\.compose\.ui\.window\.Dialog/.test(FORUM_SCREENS),
       'and the dialog import');
-    assert.match(FORUM_SCREENS, /val reactTo: \(ForumReply, String\) -> Unit = \{ reply, kind ->\s*\n\s*scope\.launch \{/,
-      'the handler goes straight to the call');
+    assert.match(FORUM_SCREENS, /val reactTo: \(ForumReply, String\) -> Unit = \{ reply, kind ->[\s\S]*?scope\.launch \{/,
+      'the handler goes straight to the call, behind the guest gate');
+    assert.match(FORUM_SCREENS, /if \(!isSignedIn\) \{\s*GatePrompts\.guest\(\)/,
+      'and a guest is asked to sign in instead of being refused by the database');
   });
 
   await t.test('the kinds are the three words the database knows', () => {
@@ -661,14 +663,19 @@ test('উত্তরসমূহ has its own filter and its authors have pages'
 // ---------------------------------------------------------------------------
 
 test('the extras the owner asked for alongside the ten', async (t) => {
-  await t.test('ফোরাম is in the account menu, and the home screen passes it on', () => {
-    assert.match(ACCOUNT_BUTTON, /onForumClick: \(\) -> Unit = \{\}/, 'the menu takes it');
-    assert.match(ACCOUNT_BUTTON, /testTag\("account_menu_forum"\)/, 'and it is reachable');
-    assert.match(ACCOUNT_BUTTON, /Text\("ফোরাম"/, 'under its own name');
-    assert.match(HOME_SCREEN, /onForumClick: \(\) -> Unit = \{\}/, 'the home screen carries it');
-    assert.match(HOME_SCREEN, /onForumClick = onForumClick/, 'and hands it to the menu');
-    assert.match(NAV_HOST, /onForumClick = \{ navController\.navigate\(ReaderRoute\.Forum\) \}/,
-      'which opens the forum');
+  await t.test('সেরা অবদানকারী is in the account menu, and the home screen passes it on', () => {
+    // The owner moved the forum (and the notifications) links out of this
+    // menu: the bell carries notices, the drawer carries the forum, and the
+    // contributors board takes their place here.
+    assert.match(ACCOUNT_BUTTON, /onContributorsClick: \(\) -> Unit = \{\}/, 'the menu takes it');
+    assert.match(ACCOUNT_BUTTON, /testTag\("account_menu_contributors"\)/, 'and it is reachable');
+    assert.match(ACCOUNT_BUTTON, /সেরা অবদানকারী/, 'under its own name');
+    assert.match(HOME_SCREEN, /onContributorsClick: \(\) -> Unit = \{\}/, 'the home screen carries it');
+    assert.match(HOME_SCREEN, /onContributorsClick = onContributorsClick/, 'and hands it to the menu');
+    assert.match(NAV_HOST, /onContributorsClick = \{ navController\.navigate\(ReaderRoute\.Contributors\) \}/,
+      'which opens the contributors board');
+    assert.ok(!ACCOUNT_BUTTON.includes('account_menu_forum'), 'the forum link has left the menu');
+    assert.ok(!ACCOUNT_BUTTON.includes('account_menu_notifications'), 'and the notifications link with it');
   });
 
   await t.test('the forum\'s bar is the forum\'s, and carries no bell', () => {

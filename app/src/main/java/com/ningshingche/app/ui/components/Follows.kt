@@ -1,9 +1,12 @@
 package com.ningshingche.app.ui.components
 
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.material3.Button
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PersonAdd
+import androidx.compose.material.icons.filled.PersonRemove
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,9 +16,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.ningshingche.app.data.remote.UserFollowRecord
 import com.ningshingche.app.ui.i18n.tNow
-import com.ningshingche.app.ui.theme.Kalpurush
-import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.textSize
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -73,7 +73,7 @@ class FollowController(
 
     fun toggleAuthor(id: String) = toggle(UserFollowRecord.TYPE_AUTHOR, id)
 
-    private fun toggle(type: String, id: String) {
+    private fun toggle(type: String, id: String, announce: Boolean = true) {
         if (id.isBlank() || accountId.isBlank() || id == accountId) return
         val isUser = type == UserFollowRecord.TYPE_USER
         val current = if (isUser) followingUsers else followingAuthors
@@ -82,6 +82,14 @@ class FollowController(
             followingUsers = if (nowFollowing) current + id else current - id
         } else {
             followingAuthors = if (nowFollowing) current + id else current - id
+        }
+        if (announce) {
+            // The shared bottom toast every database deed raises: the flip
+            // is done, and Undo simply toggles back — silently, so one undo
+            // does not raise a fresh toast of its own.
+            AppToasts.undo(
+                if (nowFollowing) tNow("অনুসরণ করা হয়েছে") else tNow("অনুসরণ বাতিল করা হয়েছে")
+            ) { toggle(type, id, announce = false) }
         }
         scope.launch {
             val ok = runCatching {
@@ -93,15 +101,19 @@ class FollowController(
                 } else {
                     followingAuthors = if (nowFollowing) followingAuthors - id else followingAuthors + id
                 }
+                AppToasts.show(tNow("কাজটি হয়নি — আবার চেষ্টা করুন"))
             }
         }
     }
 }
 
 /**
- * Follow / Following, in the two sizes the app needs: a compact pill for
- * rails and board rows, a full button for profile and writer headers.
- * Tapping "Following" unfollows.
+ * Follow / Following as a small icon button: a person-plus while the
+ * writer or reader is unfollowed, a person-minus while followed — tap
+ * either way to flip. The words stay on as the button's description for
+ * screen readers, and the flip answers with the shared bottom toast
+ * (with Undo) out of [FollowController]. `compact` is the rail/card
+ * size; the full size heads profile and writer pages.
  */
 @Composable
 fun FollowButton(
@@ -111,29 +123,23 @@ fun FollowButton(
     modifier: Modifier = Modifier
 ) {
     val label = if (following) tNow("অনুসরণ করছেন") else tNow("অনুসরণ করুন")
-    val padding = if (compact) {
-        PaddingValues(horizontal = 12.dp, vertical = 4.dp)
-    } else {
-        PaddingValues(horizontal = 18.dp, vertical = 8.dp)
-    }
-    val size = if (compact) 12 else 13.5
-    val styled = modifier.testTag("follow_button")
+    val buttonSize = if (compact) 32.dp else 40.dp
+    val iconSize = if (compact) 18.dp else 22.dp
+    val styled = modifier.testTag("follow_button").size(buttonSize)
     if (!following) {
-        Button(onClick = onToggle, contentPadding = padding, modifier = styled) {
-            Text(
-                text = label,
-                fontFamily = Kalpurush,
-                fontSize = textSize(size),
-                lineHeight = leading(size)
+        FilledIconButton(onClick = onToggle, modifier = styled) {
+            Icon(
+                imageVector = Icons.Default.PersonAdd,
+                contentDescription = label,
+                modifier = Modifier.size(iconSize)
             )
         }
     } else {
-        OutlinedButton(onClick = onToggle, contentPadding = padding, modifier = styled) {
-            Text(
-                text = label,
-                fontFamily = Kalpurush,
-                fontSize = textSize(size),
-                lineHeight = leading(size)
+        FilledTonalIconButton(onClick = onToggle, modifier = styled) {
+            Icon(
+                imageVector = Icons.Default.PersonRemove,
+                contentDescription = label,
+                modifier = Modifier.size(iconSize)
             )
         }
     }

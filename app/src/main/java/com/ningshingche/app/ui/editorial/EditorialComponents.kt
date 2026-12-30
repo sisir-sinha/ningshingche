@@ -1002,9 +1002,11 @@ fun AuthorRail(
     authors: List<AuthorRef>,
     onAuthorClick: (AuthorRef) -> Unit,
     onSeeAll: (() -> Unit)? = null,
-    /** Writers already followed (063); only drawn when a toggle is supplied. */
+    /** Writers already followed (063); the follow icon sits inside each card. */
     followingAuthorIds: Set<String> = emptySet(),
-    onToggleAuthorFollow: ((String) -> Unit)? = null
+    onToggleAuthorFollow: ((String) -> Unit)? = null,
+    /** Follower totals per writer id (063), painted inside each card too. */
+    followerCounts: Map<String, Int> = emptyMap()
 ) {
     if (authors.isEmpty()) return
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -1018,24 +1020,29 @@ fun AuthorRail(
             horizontalArrangement = Arrangement.spacedBy(EditorialSpace.md)
         ) {
             items(authors, key = { it.id }) { author ->
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    AuthorChip(author = author, onClick = { onAuthorClick(author) })
-                    if (onToggleAuthorFollow != null) {
-                        Spacer(Modifier.height(EditorialSpace.xs))
-                        FollowButton(
-                            following = author.id in followingAuthorIds,
-                            onToggle = { onToggleAuthorFollow(author.id) },
-                            compact = true
-                        )
-                    }
-                }
+                AuthorChip(
+                    author = author,
+                    onClick = { onAuthorClick(author) },
+                    followerCount = followerCounts[author.id],
+                    following = author.id in followingAuthorIds,
+                    onToggleFollow = onToggleAuthorFollow?.let { toggle -> { toggle(author.id) } }
+                )
             }
         }
     }
 }
 
 @Composable
-fun AuthorChip(author: AuthorRef, onClick: () -> Unit) {
+fun AuthorChip(
+    author: AuthorRef,
+    onClick: () -> Unit,
+    /** Followers of this writer, when the rail could read them (063). */
+    followerCount: Int? = null,
+    /** This reader already follows the writer; the icon flips either way. */
+    following: Boolean = false,
+    /** The small follow icon inside the card; null hides the whole bottom row. */
+    onToggleFollow: (() -> Unit)? = null
+) {
     val isVerified = author.isVerified || com.ningshingche.app.data.remote.AuthorProfiles.isOfficial(author.imageUrl)
     Card(
         onClick = onClick,
@@ -1043,7 +1050,7 @@ fun AuthorChip(author: AuthorRef, onClick: () -> Unit) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         modifier = Modifier
             .width(136.dp)
-            .height(152.dp)
+            .height(176.dp)
     ) {
         Column(
             modifier = Modifier
@@ -1090,6 +1097,36 @@ fun AuthorChip(author: AuthorRef, onClick: () -> Unit) {
                     .padding(top = 4.dp)
                     .weight(1f)
             )
+            if (onToggleFollow != null) {
+                // The follow icon lives inside the card, beside the count:
+                // a tap flips the follow (with its Undo toast) and the
+                // counter moves with the tap, ahead of the database echo.
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (followerCount != null) {
+                        Text(
+                            text = tNow("{1} অনুসারী", toBengaliNumeral(followerCount)),
+                            style = EditorialType.Caption,
+                            color = LocalEditorialTokens.current.inkMuted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                    } else {
+                        Spacer(Modifier.weight(1f))
+                    }
+                    FollowButton(
+                        following = following,
+                        onToggle = onToggleFollow,
+                        compact = true,
+                        modifier = Modifier.testTag("author_card_follow_button")
+                    )
+                }
+            }
         }
     }
 }

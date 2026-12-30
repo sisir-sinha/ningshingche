@@ -86,7 +86,6 @@ import com.ningshingche.app.data.portal.ForumDiscussion
 import com.ningshingche.app.data.portal.PdfBook
 import com.ningshingche.app.data.portal.VideoItem
 import com.ningshingche.app.ui.components.LocalMusicController
-import com.ningshingche.app.ui.editorial.EditorialFooter
 import com.ningshingche.app.ui.components.AccountHeaderButton
 import com.ningshingche.app.ui.components.HomeSkeletonLayout
 import com.ningshingche.app.ui.editorial.ArticleRail
@@ -149,7 +148,6 @@ fun HomeScreen(
     onDashboardClick: () -> Unit = {},
     onProfileClick: () -> Unit = {},
     onNotificationsClick: () -> Unit = {},
-    unreadCount: Int = 0,
     /** Unseen live notices, for the bell's list and badge (060+). */
     liveNotifications: List<UserNotificationRecord> = emptyList(),
     /** A bell row tapped: jump straight to what it announces. */
@@ -157,10 +155,12 @@ fun HomeScreen(
     /** Writers this reader follows (063), for the rail's follow buttons. */
     followingAuthorIds: Set<String> = emptySet(),
     onToggleAuthorFollow: ((String) -> Unit)? = null,
+    /** Batch follower totals for the writers rail (063): one read for all cards. */
+    loadAuthorFollowerCounts: suspend (List<String>) -> Map<String, Int> = { emptyMap() },
     followingUserIds: Set<String> = emptySet(),
     onToggleUserFollow: ((String) -> Unit)? = null,
-    // The forum sits in the account menu, next to the dashboard it belongs to.
-    onForumClick: () -> Unit = {},
+    // The contributors board sits in the account menu, next to the profile.
+    onContributorsClick: () -> Unit = {},
     onLogoutClick: () -> Unit = {},
     isSignedIn: Boolean = false,
     currentUserId: String? = null,
@@ -190,6 +190,19 @@ fun HomeScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
     val listState = rememberLazyListState()
+
+    // Follower totals for the writers rail (063): one batch read paints a
+    // counter on every card, and a tap on a card's follow icon moves its own
+    // counter at once (the wrapper lives with the rail in HomeContent).
+    var authorFollowerCounts by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
+    LaunchedEffect(state) {
+        val ready = state as? HomeUiState.Ready ?: return@LaunchedEffect
+        val ids = ready.feed.authors.map { it.id }
+        if (ids.isNotEmpty()) {
+            authorFollowerCounts =
+                runCatching { loadAuthorFollowerCounts(ids) }.getOrDefault(emptyMap())
+        }
+    }
 
     // First-time home guide: spotlight steps over the real controls, shown
     // only on this page and only until finished or skipped. It starts once
@@ -274,9 +287,7 @@ fun HomeScreen(
                         onLoginClick = onLoginClick,
                         onDashboardClick = onDashboardClick,
                         onProfileClick = onProfileClick,
-                        onNotificationsClick = onNotificationsClick,
-                        unreadCount = unreadCount,
-                        onForumClick = onForumClick,
+                        onContributorsClick = onContributorsClick,
                             onLogoutClick = onLogoutClick
                         )
                     }
@@ -477,7 +488,7 @@ private fun homeTutorialSteps(
             "account",
             tNow("আপনার অ্যাকাউন্ট"),
             if (isSignedIn) {
-                tNow("অবতার বোতামে ট্যাপ করলে ড্যাশবোর্ড, প্রোফাইল আর বিজ্ঞপ্তির মেনু খুলবে।")
+                tNow("অবতার বোতামে ট্যাপ করলে ড্যাশবোর্ড, প্রোফাইল আর সেরা অবদানকারীর মেনু খুলবে।")
             } else {
                 tNow("অবতার বোতামে ট্যাপ করলে সাইন ইন করা যাবে। সাইন ইন করলে মন্তব্য করা যাবে আর আলোচনায় অংশ নেওয়া যাবে।")
             }
@@ -557,6 +568,18 @@ private fun HomeContent(
     val musicController = LocalMusicController.current
     LaunchedEffect(feed.music) {
         if (feed.music.isNotEmpty()) musicController.prefetchCatalog(feed.music)
+    }
+    // The rail's counter answers the tap at once: following adds one,
+    // unfollowing takes one away, never below zero — the database echo,
+    // and FollowController's rollback if the write is refused, follow behind.
+    val toggleAuthorFollowNow: ((String) -> Unit)? = onToggleAuthorFollow?.let { toggle ->
+        { id ->
+            val wasFollowing = id in followingAuthorIds
+            toggle(id)
+            val base = authorFollowerCounts[id] ?: 0
+            authorFollowerCounts = authorFollowerCounts +
+                (id to (base + if (wasFollowing) -1 else 1).coerceAtLeast(0))
+        }
     }
     // Index (not the item) so the viewer can page through the whole gallery.
     var selectedGalleryIndex by remember { mutableStateOf<Int?>(null) }
@@ -833,20 +856,13 @@ private fun HomeContent(
                     onAuthorClick = onAuthorClick,
                     onSeeAll = onSeeAllAuthors,
                     followingAuthorIds = followingAuthorIds,
-                    onToggleAuthorFollow = onToggleAuthorFollow
+                    onToggleAuthorFollow = toggleAuthorFollowNow,
+                    followerCounts = authorFollowerCounts
                 )
             }
         }
 
         item { Spacer(Modifier.height(EditorialSpace.xl)) }
-
-        item {
-            EditorialFooter(
-                settings = feed.settings,
-                onNavigate = onNavigate,
-                onOpenLink = onOpenLink
-            )
-        }
     }
 }
 

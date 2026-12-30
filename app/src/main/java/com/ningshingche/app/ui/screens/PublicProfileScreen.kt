@@ -147,6 +147,17 @@ fun PublicProfileScreen(
 
     var totals by remember(userId) { mutableStateOf(ProfileTotals()) }
     var followerCount by remember(userId) { mutableStateOf<Int?>(null) }
+    // The counter answers the tap at once, ahead of the database echo:
+    // following adds one, unfollowing takes one away, never below zero.
+    val toggleFollowNow: (() -> Unit)? = onToggleFollow?.let { toggle ->
+        {
+            val wasFollowing = following
+            toggle()
+            followerCount = followerCount?.let {
+                (it + if (wasFollowing) -1 else 1).coerceAtLeast(0)
+            }
+        }
+    }
     // One page per kind, kept apart so switching tabs does not throw away a page
     // the reader has already paid for.
     var pages by remember(userId) { mutableStateOf(mapOf<String, Paged<ProfileItem>>()) }
@@ -307,7 +318,7 @@ fun PublicProfileScreen(
                             ProfileHeader(
                                 person,
                                 following = following,
-                                onToggleFollow = onToggleFollow,
+                                onToggleFollow = toggleFollowNow,
                                 onReport = if (reportUser != null) ({ showReport = true }) else null,
                                 followerCount = followerCount
                             )

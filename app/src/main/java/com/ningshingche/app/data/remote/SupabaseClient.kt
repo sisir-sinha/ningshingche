@@ -995,6 +995,42 @@ class SupabaseClient(
             }
         }
 
+    /**
+     * Follower totals for a whole rail of targets in one read (063): every
+     * follow row naming one of these targets, counted on the device. The
+     * home writers rail paints a counter on each card, so it cannot afford
+     * one exact-count request per writer. Fail-open empty like its siblings.
+     */
+    suspend fun getFollowerCounts(targetType: String, targetIds: List<String>): Result<Map<String, Int>> =
+        withContext(Dispatchers.IO) {
+            val token = authToken
+            val ids = targetIds.filter { it.isNotBlank() }.distinct()
+            if (!GoogleAuthMapper.isSupabaseJwt(token) || token == null || ids.isEmpty()) {
+                return@withContext Result.success(emptyMap())
+            }
+            try {
+                val type = java.net.URLEncoder.encode(targetType, "UTF-8")
+                val inList = ids.joinToString(",") { java.net.URLEncoder.encode(it, "UTF-8") }
+                val url = "${SupabaseConfig.restBaseUrl}/user_follows?select=target_id" +
+                    "&target_type=eq.$type&target_id=in.($inList)&limit=5000"
+                val request = createUserAuthedRequestBuilder(url, token).get().build()
+                val response = httpClient.newCall(request).execute()
+                val body = response.body?.string().orEmpty()
+                if (!response.isSuccessful) {
+                    return@withContext Result.success(emptyMap())
+                }
+                val array = JSONArray(body.ifBlank { "[]" })
+                val counts = mutableMapOf<String, Int>()
+                for (i in 0 until array.length()) {
+                    val id = array.getJSONObject(i).optString("target_id", "")
+                    if (id.isNotBlank()) counts[id] = (counts[id] ?: 0) + 1
+                }
+                Result.success(counts)
+            } catch (_: Exception) {
+                Result.success(emptyMap())
+            }
+        }
+
     /** Follow a reader or an editorial author (063). Already-following is success. */
     suspend fun followTarget(targetType: String, targetId: String): Result<Boolean> =
         withContext(Dispatchers.IO) {
