@@ -18,7 +18,8 @@ enum class NotificationKind {
     SYSTEM,
     MESSAGE,
     DISCUSSION,
-    COMMENT
+    COMMENT,
+    ANNOUNCEMENT
 }
 
 data class ContentNotice(

@@ -174,19 +174,18 @@ test('access claims match what the migrations actually grant', () => {
   for (const [key, tables] of Object.entries(map.permission_gateways)) {
     assert.ok(tables.length, `“${key}” gates nothing`);
     if (!allowed.has(key)) {
-      assert.deepEqual(map.ungratable_permissions, [key], 'only the known announcements defect is ungratable');
+      assert.deepEqual(map.ungratable_permissions, [key], 'a gateway key outside the allow-list is ungratable');
     }
   }
-  // A live defect the map found, recorded here so it cannot be forgotten:
-  // 055_app_announcements.sql gates its only write policy on
-  // dashboard_has_permission('announcements'), and no migration ever added that
-  // word to dashboard_valid_permissions(). dashboard_save_role filters the list
-  // through the allow-list, so the key cannot be granted to anyone — the table is
-  // unreachable from the dashboard. The fix belongs with a menu for announcements
-  // (see backend/tests/menu-permissions.test.cjs), which is why the map flags it
-  // rather than a migration quietly appending it.
-  assert.deepEqual(map.ungratable_permissions, ['announcements'],
-    'the map must keep reporting the announcements key as ungratable');
+  // The defect this test used to record is fixed by 076: 055 gated
+  // app_announcements on dashboard_has_permission('announcements') while
+  // no migration ever added that word to dashboard_valid_permissions(),
+  // so dashboard_save_role dropped the key and the table was unreachable
+  // from the dashboard. 076 added the key (076_announcement_auto_push.sql)
+  // and this batch added the Announcements menu, so the key is gratable now.
+  assert.ok(allowed.has('announcements'), 'the allow-list now carries the announcements key (076)');
+  assert.deepEqual(map.ungratable_permissions, [],
+    'no gateway key is left ungratable');
   assert.deepEqual(map.permission_gateways.announcements, ['app_announcements']);
 
   // Reports: read and update for the forum permission, never insert or delete —

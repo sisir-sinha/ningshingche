@@ -28,7 +28,7 @@ test('app model and client fetch the highest-priority live announcement', () => 
   assert.match(models, /actionLabel = json\.optString\("action_label", ""\)/);
   assert.match(models, /updatedAt = json\.optString\("updated_at", ""\)/);
   assert.match(client, /suspend fun getStartupAnnouncement\(\)/);
-  assert.match(client, /\/app_announcements\?select=\*&is_active=eq\.true&order=priority\.desc,created_at\.desc&limit=5/);
+  assert.match(client, /\/app_announcements\?select=\*&is_active=eq\.true&auto_popup=eq\.true&order=priority\.desc,created_at\.desc&limit=5/);
   assert.match(client, /runCatching \{ java\.time\.Instant\.parse\(it\) \}/);
 });
 

@@ -48,7 +48,20 @@ class PushMessagingService : FirebaseMessagingService() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val seenStore = SeenContentStore(this@PushMessagingService)
-                if (record.isLiveKind) {
+                if (record.kind == "announcement") {
+                    // Dashboard announcement broadcast (076): the tray entry
+                    // carries the row's own title/body; tapping it fetches
+                    // and pops up that announcement (LaunchRoute).
+                    val notice = ContentNotice(
+                        kind = NotificationKind.ANNOUNCEMENT,
+                        id = id,
+                        title = record.title.ifBlank { record.body },
+                        body = record.body.ifBlank { record.title },
+                        uri = target.ifBlank { id }
+                    )
+                    ContentUpdatePolicy.drafts(hasBaseline = true, unseen = listOf(notice))
+                        .forEach { app.appNotificationManager.post(it) }
+                } else if (record.isLiveKind) {
                     if (appResumed) {
                         // On screen: the poll toasts this once. Marking the
                         // tray seen-store only keeps the tray paths from

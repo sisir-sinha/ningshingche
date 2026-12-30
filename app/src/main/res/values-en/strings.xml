@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Ningshing Che</string>
+
+    <!-- Long-press app-icon shortcuts (res/xml/shortcuts.xml). -->
+    <string name="shortcut_music_title">Music</string>
+    <string name="shortcut_music_long">Open Music</string>
+    <string name="shortcut_games_title">Games</string>
+    <string name="shortcut_games_long">Open Games</string>
+    <string name="shortcut_forum_title">Forum</string>
+    <string name="shortcut_forum_long">Open Forum</string>
+    <string name="shortcut_explore_title">Explore</string>
+    <string name="shortcut_explore_long">Open Explore</string>
+</resources>

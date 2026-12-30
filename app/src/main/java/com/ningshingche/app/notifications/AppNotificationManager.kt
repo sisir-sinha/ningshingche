@@ -29,6 +29,7 @@ class AppNotificationManager(private val context: Context) {
         const val CHANNEL_GENERAL = "nsc_general"
         const val CHANNEL_MESSAGES = "nsc_messages"
         const val CHANNEL_DISCUSSIONS = "nsc_discussions"
+        const val CHANNEL_ANNOUNCEMENTS = "nsc_announcements"
 
         const val EXTRA_ROUTE = "nsc_route"
         const val EXTRA_TARGET_ID = "nsc_target_id"
@@ -41,6 +42,10 @@ class AppNotificationManager(private val context: Context) {
         const val ROUTE_MUSIC = "music"
         const val ROUTE_COMMENT = "comment"
         const val ROUTE_FORUM = "forum_discussion"
+        const val ROUTE_ANNOUNCEMENT = "announcement"
+        const val ROUTE_GAMES = "games"
+        const val ROUTE_FORUM_HOME = "forum"
+        const val ROUTE_EXPLORE = "explore"
         const val EXTRA_SUBJECT_ID = "nsc_subject_id"
     }
 
@@ -68,6 +73,9 @@ class AppNotificationManager(private val context: Context) {
             },
             NotificationChannel(CHANNEL_DISCUSSIONS, tNow("আলোচনা ও মন্তব্য"), NotificationManager.IMPORTANCE_HIGH).apply {
                 description = tNow("উত্তর, জবাব, প্রতিক্রিয়া আর মন্তব্য এলে")
+            },
+            NotificationChannel(CHANNEL_ANNOUNCEMENTS, tNow("ঘোষণা"), NotificationManager.IMPORTANCE_HIGH).apply {
+                description = tNow("বিজ্ঞপ্তি")
             }
         )
         manager.createNotificationChannels(channels)
@@ -104,11 +112,12 @@ class AppNotificationManager(private val context: Context) {
         NotificationKind.GALLERY -> CHANNEL_GENERAL
         NotificationKind.MESSAGE -> CHANNEL_MESSAGES
         NotificationKind.DISCUSSION, NotificationKind.COMMENT -> CHANNEL_DISCUSSIONS
+        NotificationKind.ANNOUNCEMENT -> CHANNEL_ANNOUNCEMENTS
     }
 
     private fun priorityFor(kind: NotificationKind): Int = when (kind) {
         NotificationKind.ARTICLE, NotificationKind.FEATURED, NotificationKind.SYSTEM, NotificationKind.MESSAGE,
-        NotificationKind.DISCUSSION, NotificationKind.COMMENT ->
+        NotificationKind.DISCUSSION, NotificationKind.COMMENT, NotificationKind.ANNOUNCEMENT ->
             NotificationCompat.PRIORITY_HIGH
         else -> NotificationCompat.PRIORITY_DEFAULT
     }
@@ -150,5 +159,6 @@ class AppNotificationManager(private val context: Context) {
         NotificationKind.COMMENT -> ROUTE_COMMENT
         NotificationKind.VIDEO -> ROUTE_VIDEOS
         NotificationKind.GALLERY -> ROUTE_HOME
+        NotificationKind.ANNOUNCEMENT -> ROUTE_ANNOUNCEMENT
     }
 }

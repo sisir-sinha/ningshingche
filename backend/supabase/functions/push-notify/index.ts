@@ -9,6 +9,11 @@
 // FCM_SERVICE_ACCOUNT_JSON + FCM_PROJECT_ID secrets exist this answers 200
 // and sends nothing, so the trigger can ship before Firebase is configured
 // on the owner's side.
+//
+// type ANNOUNCEMENT (076): an app_announcements row went live, so the same
+// data message — kind "announcement", the row's own title/body — goes to
+// every registered device token instead of one reader's. Tapping it opens
+// the app on that announcement (LaunchRoute ROUTE_ANNOUNCEMENT).
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -116,6 +121,7 @@ function routeFor(rec: Rec): { route: string; target: string; subject: string } 
   if (kind === "article_published" || kind === "article_updated") {
     return { route: "article", target: related, subject: "" };
   }
+  if (kind === "announcement") return { route: "announcement", target, subject: "" };
   return { route: "inbox", target: "", subject: "" };
 }
 
@@ -136,10 +142,70 @@ async function restDeleteTokens(tokens: string[]): Promise<void> {
   const base = Deno.env.get("SUPABASE_URL")!;
   const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
   const list = tokens.map((t) => `"${t}"`).join(",");
-  await fetch(`${base}/rest/v1/device_tokens?token=in.(${list})`, {
-    method: "DELETE",
-    headers: { apikey: key, Authorization: `Bearer ${key}` },
-  }).catch(() => {});
+    await fetch(`${base}/rest/v1/device_tokens?token=in.(${list})`, {
+      method: "DELETE",
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+    }).catch(() => {});
+}
+
+/** Every registered device token (the announcement broadcast, 076), paged. */
+async function restAllTokens(): Promise<string[]> {
+  const base = Deno.env.get("SUPABASE_URL")!;
+  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const out: string[] = [];
+  for (let page = 0; page < 20; page++) {
+    const res = await fetch(
+      `${base}/rest/v1/device_tokens?select=token&limit=1000&offset=${page * 1000}`,
+      { headers: { apikey: key, Authorization: `Bearer ${key}` } },
+    ).catch(() => null);
+    if (!res?.ok) break;
+    const rows = await res.json().catch(() => []);
+    if (!Array.isArray(rows) || !rows.length) break;
+    for (const row of rows as { token: string }[]) {
+      if (row?.token) out.push(row.token);
+    }
+    if (rows.length < 1000) break;
+  }
+  return out;
+}
+
+/** Sends one data payload to each token; dead registrations are pruned. */
+async function sendToTokens(
+  tokens: string[],
+  projectId: string,
+  access: string,
+  data: Record<string, string>,
+): Promise<{ sent: number; dead: number }> {
+  let sent = 0;
+  const dead: string[] = [];
+  for (const token of tokens) {
+    const message = {
+      token,
+      data,
+      android: { priority: "HIGH" },
+    };
+    const res = await fetch(
+      `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${access}`,
+        },
+        body: JSON.stringify({ message }),
+      },
+    );
+    if (res.ok) {
+      sent++;
+      continue;
+    }
+    const errBody = await res.text().catch(() => "");
+    if (/UNREGISTERED|registration-token-not-registered/.test(errBody)) {
+      dead.push(token);
+    }
+  }
+  await restDeleteTokens(dead);
+  return { sent, dead: dead.length };
 }
 
 Deno.serve(async (req) => {
@@ -154,6 +220,29 @@ Deno.serve(async (req) => {
     if (!saRaw || !projectId) return json({ skipped: "fcm_not_configured" });
 
     const payload = await req.json().catch(() => null);
+
+    if (payload?.type === "ANNOUNCEMENT") {
+      const ann: Rec | null = payload?.record ?? null;
+      if (!ann?.id) return json({ skipped: "no_record" });
+      const tokens = await restAllTokens();
+      if (!tokens.length) return json({ sent: 0, broadcast: true });
+      const sa = JSON.parse(saRaw);
+      const access = await fcmAccessToken(sa);
+      if (!access) return json({ error: "fcm_auth_failed" }, 502);
+      const result = await sendToTokens(tokens, projectId, access, {
+        kind: "announcement",
+        route: "announcement",
+        target: String(ann.id),
+        subject: "",
+        title: ann.title ?? "",
+        body: ann.body ?? "",
+        notifId: String(ann.id),
+        reaction: "",
+        announcement_kind: ann.kind ?? "",
+      });
+      return json({ sent: result.sent, dead: result.dead, broadcast: true });
+    }
+
     const rec: Rec | null = payload?.record ?? null;
     if (!rec?.user_id || !rec?.id) return json({ skipped: "no_record" });
 
@@ -165,45 +254,17 @@ Deno.serve(async (req) => {
     if (!access) return json({ error: "fcm_auth_failed" }, 502);
 
     const { route, target, subject } = routeFor(rec);
-    let sent = 0;
-    const dead: string[] = [];
-    for (const token of tokens) {
-      const message = {
-        token,
-        data: {
-          kind: rec.kind ?? "",
-          route,
-          target,
-          subject,
-          title: rec.title ?? "",
-          body: rec.body ?? "",
-          notifId: rec.id,
-          reaction: rec.reaction_kind ?? "",
-        },
-        android: { priority: "HIGH" },
-      };
-      const res = await fetch(
-        `https://fcm.googleapis.com/v1/projects/${projectId}/messages:send`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${access}`,
-          },
-          body: JSON.stringify({ message }),
-        },
-      );
-      if (res.ok) {
-        sent++;
-        continue;
-      }
-      const errBody = await res.text().catch(() => "");
-      if (/UNREGISTERED|registration-token-not-registered/.test(errBody)) {
-        dead.push(token);
-      }
-    }
-    await restDeleteTokens(dead);
-    return json({ sent, dead: dead.length });
+    const result = await sendToTokens(tokens, projectId, access, {
+      kind: rec.kind ?? "",
+      route,
+      target,
+      subject,
+      title: rec.title ?? "",
+      body: rec.body ?? "",
+      notifId: rec.id ?? "",
+      reaction: rec.reaction_kind ?? "",
+    });
+    return json({ sent: result.sent, dead: result.dead });
   } catch (e) {
     return json({ error: String(e) }, 500);
   }

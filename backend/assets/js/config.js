@@ -89,6 +89,9 @@
       // page and dealt by the app at the next game open.
       gameWords: 'word_tangle_words',
       gameQuiz: 'manipuri_quiz_questions',
+      // The startup popup + push announcements (055 table, 076 dashboard
+      // module): edited here, shown by the app on start, pushed on publish.
+      announcements: 'app_announcements',
       // What readers report from the app (migration 040), and whether anyone has
       // read it. Read and updated by the dashboard only, gated on the Forum
       // permission — a reporter never sees their own report come back.
@@ -102,7 +105,8 @@
     menuMigrations: Object.freeze({
       'registered-users': '008_registered_users.sql',
       music: '014_music_tracks.sql',
-      forum: '031_forum_menu_permission.sql'
+      forum: '031_forum_menu_permission.sql',
+      announcements: '076_announcement_auto_push.sql'
     }),
 
     routes: Object.freeze([
@@ -132,6 +136,7 @@
       { id: 'galleries', label: 'Galleries', icon: 'fa-images', group: 'content' },
       { id: 'books', label: 'PDF Books', icon: 'fa-books', group: 'content' },
       { id: 'games', label: 'Game Datasets', icon: 'fa-gamepad', group: 'content' },
+      { id: 'announcements', label: 'Announcements', icon: 'fa-bullhorn', group: 'content' },
       { id: 'submissions', label: 'Submit Blogs', icon: 'fa-file-pen', group: 'content' },
       { id: 'videos', label: 'Videos', icon: 'fa-video', group: 'content' },
       { id: 'music', label: 'Music', icon: 'fa-music', group: 'content' },

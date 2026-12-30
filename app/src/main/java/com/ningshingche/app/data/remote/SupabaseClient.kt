@@ -1576,7 +1576,7 @@ class SupabaseClient(
     suspend fun getStartupAnnouncement(): Result<StartupAnnouncement?> =
         withContext(Dispatchers.IO) {
             try {
-                val url = "${SupabaseConfig.restBaseUrl}/app_announcements?select=*&is_active=eq.true&order=priority.desc,created_at.desc&limit=5"
+                val url = "${SupabaseConfig.restBaseUrl}/app_announcements?select=*&is_active=eq.true&auto_popup=eq.true&order=priority.desc,created_at.desc&limit=5"
                 val request = createBaseRequestBuilder(url).get().build()
                 val response = httpClient.newCall(request).execute()
                 val body = response.body?.string().orEmpty()
@@ -1588,14 +1588,7 @@ class SupabaseClient(
                         list.add(StartupAnnouncement.fromJson(rows.getJSONObject(i)))
                     }
                     Result.success(list.firstOrNull { announcement ->
-                        val starts = announcement.startsAt.takeIf { it.isNotBlank() }?.let {
-                            runCatching { java.time.Instant.parse(it) }.getOrNull()
-                        }
-                        val ends = announcement.endsAt.takeIf { it.isNotBlank() }?.let {
-                            runCatching { java.time.Instant.parse(it) }.getOrNull()
-                        }
-                        (starts == null || !now.isBefore(starts)) &&
-                            (ends == null || !now.isAfter(ends))
+                        announcement.isLiveAt(now)
                     })
                 } else {
                     Result.failure(Exception("Supabase response: ${response.code} $body"))
@@ -1604,6 +1597,53 @@ class SupabaseClient(
                 Result.failure(e)
             }
         }
+
+    /**
+     * One live announcement by id, auto-popup switch aside — the push-tap
+     * path (076): the reader tapped the Android notification, so the
+     * announcement opens even when the dashboard set it to push-only.
+     * Same active-window rule as the startup fetch.
+     */
+    suspend fun getLiveAnnouncement(id: String): Result<StartupAnnouncement?> =
+        withContext(Dispatchers.IO) {
+            try {
+                val encoded = java.net.URLEncoder.encode(id.trim(), "UTF-8")
+                val url = "${SupabaseConfig.restBaseUrl}/app_announcements" +
+                    "?select=*&id=eq.$encoded&is_active=eq.true&limit=1"
+                val request = createBaseRequestBuilder(url).get().build()
+                val response = httpClient.newCall(request).execute()
+                val body = response.body?.string().orEmpty()
+                if (response.isSuccessful && body.isNotBlank()) {
+                    val rows = JSONArray(body)
+                    val now = java.time.Instant.now()
+                    var found: StartupAnnouncement? = null
+                    for (i in 0 until rows.length()) {
+                        val candidate = StartupAnnouncement.fromJson(rows.getJSONObject(i))
+                        if (candidate.isLiveAt(now)) {
+                            found = candidate
+                            break
+                        }
+                    }
+                    Result.success(found)
+                } else {
+                    Result.failure(Exception("Supabase response: ${response.code} $body"))
+                }
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
+
+    /** The starts_at/ends_at window check both announcement reads share. */
+    private fun StartupAnnouncement.isLiveAt(now: java.time.Instant): Boolean {
+        val starts = startsAt.takeIf { it.isNotBlank() }?.let {
+            runCatching { java.time.Instant.parse(it) }.getOrNull()
+        }
+        val ends = endsAt.takeIf { it.isNotBlank() }?.let {
+            runCatching { java.time.Instant.parse(it) }.getOrNull()
+        }
+        return (starts == null || !now.isBefore(starts)) &&
+            (ends == null || !now.isAfter(ends))
+    }
 
     // ==========================================
     // BLOGS CRUD

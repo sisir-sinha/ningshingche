@@ -2,4 +2,15 @@
     <!-- The launcher label, from the manifest. Every other string in the app is
          written in the Compose sources and translated through the language files. -->
     <string name="app_name">নিংশিং চে</string>
+
+    <!-- Long-press app-icon shortcuts (res/xml/shortcuts.xml), shown beside
+         the system App info / Uninstall / Share entries. -->
+    <string name="shortcut_music_title">মিউজিক</string>
+    <string name="shortcut_music_long">মিউজিক খুলুন</string>
+    <string name="shortcut_games_title">খেলা</string>
+    <string name="shortcut_games_long">খেলা খুলুন</string>
+    <string name="shortcut_forum_title">ফোরাম</string>
+    <string name="shortcut_forum_long">ফোরাম খুলুন</string>
+    <string name="shortcut_explore_title">এক্সপ্লোর</string>
+    <string name="shortcut_explore_long">এক্সপ্লোর খুলুন</string>
 </resources>

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static launcher shortcuts: shown on long-press of the app icon beside
+     the system App info / Uninstall / Share entries. Each carries the
+     nsc_route extra LaunchRoute already reads for notification taps, so the
+     reader lands on that section (after splash/first-run, as with a push). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <shortcut
+        android:shortcutId="music"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_music"
+        android:shortcutShortLabel="@string/shortcut_music_title"
+        android:shortcutLongLabel="@string/shortcut_music_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.ningshingche.app"
+            android:targetClass="com.ningshingche.app.MainActivity">
+            <extra android:name="nsc_route" android:value="music" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="games"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_games"
+        android:shortcutShortLabel="@string/shortcut_games_title"
+        android:shortcutLongLabel="@string/shortcut_games_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.ningshingche.app"
+            android:targetClass="com.ningshingche.app.MainActivity">
+            <extra android:name="nsc_route" android:value="games" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="forum"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_forum"
+        android:shortcutShortLabel="@string/shortcut_forum_title"
+        android:shortcutLongLabel="@string/shortcut_forum_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.ningshingche.app"
+            android:targetClass="com.ningshingche.app.MainActivity">
+            <extra android:name="nsc_route" android:value="forum" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="explore"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_explore"
+        android:shortcutShortLabel="@string/shortcut_explore_title"
+        android:shortcutLongLabel="@string/shortcut_explore_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.ningshingche.app"
+            android:targetClass="com.ningshingche.app.MainActivity">
+            <extra android:name="nsc_route" android:value="explore" />
+        </intent>
+    </shortcut>
+
+</shortcuts>

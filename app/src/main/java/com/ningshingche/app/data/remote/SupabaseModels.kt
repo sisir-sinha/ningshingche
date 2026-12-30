@@ -672,6 +672,8 @@ data class StartupAnnouncement(
     val priority: Int = 0,
     val startsAt: String = "",
     val endsAt: String = "",
+    /** Migration 076: the dashboard's auto-popup switch (default on). */
+    val autoPopup: Boolean = true,
     val updatedAt: String = ""
 ) {
     companion object {
@@ -689,6 +691,7 @@ data class StartupAnnouncement(
                 priority = json.optInt("priority", 0),
                 startsAt = json.optString("starts_at", ""),
                 endsAt = json.optString("ends_at", ""),
+                autoPopup = json.optBoolean("auto_popup", true),
                 updatedAt = json.optString("updated_at", "")
             )
         }

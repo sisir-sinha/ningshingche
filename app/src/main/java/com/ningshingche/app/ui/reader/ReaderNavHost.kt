@@ -231,6 +231,14 @@ object ReaderRoute {
     fun pdfViewer(pdfId: String) = "pdf_viewer/${encode(pdfId)}"
     fun explore(tab: ExploreTab) = "explore?tab=${tab.key}"
     fun issue(year: Int) = "issue/$year"
+    /**
+     * Not a destination: the announcement-push tap signal (076), consumed
+     * by the launch-route effect below and never navigated to. The id is
+     * a uuid, so it rides unescaped like a user id.
+     */
+    const val AnnouncementPopupPrefix = "announcement_popup/"
+    fun announcementPopup(id: String) = "$AnnouncementPopupPrefix${id.trim()}"
+
     fun musicGenre(name: String) = "music_genre/${encode(name)}"
     fun musicArtist(name: String) = "music_artist/${encode(name)}"
     fun musicAlbum(name: String) = "music_album/${encode(name)}"
@@ -499,6 +507,20 @@ fun EditorialReaderApp(
         val blocked = currentRoute == ReaderRoute.Splash ||
             currentRoute == ReaderRoute.FirstRun
         if (blocked) return@LaunchedEffect
+        if (route.startsWith(ReaderRoute.AnnouncementPopupPrefix)) {
+            // Announcement push tap (076): fetch that row and pop it up
+            // over wherever the reader is, auto-popup switch aside. The
+            // shown-key write keeps the cold-start check from repeating it.
+            onPendingRouteConsumed()
+            val announcementId = route.removePrefix(ReaderRoute.AnnouncementPopupPrefix)
+            app.supabaseClient.getLiveAnnouncement(announcementId).getOrNull()?.let { announcement ->
+                val shownKey = "${java.time.LocalDate.now()}|${announcement.id}|${announcement.updatedAt}"
+                context.getSharedPreferences("startup_announcements", Context.MODE_PRIVATE)
+                    .edit().putString("shown_key", shownKey).apply()
+                startupAnnouncement = announcement
+            }
+            return@LaunchedEffect
+        }
         navController.navigate(route)
         onPendingRouteConsumed()
     }

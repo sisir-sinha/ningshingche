@@ -106,7 +106,8 @@ test('031 is the file that added the Forum key', () => {
   assert.ok(allow.keys.includes('registered-users'),
     '014\'s copy of the function had dropped the key 008 added; the newest copy carries it again');
   assert.ok(allow.keys.includes('games'), 'and it names the game datasets (075)');
-  assert.equal(allow.file, '075_games_datasets.sql', 'the newest copy is 075\'s');
+  assert.ok(allow.keys.includes('announcements'), 'and it names announcements (076)');
+  assert.equal(allow.file, '076_announcement_auto_push.sql', 'the newest copy is 076\'s');
   events: {
     const previous = fs.readFileSync(path.join(MIGRATIONS, '014_music_tracks.sql'), 'utf8');
     const body = previous.slice(previous.indexOf('function public.dashboard_valid_permissions()'));

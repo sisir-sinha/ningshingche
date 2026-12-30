@@ -267,6 +267,7 @@ class ContentUpdateNotifier(
         NotificationKind.MESSAGE -> prefs.notificationOther || prefs.notificationSystem
         NotificationKind.DISCUSSION -> prefs.notificationsEnabled
         NotificationKind.COMMENT -> prefs.notificationsEnabled
+        NotificationKind.ANNOUNCEMENT -> prefs.notificationSystem
     }
 
     private fun settingsHash(feed: HomeFeed): String {

@@ -13,14 +13,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -77,7 +85,7 @@ fun StartupAnnouncementModal(
             modifier = Modifier
                 .fillMaxWidth(if (html.isNotBlank()) 0.94f else 1f)
                 .testTag("startup_announcement_modal"),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surface
             )
@@ -86,6 +94,7 @@ fun StartupAnnouncementModal(
                 Column(modifier = Modifier.fillMaxWidth()) {
                     // The pushed page itself: it sizes to its content up to
                     // the cap, then scrolls inside the modal.
+                    Box(Modifier.fillMaxWidth()) {
                     AndroidView(
                         factory = { context ->
                             WebView(context).apply {
@@ -111,6 +120,25 @@ fun StartupAnnouncementModal(
                             .fillMaxWidth()
                             .heightIn(max = 520.dp)
                     )
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(10.dp)
+                            .size(34.dp)
+                            .background(
+                                MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                                CircleShape
+                            )
+                    ) {
+                        Icon(
+                            Icons.Default.Close,
+                            contentDescription = t("বন্ধ করুন"),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.size(17.dp)
+                        )
+                    }
+                    }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -150,33 +178,142 @@ fun StartupAnnouncementModal(
                                 autoplay = false,
                                 modifier = Modifier.fillMaxSize()
                             )
+                            IconButton(
+                                onClick = onDismiss,
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(10.dp)
+                                    .size(34.dp)
+                                    .background(Color.Black.copy(alpha = 0.45f), CircleShape)
+                            ) {
+                                Icon(
+                                    Icons.Default.Close,
+                                    contentDescription = t("বন্ধ করুন"),
+                                    tint = Color.White,
+                                    modifier = Modifier.size(17.dp)
+                                )
+                            }
                         }
                     } else if (announcement.imageUrl.isNotBlank()) {
-                        EditorialImage(
-                            url = announcement.imageUrl,
-                            contentDescription = announcement.title,
+                        Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(190.dp),
-                            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
-                        )
+                                .height(210.dp)
+                        ) {
+                            EditorialImage(
+                                url = announcement.imageUrl,
+                                contentDescription = announcement.title,
+                                modifier = Modifier.fillMaxSize(),
+                                shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+                            )
+                            Box(
+                                Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.verticalGradient(
+                                            listOf(
+                                                Color.Transparent,
+                                                Color.Black.copy(alpha = 0.32f)
+                                            )
+                                        )
+                                    )
+                            )
+                            Box(
+                                Modifier
+                                    .align(Alignment.BottomStart)
+                                    .padding(14.dp)
+                                    .background(
+                                        Color.Black.copy(alpha = 0.38f),
+                                        RoundedCornerShape(50)
+                                    )
+                                    .padding(horizontal = 11.dp, vertical = 5.dp)
+                            ) {
+                                Text(
+                                    text = kindLabel,
+                                    fontFamily = Kalpurush,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = textSize(11.5),
+                                    lineHeight = leading(11.5),
+                                    color = Color.White
+                                )
+                            }
+                            IconButton(
+                                onClick = onDismiss,
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(10.dp)
+                                    .size(34.dp)
+                                    .background(Color.Black.copy(alpha = 0.35f), CircleShape)
+                            ) {
+                                Icon(
+                                    Icons.Default.Close,
+                                    contentDescription = t("বন্ধ করুন"),
+                                    tint = Color.White,
+                                    modifier = Modifier.size(17.dp)
+                                )
+                            }
+                        }
                     } else {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(96.dp)
+                                .height(112.dp)
                                 .background(
-                                    Brush.horizontalGradient(
+                                    Brush.linearGradient(
                                         listOf(BrandGold, BrandGoldLight)
                                     )
                                 ),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                text = emoji,
-                                fontSize = textSize(38),
-                                lineHeight = leading(38)
+                            // Decorative translucent circles, clipped by the header.
+                            Box(
+                                Modifier
+                                    .align(Alignment.TopStart)
+                                    .offset((-30).dp, (-34).dp)
+                                    .size(118.dp)
+                                    .background(Color.White.copy(alpha = 0.14f), CircleShape)
                             )
+                            Box(
+                                Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .offset(26.dp, 34.dp)
+                                    .size(126.dp)
+                                    .background(Color.White.copy(alpha = 0.10f), CircleShape)
+                            )
+                            Box(
+                                Modifier
+                                    .align(Alignment.BottomStart)
+                                    .offset(56.dp, 36.dp)
+                                    .size(54.dp)
+                                    .background(Color.White.copy(alpha = 0.12f), CircleShape)
+                            )
+                            Box(
+                                Modifier
+                                    .size(64.dp)
+                                    .background(Color.White.copy(alpha = 0.24f), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = emoji,
+                                    fontSize = textSize(30),
+                                    lineHeight = leading(30)
+                                )
+                            }
+                            IconButton(
+                                onClick = onDismiss,
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(10.dp)
+                                    .size(34.dp)
+                                    .background(Color.White.copy(alpha = 0.28f), CircleShape)
+                            ) {
+                                Icon(
+                                    Icons.Default.Close,
+                                    contentDescription = t("বন্ধ করুন"),
+                                    tint = Color.White,
+                                    modifier = Modifier.size(17.dp)
+                                )
+                            }
                         }
                     }
 
@@ -191,14 +328,23 @@ fun StartupAnnouncementModal(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
-                            text = kindLabel,
-                            fontFamily = Kalpurush,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = textSize(11.5),
-                            lineHeight = leading(11.5),
-                            color = BrandGold
-                        )
+                        Box(
+                            Modifier
+                                .background(
+                                    BrandGold.copy(alpha = 0.16f),
+                                    RoundedCornerShape(50)
+                                )
+                                .padding(horizontal = 12.dp, vertical = 5.dp)
+                        ) {
+                            Text(
+                                text = kindLabel,
+                                fontFamily = Kalpurush,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = textSize(11.5),
+                                lineHeight = leading(11.5),
+                                color = BrandGold
+                            )
+                        }
                         Text(
                             text = announcement.title,
                             fontFamily = Kalpurush,
@@ -208,6 +354,28 @@ fun StartupAnnouncementModal(
                             color = MaterialTheme.colorScheme.onSurface,
                             textAlign = TextAlign.Center
                         )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Box(
+                                Modifier
+                                    .height(1.dp)
+                                    .width(26.dp)
+                                    .background(BrandGold.copy(alpha = 0.45f))
+                            )
+                            Box(
+                                Modifier
+                                    .size(5.dp)
+                                    .background(BrandGold, CircleShape)
+                            )
+                            Box(
+                                Modifier
+                                    .height(1.dp)
+                                    .width(26.dp)
+                                    .background(BrandGold.copy(alpha = 0.45f))
+                            )
+                        }
                         if (announcement.body.isNotBlank()) {
                             Text(
                                 text = announcement.body,
@@ -223,23 +391,24 @@ fun StartupAnnouncementModal(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
                         horizontalArrangement = Arrangement.End,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        TextButton(onClick = onDismiss) {
-                            Text(
-                                text = t("বন্ধ করুন"),
-                                fontFamily = Kalpurush,
-                                fontSize = textSize(14),
-                                lineHeight = leading(14)
-                            )
-                        }
                         if (announcement.actionLabel.isNotBlank() &&
                             announcement.actionUrl.isNotBlank()
                         ) {
+                            TextButton(onClick = onDismiss) {
+                                Text(
+                                    text = t("বন্ধ করুন"),
+                                    fontFamily = Kalpurush,
+                                    fontSize = textSize(14),
+                                    lineHeight = leading(14)
+                                )
+                            }
                             Button(
                                 onClick = { onAction(announcement.actionUrl) },
+                                shape = RoundedCornerShape(50),
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = BrandGold,
                                     contentColor = Color.White
@@ -247,6 +416,24 @@ fun StartupAnnouncementModal(
                             ) {
                                 Text(
                                     text = announcement.actionLabel,
+                                    fontFamily = Kalpurush,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = textSize(14),
+                                    lineHeight = leading(14)
+                                )
+                            }
+                        } else {
+                            Button(
+                                onClick = onDismiss,
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(50),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = BrandGold,
+                                    contentColor = Color.White
+                                )
+                            ) {
+                                Text(
+                                    text = t("বন্ধ করুন"),
                                     fontFamily = Kalpurush,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = textSize(14),

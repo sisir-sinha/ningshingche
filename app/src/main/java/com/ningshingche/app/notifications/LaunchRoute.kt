@@ -41,6 +41,11 @@ fun routeFromLaunchIntent(intent: Intent?): String? {
         AppNotificationManager.ROUTE_SETTINGS -> return ReaderRoute.Settings
         AppNotificationManager.ROUTE_VIDEOS -> return ReaderRoute.Videos
         AppNotificationManager.ROUTE_MUSIC -> return ReaderRoute.Music
+        AppNotificationManager.ROUTE_GAMES -> return ReaderRoute.Games
+        AppNotificationManager.ROUTE_FORUM_HOME -> return ReaderRoute.Forum
+        AppNotificationManager.ROUTE_EXPLORE -> return ReaderRoute.Explore
+        AppNotificationManager.ROUTE_ANNOUNCEMENT ->
+            if (target.isNotBlank()) return ReaderRoute.announcementPopup(target)
         AppNotificationManager.ROUTE_HOME -> return ReaderRoute.Home
     }
     val data = intent.data ?: return null
