@@ -163,6 +163,7 @@ import com.ningshingche.app.ui.components.AttachmentViewer
 import com.ningshingche.app.ui.components.ContentReportDialog
 import com.ningshingche.app.ui.components.ContentSafetyRow
 import com.ningshingche.app.ui.components.TermsConsentDialog
+import com.ningshingche.app.ui.components.WaitingApprovalDialog
 import com.ningshingche.app.ui.components.HtmlContentEditor
 import com.ningshingche.app.ui.components.HtmlEditorController
 import com.ningshingche.app.ui.components.PortalAsyncImage
@@ -2964,6 +2965,7 @@ fun NewDiscussionScreen(
     var posting by remember { mutableStateOf(false) }
     var postError by remember { mutableStateOf<String?>(null) }
     var postNotice by remember { mutableStateOf<String?>(null) }
+    var showWaitingApproval by remember { mutableStateOf(false) }
     val currentConsentKey by rememberUpdatedState(consentKey)
     var termsOk by remember(termsAccepted, consentKey) { mutableStateOf(termsAccepted) }
     var termsPrompt by remember(consentKey) { mutableStateOf(false) }
@@ -3248,6 +3250,7 @@ fun NewDiscussionScreen(
                                     draftStore.clearComposer()
                                     if (created.discussion.status == "Draft") {
                                         postNotice = tNow("আলোচনা জমা হয়েছে। প্রশাসকের অনুমোদনের পর এটি প্রকাশ পাবে।")
+                                        showWaitingApproval = true
                                     } else {
                                         onPosted(created)
                                     }
@@ -3333,6 +3336,15 @@ fun NewDiscussionScreen(
                 }
             },
             onDismiss = { termsPrompt = false }
+        )
+    }
+    if (showWaitingApproval) {
+        WaitingApprovalDialog(
+            message = postNotice ?: tNow("আলোচনা জমা হয়েছে। প্রশাসকের অনুমোদনের পর এটি প্রকাশ পাবে।"),
+            onDismiss = {
+                showWaitingApproval = false
+                onBackClick()
+            }
         )
     }
 }

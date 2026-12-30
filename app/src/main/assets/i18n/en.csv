@@ -126,6 +126,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 অ্যাকাউন্ট মুছুন,Delete account
 অ্যাকাউন্ট মুছে ফেলুন?,Delete your account?
 অ্যাডমিন,Admin
+অ্যাডমিন অনুমোদনের অপেক্ষায়,Waiting for admin approval
 অ্যাডমিন নতুন বার্তা পাঠালে,When an admin sends a new message
 অ্যাডমিন বার্তা,Admin message
 অ্যাডমিনকে প্রশ্ন বা অনুরোধ পাঠান। উত্তর এখানে দেখাবে।,Send the admin a question or a request. The answer appears here.
@@ -830,6 +831,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 বই খুঁজুন...,Search books...
 বই জমা যায়নি ({1}),The book could not be submitted ({1}).
 বই জমা যায়নি।,The book could not be submitted.
+বই জমা হয়েছে। অ্যাডমিন অনুমোদনের পর এটি প্রকাশিত হবে।,Book submitted. It will be published after admin approval.
 বই জমার ব্যবস্থা এখনো চালু হয়নি।,Book submissions are not available yet.
 বই দৃশ্য  ·  সোয়াইপ করে পাতা উল্টান,Book view  ·  swipe to turn the page
 বই পর্যালোচনার পর প্রকাশিত হবে। ফাইলটি তৃতীয় পক্ষের সার্ভারে থাকবে; লিংক জানা থাকলে অন্যরাও খুলতে পারে।,The book will be published after review. The file is on a third-party server; anyone with its link may open it.

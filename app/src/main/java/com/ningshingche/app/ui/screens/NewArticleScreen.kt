@@ -55,6 +55,7 @@ import coil.compose.AsyncImage
 import com.ningshingche.app.data.preferences.ArticleDraftStore
 import com.ningshingche.app.ui.components.HtmlContentEditor
 import com.ningshingche.app.ui.components.TermsConsentDialog
+import com.ningshingche.app.ui.components.WaitingApprovalDialog
 import com.ningshingche.app.ui.theme.Kalpurush
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
@@ -85,6 +86,7 @@ fun NewArticleScreen(
     val termsState by viewModel.termsAcceptance.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var showTerms by remember { mutableStateOf(false) }
+    var waitingApprovalMessage by remember { mutableStateOf<String?>(null) }
     var title by remember { mutableStateOf(draftStore.title()) }
     var content by remember { mutableStateOf(draftStore.content()) }
     var editorHeight by remember { mutableIntStateOf(draftStore.editorHeight()) }
@@ -109,11 +111,11 @@ fun NewArticleScreen(
             thumbnail = null
             editorHeight = 280
             draftStore.clear()
-            // The message is spent and the screen is about to leave; the
-            // confirmation is repeated by the dashboard this lands on, so
-            // nothing is lost by not holding the reader here for a snackbar.
+            // The waiting-for-approval modal confirms first; dismissing
+            // it moves on to the dashboard content tab, where the pending
+            // article waits.
             viewModel.clearMessage()
-            onSubmitted()
+            waitingApprovalMessage = text
             return@LaunchedEffect
         }
         snackbarHostState.showSnackbar(text)
@@ -243,6 +245,16 @@ fun NewArticleScreen(
                 }
             },
             onDismiss = { showTerms = false }
+        )
+    }
+
+    waitingApprovalMessage?.let { message ->
+        WaitingApprovalDialog(
+            message = message,
+            onDismiss = {
+                waitingApprovalMessage = null
+                onSubmitted()
+            }
         )
     }
 }

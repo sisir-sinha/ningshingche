@@ -35,6 +35,7 @@ import com.ningshingche.app.data.remote.BookPdfUploader
 import com.ningshingche.app.data.remote.ImgBbUploader
 import com.ningshingche.app.data.remote.SatoruUploadClient
 import com.ningshingche.app.ui.components.TermsConsentDialog
+import com.ningshingche.app.ui.components.WaitingApprovalDialog
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.i18n.tNow
 import com.ningshingche.app.ui.theme.Kalpurush
@@ -72,6 +73,7 @@ fun NewBookScreen(viewModel: ReaderWorkspaceViewModel, onBackClick: () -> Unit, 
     var sending by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var showTerms by remember(user?.id) { mutableStateOf(false) }
+    var waitingApproval by remember { mutableStateOf(false) }
     var termsError by remember(user?.id) { mutableStateOf<String?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { pdf = it }
     val coverPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { cover = it }
@@ -125,7 +127,9 @@ fun NewBookScreen(viewModel: ReaderWorkspaceViewModel, onBackClick: () -> Unit, 
                     .put("p_description", description.trim()).put("p_link", file.publicUrl)
                     .put("p_image", coverUrl)
                 viewModel.submitReaderBook(payload).getOrThrow()
-                if (consentOwner == uid) onSubmitted()
+                // The waiting-for-approval modal confirms first; dismissing
+                // it moves on to the dashboard, where the pending book waits.
+                if (consentOwner == uid) waitingApproval = true
             } catch (e: kotlinx.coroutines.CancellationException) { throw e }
             catch (e: Exception) { error = e.message ?: tNow("বই জমা যায়নি।") }
             finally { sending = false }
@@ -236,4 +240,13 @@ fun NewBookScreen(viewModel: ReaderWorkspaceViewModel, onBackClick: () -> Unit, 
                 }
             }
         }, onDismiss = { showTerms = false })
+    if (waitingApproval) {
+        WaitingApprovalDialog(
+            message = t("বই জমা হয়েছে। অ্যাডমিন অনুমোদনের পর এটি প্রকাশিত হবে।"),
+            onDismiss = {
+                waitingApproval = false
+                onSubmitted()
+            }
+        )
+    }
 }

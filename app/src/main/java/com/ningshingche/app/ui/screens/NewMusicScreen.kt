@@ -66,6 +66,7 @@ import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.components.GenreCombobox
 import com.ningshingche.app.ui.components.TermsConsentDialog
+import com.ningshingche.app.ui.components.WaitingApprovalDialog
 import com.ningshingche.app.ui.theme.Kalpurush
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
@@ -91,6 +92,7 @@ fun NewMusicScreen(
     val scope = rememberCoroutineScope()
     val currentConsentKey by rememberUpdatedState(user?.id)
     var showTerms by remember(user?.id) { mutableStateOf(false) }
+    var waitingApprovalMessage by remember { mutableStateOf<String?>(null) }
     var title by remember { mutableStateOf("") }
     var artist by remember { mutableStateOf("") }
     var album by remember { mutableStateOf("") }
@@ -121,10 +123,10 @@ fun NewMusicScreen(
             cover = null
             artistPic = null
             albumPic = null
-            // Straight to the content tab: the dashboard repeats the
-            // confirmation, so the reader does not stay here for a snackbar.
+            // The waiting-for-approval modal confirms first; dismissing
+            // it moves on to the content tab, where the pending song waits.
             viewModel.clearMessage()
-            onSubmitted()
+            waitingApprovalMessage = text
             return@LaunchedEffect
         }
         snackbarHostState.showSnackbar(text)
@@ -305,6 +307,15 @@ fun NewMusicScreen(
                 }
             },
             onDismiss = { showTerms = false }
+        )
+    }
+    waitingApprovalMessage?.let { message ->
+        WaitingApprovalDialog(
+            message = message,
+            onDismiss = {
+                waitingApprovalMessage = null
+                onSubmitted()
+            }
         )
     }
 }

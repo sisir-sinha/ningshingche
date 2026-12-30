@@ -304,8 +304,9 @@ test('a successful submission forwards to the content tab', async (t) => {
     ]) {
       const fn = bodyOf(source, screen);
       const success = between(fn, `text.startsWith("${word}")`, 'return@LaunchedEffect');
-      has(success, 'viewModel.clearMessage()\n            onSubmitted()',
-        `${screen}: the message is spent, then the screen says where it goes`);
+      has(success, 'viewModel.clearMessage()\n            waitingApprovalMessage = text',
+        `${screen}: the message is spent, then the waiting-approval modal holds it`);
+      has(fn, 'onSubmitted()', `${screen}: dismissing the modal still hands the success to the host`);
       has(signatureOf(source, screen), 'onSubmitted: () -> Unit',
         'the screen takes the decision as a parameter');
       assert.ok(!source.includes('navController'), 'and keeps no navigation of its own');
