@@ -703,6 +703,8 @@ class ReaderWorkspaceViewModel(
         genre: String,
         audioUri: Uri?,
         coverUri: Uri?,
+        artistImageUri: Uri? = null,
+        albumImageUri: Uri? = null,
         context: Context
     ) {
         val user = currentUser.value ?: return
@@ -730,15 +732,28 @@ class ReaderWorkspaceViewModel(
                 _message.value = it.message ?: tNow("অডিও আপলোড যায়নি।")
                 return@launch
             }
-            var coverUrl = ""
-            if (coverUri != null) {
-                val upload = ImgBbUploader.uploadFromUri(context, coverUri, "music_${System.currentTimeMillis()}")
-                val image = upload.getOrElse {
-                    _isSaving.value = false
-                    _message.value = it.message ?: tNow("ছবি আপলোড যায়নি।")
-                    return@launch
-                }
-                coverUrl = image.displayUrl.ifBlank { image.url }
+            // Cover, artist picture and album picture ride the same image
+            // host; any one failing stops the submit with its own message.
+            suspend fun uploadOptionalImage(uri: Uri?, prefix: String): String {
+                if (uri == null) return ""
+                val image = ImgBbUploader
+                    .uploadFromUri(context, uri, "${prefix}_${System.currentTimeMillis()}")
+                    .getOrElse { throw it }
+                return image.displayUrl.ifBlank { image.url }
+            }
+            val coverUrl: String
+            val artistImageUrl: String
+            val albumImageUrl: String
+            try {
+                coverUrl = uploadOptionalImage(coverUri, "music")
+                artistImageUrl = uploadOptionalImage(artistImageUri, "music_artist")
+                albumImageUrl = uploadOptionalImage(albumImageUri, "music_album")
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _isSaving.value = false
+                _message.value = e.message ?: tNow("ছবি আপলোড যায়নি।")
+                return@launch
             }
             val durationSec = runCatching {
                 val retriever = android.media.MediaMetadataRetriever()
@@ -754,6 +769,8 @@ class ReaderWorkspaceViewModel(
                 genre = genre.trim(),
                 audioUrl = audio.publicUrl,
                 thumbnailUrl = coverUrl,
+                artistImageUrl = artistImageUrl,
+                albumImageUrl = albumImageUrl,
                 userId = user.id,
                 storagePath = audio.storagePath,
                 durationSeconds = durationSec,
@@ -775,6 +792,10 @@ class ReaderWorkspaceViewModel(
             _isSaving.value = false
         }
     }
+
+    /** Every book category the backend knows, for the Add Book dropdown. */
+    suspend fun pdfBookCategories(): Result<List<String>> =
+        supabaseClient.getPdfBookCategories()
 
     suspend fun bookSubmissionReady(): Result<Unit> {
         val user = currentUser.value ?: return Result.failure(ReaderSessionRequiredException())

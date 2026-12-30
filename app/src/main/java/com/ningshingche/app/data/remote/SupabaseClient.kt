@@ -7,6 +7,8 @@ import com.ningshingche.app.data.auth.EmailAuthRules
 import com.ningshingche.app.data.auth.GoogleAuthException
 import com.ningshingche.app.data.portal.ViewDay
 import com.ningshingche.app.data.portal.ViewTotals
+import com.ningshingche.app.games.ManipuriQuestion
+import com.ningshingche.app.games.WordEntry
 import com.ningshingche.app.data.auth.GoogleAuthMapper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +25,7 @@ import okhttp3.Response
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
+import java.text.Normalizer
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
@@ -1111,6 +1114,104 @@ class SupabaseClient(
             }
         }
 
+    /** One public REST read as a JSON array; the shared spine of the small reads below. */
+    private suspend fun fetchPublicArray(url: String): Result<JSONArray> =
+        withContext(Dispatchers.IO) {
+            try {
+                val request = createBaseRequestBuilder(url).get().build()
+                val response = httpClient.newCall(request).execute()
+                val body = response.body?.string().orEmpty()
+                if (!response.isSuccessful) {
+                    return@withContext Result.failure(Exception("HTTP ${response.code}"))
+                }
+                Result.success(JSONArray(body.ifBlank { "[]" }))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Result.failure(e)
+            }
+        }
+
+    /**
+     * Every book category the backend knows (the distinct `category`
+     * values on pdf_books), for the Add Book dropdown. Bengali spellings
+     * written two ways (য় as one code point or য + nukta) read as one
+     * category, so values are NFC-normalised before de-duplication.
+     */
+    suspend fun getPdfBookCategories(): Result<List<String>> {
+        val array = fetchPublicArray(
+            "${SupabaseConfig.restBaseUrl}/pdf_books?select=category&order=category.asc&limit=1000"
+        ).getOrElse { return Result.failure(it) }
+        val seen = LinkedHashSet<String>()
+        for (i in 0 until array.length()) {
+            val raw = array.getJSONObject(i).optString("category", "").trim()
+            if (raw.isEmpty()) continue
+            seen += Normalizer.normalize(raw, Normalizer.Form.NFC)
+        }
+        return Result.success(seen.sorted())
+    }
+
+    /**
+     * The live Word Tangle bank (075): active rows only, validated with
+     * exactly the rules the shipped CSV parser applies, so a row the
+     * dashboard saved badly is skipped rather than dealt.
+     */
+    suspend fun getWordTangleWords(): Result<List<WordEntry>> {
+        val array = fetchPublicArray(
+            "${SupabaseConfig.restBaseUrl}/word_tangle_words" +
+                "?select=id,word,hint,category,level&is_active=eq.true&order=id.asc&limit=2000"
+        ).getOrElse { return Result.failure(it) }
+        val out = ArrayList<WordEntry>()
+        val usedIds = HashSet<Int>()
+        for (i in 0 until array.length()) {
+            val row = array.getJSONObject(i)
+            val id = row.optInt("id", Int.MIN_VALUE)
+            val level = row.optInt("level", 0)
+            val word = row.optString("word", "").trim()
+            val hint = row.optString("hint", "").trim()
+            val category = row.optString("category", "").trim()
+            if (level !in 1..3 || word.isEmpty() || hint.isEmpty() || category.isEmpty()) continue
+            if (' ' in word || !usedIds.add(id)) continue
+            out += WordEntry(id = id, word = word, hint = hint, category = category, level = level)
+        }
+        return Result.success(out)
+    }
+
+    /** The live Manipuri Quiz bank (075); same contract as [getWordTangleWords]. */
+    suspend fun getManipuriQuizQuestions(): Result<List<ManipuriQuestion>> {
+        val array = fetchPublicArray(
+            "${SupabaseConfig.restBaseUrl}/manipuri_quiz_questions" +
+                "?select=id,category,question,options,answer_index,source,difficulty" +
+                "&is_active=eq.true&order=id.asc&limit=2000"
+        ).getOrElse { return Result.failure(it) }
+        val out = ArrayList<ManipuriQuestion>()
+        val usedIds = HashSet<Int>()
+        for (i in 0 until array.length()) {
+            val row = array.getJSONObject(i)
+            val id = row.optInt("id", Int.MIN_VALUE)
+            val answer = row.optInt("answer_index", -1)
+            val difficulty = row.optInt("difficulty", 0)
+            val category = row.optString("category", "").trim()
+            val question = row.optString("question", "").trim()
+            val rawOptions = row.optJSONArray("options") ?: continue
+            if (rawOptions.length() != 4) continue
+            val options = (0 until 4).map { rawOptions.optString(it, "").trim() }
+            if (difficulty !in 1..3 || answer !in 0..3) continue
+            if (category.isEmpty() || question.isEmpty()) continue
+            if (options.any { it.isEmpty() } || options.distinct().size != options.size) continue
+            if (!usedIds.add(id)) continue
+            out += ManipuriQuestion(
+                id = id,
+                category = category,
+                question = question,
+                options = options,
+                answerIndex = answer,
+                difficulty = difficulty
+            )
+        }
+        return Result.success(out)
+    }
+
     /** Follow a reader or an editorial author (063). Already-following is success. */
     suspend fun followTarget(targetType: String, targetId: String): Result<Boolean> =
         withContext(Dispatchers.IO) {
@@ -1794,6 +1895,8 @@ class SupabaseClient(
         genre: String,
         audioUrl: String,
         thumbnailUrl: String,
+        artistImageUrl: String = "",
+        albumImageUrl: String = "",
         userId: String,
         storagePath: String = "",
         durationSeconds: Int = 0,
@@ -1810,6 +1913,8 @@ class SupabaseClient(
                 album = album.trim(),
                 genre = genre.trim(),
                 thumbnailUrl = thumbnailUrl,
+                artistImage = artistImageUrl.trim(),
+                albumImage = albumImageUrl.trim(),
                 audioUrl = audioUrl.trim(),
                 status = "Pending"
             )
@@ -1821,6 +1926,8 @@ class SupabaseClient(
                 put("album", record.album)
                 put("genre", record.genre)
                 put("thumbnail_url", record.thumbnailUrl)
+                put("artist_image", record.artistImage)
+                put("album_image", record.albumImage)
                 put("audio_url", record.audioUrl)
                 put("user_id", ownerId)
                 put("file_provider", if (storagePath.isNotBlank()) "supabase-storage" else "url")

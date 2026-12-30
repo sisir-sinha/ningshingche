@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,23 +13,33 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil.compose.AsyncImage
 import com.ningshingche.app.data.remote.BookPdfUploader
+import com.ningshingche.app.data.remote.ImgBbUploader
 import com.ningshingche.app.data.remote.SatoruUploadClient
 import com.ningshingche.app.ui.components.TermsConsentDialog
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.i18n.tNow
 import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.leading
+import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.viewmodel.ReaderWorkspaceViewModel
 import com.ningshingche.app.ui.viewmodel.TermsAcceptanceState
 import kotlinx.coroutines.launch
@@ -51,6 +62,11 @@ fun NewBookScreen(viewModel: ReaderWorkspaceViewModel, onBackClick: () -> Unit, 
     var pages by remember { mutableStateOf("") }
     var description by remember { mutableStateOf("") }
     var pdf by remember { mutableStateOf<Uri?>(null) }
+    var cover by remember { mutableStateOf<Uri?>(null) }
+    var uploadedCover by remember(cover, user?.id) { mutableStateOf<String?>(null) }
+    var categories by remember { mutableStateOf<List<String>>(emptyList()) }
+    var categoriesLoaded by remember { mutableStateOf(false) }
+    var categoryMenuOpen by remember { mutableStateOf(false) }
     var uploaded by remember(pdf, user?.id) { mutableStateOf<SatoruUploadClient.UploadedFile?>(null) }
     var requestId by remember(pdf, user?.id) { mutableStateOf(UUID.randomUUID().toString()) }
     var sending by remember { mutableStateOf(false) }
@@ -58,13 +74,21 @@ fun NewBookScreen(viewModel: ReaderWorkspaceViewModel, onBackClick: () -> Unit, 
     var showTerms by remember(user?.id) { mutableStateOf(false) }
     var termsError by remember(user?.id) { mutableStateOf<String?>(null) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { pdf = it }
+    val coverPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { cover = it }
     LaunchedEffect(user?.id) { if (user != null) viewModel.refreshTermsAcceptance() }
+    // The category list is the backend's own (distinct pdf_books values):
+    // the dropdown only ever offers what the library already shelves.
+    LaunchedEffect(Unit) {
+        viewModel.pdfBookCategories().onSuccess { categories = it }
+        categoriesLoaded = true
+    }
 
     fun submit() {
         val chosen = pdf
         val uid = user?.id
         if (uid == null || user?.isProfileComplete != true) { error = tNow("প্রোফাইল সম্পূর্ণ করুন।"); return }
         if (title.isBlank() || chosen == null) { error = tNow("শিরোনাম ও PDF ফাইল নির্বাচন করুন।"); return }
+        if (categoriesLoaded && categories.isNotEmpty() && category.isBlank()) { error = tNow("বিভাগ নির্বাচন করুন।"); return }
         if (title.trim().length > 250 || author.trim().length > 250 || edition.trim().length > 200 ||
             category.trim().length > 200 || description.trim().length > 10_000) {
             error = tNow("তথ্যের দৈর্ঘ্য অনুমোদিত সীমার বেশি।"); return
@@ -87,11 +111,19 @@ fun NewBookScreen(viewModel: ReaderWorkspaceViewModel, onBackClick: () -> Unit, 
                 if (consentOwner != uid) return@launch
                 val file = uploaded ?: BookPdfUploader.upload(context, chosen).getOrThrow().also { uploaded = it }
                 if (consentOwner != uid) return@launch
+                val coverUrl = uploadedCover ?: cover?.let { chosenCover ->
+                    ImgBbUploader.uploadFromUri(context, chosenCover, "book_${System.currentTimeMillis()}")
+                        .getOrThrow()
+                        .let { image -> image.displayUrl.ifBlank { image.url } }
+                        .also { uploadedCover = it }
+                } ?: ""
+                if (consentOwner != uid) return@launch
                 val payload = JSONObject().put("p_id", requestId).put("p_title", title.trim())
                     .put("p_author", author.trim()).put("p_edition", edition.trim())
                     .put("p_category", category.trim()).put("p_date", date.trim().takeIf { it.isNotBlank() } ?: JSONObject.NULL).put("p_pages", pageCount)
                     .put("p_size_mb", kotlin.math.round(file.sizeBytes / 1_048_576.0 * 100) / 100)
                     .put("p_description", description.trim()).put("p_link", file.publicUrl)
+                    .put("p_image", coverUrl)
                 viewModel.submitReaderBook(payload).getOrThrow()
                 if (consentOwner == uid) onSubmitted()
             } catch (e: kotlinx.coroutines.CancellationException) { throw e }
@@ -111,13 +143,75 @@ fun NewBookScreen(viewModel: ReaderWorkspaceViewModel, onBackClick: () -> Unit, 
                 OutlinedTextField(title, { title = it }, label = { Text(t("শিরোনাম")) }, enabled = !sending, modifier = Modifier.fillMaxWidth().testTag("book_title"))
                 OutlinedTextField(author, { author = it }, label = { Text(t("লেখক / সম্পাদক")) }, enabled = !sending, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(edition, { edition = it }, label = { Text(t("সংস্করণ")) }, enabled = !sending, modifier = Modifier.fillMaxWidth())
-                OutlinedTextField(category, { category = it }, label = { Text(t("বিভাগ")) }, enabled = !sending, modifier = Modifier.fillMaxWidth())
+                Box(Modifier.fillMaxWidth()) {
+                    OutlinedTextField(
+                        value = category,
+                        onValueChange = {},
+                        readOnly = true,
+                        label = { Text(t("বিভাগ")) },
+                        placeholder = {
+                            Text(
+                                if (categoriesLoaded && categories.isEmpty()) t("বিভাগ পাওয়া যায়নি") else t("বিভাগ বাছাই করুন"),
+                                fontFamily = Kalpurush
+                            )
+                        },
+                        enabled = !sending,
+                        trailingIcon = {
+                            IconButton(
+                                onClick = { if (categories.isNotEmpty()) categoryMenuOpen = true },
+                                enabled = !sending && categories.isNotEmpty()
+                            ) {
+                                Icon(Icons.Default.ArrowDropDown, contentDescription = t("বিভাগ বাছাই করুন"))
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth().testTag("book_category")
+                    )
+                    DropdownMenu(expanded = categoryMenuOpen, onDismissRequest = { categoryMenuOpen = false }) {
+                        categories.forEach { option ->
+                            DropdownMenuItem(
+                                text = { Text(option, fontFamily = Kalpurush) },
+                                onClick = { category = option; categoryMenuOpen = false }
+                            )
+                        }
+                    }
+                }
                 OutlinedTextField(date, { date = it }, label = { Text(t("প্রকাশের তারিখ (YYYY-MM-DD)")) }, enabled = !sending, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(pages, { pages = it }, label = { Text(t("পৃষ্ঠা সংখ্যা")) }, enabled = !sending, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(description, { description = it }, label = { Text(t("বিবরণ")) }, enabled = !sending, modifier = Modifier.fillMaxWidth())
                 OutlinedButton(onClick = { picker.launch("application/pdf") }, enabled = !sending, modifier = Modifier.fillMaxWidth().testTag("book_pdf_pick")) { Text(t("PDF ফাইল নির্বাচন করুন")) }
                 pdf?.let { Text(SatoruUploadClient.describe(context, it, "book.pdf").displayName, fontFamily = Kalpurush) }
-                Text(t("বই পর্যালোচনার পর প্রকাশিত হবে। ফাইলটি তৃতীয় পক্ষের সার্ভারে থাকবে; লিংক জানা থাকলে অন্যরাও খুলতে পারে।"), fontFamily = Kalpurush)
+                OutlinedButton(onClick = { coverPicker.launch("image/*") }, enabled = !sending, modifier = Modifier.fillMaxWidth().testTag("book_cover_pick")) {
+                    Text(if (cover == null) t("বইয়ের কভার ছবি নির্বাচন (ঐচ্ছিক)") else t("বইয়ের কভার ছবি বদলান"), fontFamily = Kalpurush)
+                }
+                cover?.let { uri ->
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(180.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                    ) {
+                        AsyncImage(
+                            model = uri,
+                            contentDescription = t("কভার ছবি"),
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        FilledTonalIconButton(
+                            onClick = { cover = null; uploadedCover = null },
+                            enabled = !sending,
+                            modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)
+                        ) {
+                            Icon(Icons.Default.Close, contentDescription = t("কভার ছবি সরান"))
+                        }
+                    }
+                }
+                Text(
+                    t("বই পর্যালোচনার পর প্রকাশিত হবে। ফাইলটি তৃতীয় পক্ষের সার্ভারে থাকবে; লিংক জানা থাকলে অন্যরাও খুলতে পারে।"),
+                    fontFamily = Kalpurush,
+                    fontSize = textSize(12),
+                    lineHeight = leading(12),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
                 error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontFamily = Kalpurush) }
                 Button(onClick = {
                     if (title.isNotBlank() && pdf != null && terms != TermsAcceptanceState.ACCEPTED) showTerms = true else submit()

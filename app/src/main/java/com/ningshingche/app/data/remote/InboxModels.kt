@@ -185,6 +185,9 @@ data class SubmittedMusicRecord(
     val album: String = "",
     val genre: String = "",
     val thumbnailUrl: String = "",
+    /** Artist and album pictures (019), uploaded from the Add Song form. */
+    val artistImage: String = "",
+    val albumImage: String = "",
     val audioUrl: String = "",
     val createdAt: String = "",
     /** Pending, Published, or Rejected after editorial review. */
@@ -198,6 +201,8 @@ data class SubmittedMusicRecord(
             album = json.optString("album", ""),
             genre = json.optString("genre", ""),
             thumbnailUrl = json.optString("thumbnail_url", ""),
+            artistImage = json.optString("artist_image", ""),
+            albumImage = json.optString("album_image", ""),
             audioUrl = json.optString("audio_url", ""),
             createdAt = json.optString("created_at", ""),
             status = json.optString("status", "Pending")

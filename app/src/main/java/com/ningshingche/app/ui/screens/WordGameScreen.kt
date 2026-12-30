@@ -41,8 +41,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.ningshingche.app.NinghsingCheApp
 import com.ningshingche.app.games.WordEntry
 import com.ningshingche.app.games.GameAudio
+import com.ningshingche.app.games.GameDatasetStore
 import com.ningshingche.app.games.GameScoreStore
 import com.ningshingche.app.games.WordLogic
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
@@ -61,6 +63,11 @@ import kotlinx.coroutines.delay
  * `assets/games/word_bank.csv` without repeating until the level's
  * bank is exhausted (seen words are remembered per user and level).
  * All state changes are taps — the only timer is the steady clock.
+ *
+ * The bank comes from Supabase when it can (migration 075, editable in
+ * the web dashboard): the last good copy is cached on the device, the
+ * shipped CSV is the first-install fallback, and a fresh fetch only
+ * changes what future deals draw from — the word on screen stays dealt.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -72,8 +79,22 @@ fun WordGameScreen(
     var level by remember { mutableIntStateOf(1) }
     val context = LocalContext.current
     val recordScore = rememberGameScore(userId, GameScoreStore.GAME_WORD)
-    val wordBank = remember { loadWordBank(context).ifEmpty { WordLogic.FALLBACK_WORDS } }
-    val opening = remember(userId, wordBank) {
+    var wordBank by remember {
+        mutableStateOf(
+            GameDatasetStore.loadWords(context)
+                ?: loadWordBank(context).ifEmpty { WordLogic.FALLBACK_WORDS }
+        )
+    }
+    LaunchedEffect(Unit) {
+        val client = runCatching { NinghsingCheApp.instance.supabaseClient }.getOrNull()
+            ?: return@LaunchedEffect
+        val fresh = client.getWordTangleWords().getOrNull()
+        if (!fresh.isNullOrEmpty()) {
+            GameDatasetStore.saveWords(context, fresh)
+            if (fresh != wordBank) wordBank = fresh
+        }
+    }
+    val opening = remember(userId) {
         val seenAtOpen = loadSeenWordIds(context, userId, 1)
         val dealt = WordLogic.nextWord(wordBank, seenAtOpen, 1)
         saveSeenWordIds(context, userId, 1, dealt.second)

@@ -67,6 +67,8 @@ import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.components.GenreCombobox
 import com.ningshingche.app.ui.components.TermsConsentDialog
 import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.leading
+import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.viewmodel.ReaderWorkspaceViewModel
 import com.ningshingche.app.ui.viewmodel.TermsAcceptanceState
 import kotlinx.coroutines.launch
@@ -97,6 +99,8 @@ fun NewMusicScreen(
     var audioName by remember { mutableStateOf("") }
     var audioSize by remember { mutableStateOf(0L) }
     var cover by remember { mutableStateOf<Uri?>(null) }
+    var artistPic by remember { mutableStateOf<Uri?>(null) }
+    var albumPic by remember { mutableStateOf<Uri?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(user?.id) {
@@ -115,6 +119,8 @@ fun NewMusicScreen(
             audioName = ""
             audioSize = 0L
             cover = null
+            artistPic = null
+            albumPic = null
             // Straight to the content tab: the dashboard repeats the
             // confirmation, so the reader does not stay here for a snackbar.
             viewModel.clearMessage()
@@ -127,6 +133,12 @@ fun NewMusicScreen(
 
     val coverPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         cover = uri
+    }
+    val artistPicPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        artistPic = uri
+    }
+    val albumPicPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        albumPic = uri
     }
     val audioPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         audio = uri
@@ -223,43 +235,47 @@ fun NewMusicScreen(
                     }
                 )
             }
-            OutlinedButton(onClick = { coverPicker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    if (cover == null) {
-                        t("কভার ছবি নির্বাচন (ঐচ্ছিক)")
-                    } else {
-                        t("কভার ছবি বদলান")
-                    },
-                    fontFamily = Kalpurush
-                )
-            }
-            if (cover != null) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(180.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                ) {
-                    AsyncImage(
-                        model = cover,
-                        contentDescription = t("কভার ছবি"),
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                    FilledTonalIconButton(
-                        onClick = { cover = null },
-                        modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)
-                    ) {
-                        Icon(Icons.Default.Close, contentDescription = t("কভার ছবি সরান"))
-                    }
-                }
-            }
+            SongImageField(
+                pickLabel = t("কভার ছবি নির্বাচন (ঐচ্ছিক)"),
+                changeLabel = t("কভার ছবি বদলান"),
+                removeLabel = t("কভার ছবি সরান"),
+                contentDescription = t("কভার ছবি"),
+                uri = cover,
+                height = 180.dp,
+                onPickClick = { coverPicker.launch("image/*") },
+                onClear = { cover = null }
+            )
+            SongImageField(
+                pickLabel = t("শিল্পীর ছবি নির্বাচন (ঐচ্ছিক)"),
+                changeLabel = t("শিল্পীর ছবি বদলান"),
+                removeLabel = t("শিল্পীর ছবি সরান"),
+                contentDescription = t("শিল্পীর ছবি"),
+                uri = artistPic,
+                onPickClick = { artistPicPicker.launch("image/*") },
+                onClear = { artistPic = null }
+            )
+            SongImageField(
+                pickLabel = t("অ্যালবামের ছবি নির্বাচন (ঐচ্ছিক)"),
+                changeLabel = t("অ্যালবামের ছবি বদলান"),
+                removeLabel = t("অ্যালবামের ছবি সরান"),
+                contentDescription = t("অ্যালবামের ছবি"),
+                uri = albumPic,
+                onPickClick = { albumPicPicker.launch("image/*") },
+                onClear = { albumPic = null }
+            )
+            Text(
+                t("গান সম্পাদকীয় পর্যালোচনার পর যুক্ত হবে।"),
+                fontFamily = Kalpurush,
+                fontSize = textSize(12),
+                lineHeight = leading(12),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             Button(
                 onClick = {
                     if (title.isNotBlank() && audio != null && termsState != TermsAcceptanceState.ACCEPTED) {
                         showTerms = true
                     } else {
-                        viewModel.submitMusic(title, artist, album, MusicGenres.join(genres), audio, cover, context)
+                        viewModel.submitMusic(title, artist, album, MusicGenres.join(genres), audio, cover, artistPic, albumPic, context)
                     }
                 },
                 enabled = !saving && termsState != TermsAcceptanceState.ACCEPTING && termsState != TermsAcceptanceState.CHECKING,
@@ -290,6 +306,44 @@ fun NewMusicScreen(
             },
             onDismiss = { showTerms = false }
         )
+    }
+}
+
+/** One optional picture on the Add Song form: pick/change button plus its preview. */
+@Composable
+private fun SongImageField(
+    pickLabel: String,
+    changeLabel: String,
+    removeLabel: String,
+    contentDescription: String,
+    uri: Uri?,
+    height: androidx.compose.ui.unit.Dp = 140.dp,
+    onPickClick: () -> Unit,
+    onClear: () -> Unit
+) {
+    OutlinedButton(onClick = onPickClick, modifier = Modifier.fillMaxWidth()) {
+        Text(if (uri == null) pickLabel else changeLabel, fontFamily = Kalpurush)
+    }
+    if (uri != null) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(height)
+                .clip(RoundedCornerShape(12.dp))
+        ) {
+            AsyncImage(
+                model = uri,
+                contentDescription = contentDescription,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+            FilledTonalIconButton(
+                onClick = onClear,
+                modifier = Modifier.align(Alignment.TopEnd).padding(8.dp)
+            ) {
+                Icon(Icons.Default.Close, contentDescription = removeLabel)
+            }
+        }
     }
 }
 

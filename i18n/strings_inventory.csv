@@ -48,6 +48,7 @@ bengali,bishnupriya,kind,uses,slots,screens
 অন্বেষণ ও সংগ্রহ,,ui,4,0,"ExploreScreen.kt, ReaderViewModels.kt, Screen.kt"
 অন্যান্য,,ui,4,0,"AppNotificationManager.kt, ContentSafetySheet.kt, PdfArchiveScreen.kt, SettingsScreen.kt"
 আমার সম্পর্কে,,ui,4,0,"PortalDrawer.kt, PortalPages.kt"
+কভার ছবি,,ui,4,0,"ForumScreens.kt, NewArticleScreen.kt, NewBookScreen.kt, NewMusicScreen.kt"
 কিছু তথ্য লোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।,,ui,4,0,"ReaderWorkspaceViewModel.kt, UserDashboardScreen.kt"
 গান {1},,ui,4,0,"ContributorScreen.kt, PublicProfileScreen.kt, UserProfileScreen.kt"
 চালান,,ui,4,0,"EditorialComponents.kt, MusicPlayer.kt, VideosScreen.kt"
@@ -93,7 +94,7 @@ Google সাইন-ইন সময় শেষ হয়েছে। আব�
 এপ্রিল,,ui,3,0,"ContributorScreen.kt, LocalizedFormatting.kt, UserDashboardCharts.kt"
 ঐতিহ্য,,ui,3,0,"FeatureWalkthroughScreen.kt, NinghsingCheContentData.kt"
 কঠিন,,ui,3,0,"ChessGameScreen.kt, QuizGameScreen.kt, WordGameScreen.kt"
-কভার ছবি,,ui,3,0,"ForumScreens.kt, NewArticleScreen.kt, NewMusicScreen.kt"
+কভার ছবি সরান,,ui,3,0,"NewArticleScreen.kt, NewBookScreen.kt, NewMusicScreen.kt"
 খেলা শেষ!,,ui,3,0,"ChessGameScreen.kt, QuizGameScreen.kt"
 গবেষণা ও ভাষা আন্দোলন,,content,3,0,NinghsingCheContentData.kt
 ঘর,,ui,3,0,"PortalDrawer.kt, ReaderBottomNavigation.kt, UserDashboardScreen.kt"
@@ -176,7 +177,6 @@ Google সাইন-ইন খোলার জন্য অ্যাপ স্�
 ক,,ui,2,0,"GamesScreen.kt, QuizGameScreen.kt"
 কভার ছবি নির্বাচন (ঐচ্ছিক),,ui,2,0,"NewArticleScreen.kt, NewMusicScreen.kt"
 কভার ছবি বদলান,,ui,2,0,"NewArticleScreen.kt, NewMusicScreen.kt"
-কভার ছবি সরান,,ui,2,0,"NewArticleScreen.kt, NewMusicScreen.kt"
 কম দেখান,,ui,2,0,"ForumScreens.kt, PdfArchiveScreen.kt"
 কমল সিংহ বিষ্ণুপ্রিয়া,,content,2,0,NinghsingCheContentData.kt
 কম্পিউটার জিতেছে। আবার চেষ্টা করুন।,,ui,2,0,ChessGameScreen.kt
@@ -245,6 +245,7 @@ Google সাইন-ইন খোলার জন্য অ্যাপ স্�
 বার্তা লিখুন।,,ui,2,0,"ReaderWorkspaceViewModel.kt, SupabaseClient.kt"
 বার্ষিক সংখ্যা • {1} সালে প্রকাশিত লেখাসমূহ,,ui,2,0,"ExploreScreen.kt, ListScreens.kt"
 বার্ষিক সাহিত্য সংকলন,,ui,2,0,SupabaseModels.kt
+বিভাগ বাছাই করুন,,ui,2,0,NewBookScreen.kt
 বিরতি,,ui,2,0,MusicPlayer.kt
 বিষ্ণুপ্রিয়া মণিপুরি তথ্যকোষ,,ui,2,0,"PortalDrawer.kt, SiteFooter.kt"
 ব্রাউজারে খুলুন,,ui,2,0,"HtmlArticleRenderer.kt, VideoPlayer.kt"
@@ -422,6 +423,10 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 অ্যাপে MP3 সংরক্ষণ,,ui,1,0,MusicPlayer.kt
 অ্যাপের ভাষা — বদলাতে টিপুন,,ui,1,0,SettingsScreen.kt
 অ্যালবাম পাতায় সব ট্র্যাকের তালিকা পাবেন — যেকোনোটিতে ট্যাপ করে শুনুন।,,ui,1,0,MusicPlayer.kt
+অ্যালবামের ছবি,,ui,1,0,NewMusicScreen.kt
+অ্যালবামের ছবি নির্বাচন (ঐচ্ছিক),,ui,1,0,NewMusicScreen.kt
+অ্যালবামের ছবি বদলান,,ui,1,0,NewMusicScreen.kt
+অ্যালবামের ছবি সরান,,ui,1,0,NewMusicScreen.kt
 অ্যালবামের ট্র্যাক,,ui,1,0,MusicPlayer.kt
 অ্যালবামের নামে ট্যাপ করলে অ্যালবামের পাতা খুলবে।,,ui,1,0,MusicPlayer.kt
 আগেই অ্যাকাউন্ট আছে? সাইন ইন করুন,,ui,1,0,RegisterForm.kt
@@ -692,6 +697,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 গান বাজানো যায়নি। ফাইল লিংক যাচাই করুন।,,ui,1,0,MusicController.kt
 গান যোগ,,ui,1,0,UserDashboardScreen.kt
 "গান শুনুন, প্লেলিস্ট বানান, লিরিক্স দেখুন — আর পছন্দের গান অফলাইনে সংরক্ষণ করুন।",,ui,1,0,FeatureWalkthroughScreen.kt
+গান সম্পাদকীয় পর্যালোচনার পর যুক্ত হবে।,,ui,1,0,NewMusicScreen.kt
 গানের কথা পড়তে এই বাটন চাপুন।,,ui,1,0,MusicPlayer.kt
 গানের তথ্য,,ui,1,0,MusicPlayer.kt
 গানের ফাইল পাওয়া যায়নি।,,ui,1,0,MusicController.kt
@@ -1066,6 +1072,8 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 বই যোগ,,ui,1,0,UserDashboardScreen.kt
 বইটি খোলা যায়নি,,ui,1,0,PdfViewerScreen.kt
 বইটি খোলা যায়নি।,,ui,1,0,MainViewModels.kt
+বইয়ের কভার ছবি নির্বাচন (ঐচ্ছিক),,ui,1,0,NewBookScreen.kt
+বইয়ের কভার ছবি বদলান,,ui,1,0,NewBookScreen.kt
 বড় করুন,,ui,1,0,ArticleScreen.kt
 বড় করে দেখুন,,ui,1,0,HtmlArticleRenderer.kt
 বন,,ui,1,0,EditorialPalettes.kt
@@ -1090,6 +1098,8 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 বিভাগ গুটিয়ে নিন,,ui,1,0,ForumScreens.kt
 বিভাগ ট্যাবসমূহ,,ui,1,0,UserDashboardScreen.kt
 বিভাগ দেখুন,,ui,1,0,ForumScreens.kt
+বিভাগ নির্বাচন করুন।,,ui,1,0,NewBookScreen.kt
+বিভাগ পাওয়া যায়নি,,ui,1,0,NewBookScreen.kt
 বিভাগ বন্ধ,,ui,1,0,ForumScreens.kt
 বিভাগ বেছে নিন,,ui,1,0,ForumScreens.kt
 বিভাগ লোড হয়নি।,,ui,1,0,ForumScreens.kt
@@ -1267,6 +1277,10 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 শিরোনাম ও PDF ফাইল নির্বাচন করুন।,,ui,1,0,NewBookScreen.kt
 শিরোনাম ও লেখা আবশ্যক।,,ui,1,0,ReaderWorkspaceViewModel.kt
 শিরোনাম ১৬০ অক্ষরের বেশি হতে পারবে না।,,ui,1,0,ForumText.kt
+শিল্পীর ছবি,,ui,1,0,NewMusicScreen.kt
+শিল্পীর ছবি নির্বাচন (ঐচ্ছিক),,ui,1,0,NewMusicScreen.kt
+শিল্পীর ছবি বদলান,,ui,1,0,NewMusicScreen.kt
+শিল্পীর ছবি সরান,,ui,1,0,NewMusicScreen.kt
 শিল্পীর নামে ট্যাপ করলে তার প্রোফাইল খুলবে।,,ui,1,0,MusicPlayer.kt
 শিল্পীর প্রোফাইল,,ui,1,0,MusicPlayer.kt
 শিল্পীর সব গান,,ui,1,0,MusicPlayer.kt

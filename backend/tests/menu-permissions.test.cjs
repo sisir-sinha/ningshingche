@@ -101,10 +101,12 @@ test('every tickable menu is a key the database accepts', () => {
 
 test('031 is the file that added the Forum key', () => {
   const allow = newestAllowList();
-  assert.equal(allow.file, '031_forum_menu_permission.sql', 'the newest allow-list is 031\'s');
+  assert.notEqual(allow.file, '014_music_tracks.sql', 'the newest allow-list is not 014\'s');
   assert.ok(allow.keys.includes('forum'), 'and it names the forum');
   assert.ok(allow.keys.includes('registered-users'),
     '014\'s copy of the function had dropped the key 008 added; the newest copy carries it again');
+  assert.ok(allow.keys.includes('games'), 'and it names the game datasets (075)');
+  assert.equal(allow.file, '075_games_datasets.sql', 'the newest copy is 075\'s');
   events: {
     const previous = fs.readFileSync(path.join(MIGRATIONS, '014_music_tracks.sql'), 'utf8');
     const body = previous.slice(previous.indexOf('function public.dashboard_valid_permissions()'));

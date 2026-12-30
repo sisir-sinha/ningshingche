@@ -143,6 +143,10 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 অ্যাপের ভাষা — বদলাতে টিপুন,App language — tap to change
 অ্যালবাম,Album
 অ্যালবাম পাতায় সব ট্র্যাকের তালিকা পাবেন — যেকোনোটিতে ট্যাপ করে শুনুন।,The album page lists every track — tap any of them to listen.
+অ্যালবামের ছবি,Album picture
+অ্যালবামের ছবি নির্বাচন (ঐচ্ছিক),Choose album picture (optional)
+অ্যালবামের ছবি বদলান,Change album picture
+অ্যালবামের ছবি সরান,Remove album picture
 অ্যালবামের ট্র্যাক,Album tracks
 অ্যালবামের নামে ট্যাপ করলে অ্যালবামের পাতা খুলবে।,Tapping the album name opens the album page.
 আগস্ট,August
@@ -356,11 +360,11 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 কপিরাইট © নিংশিং চে • সর্বস্বত্ব সংরক্ষিত,Copyright © Ningshing Che • all rights reserved
 কপিরাইট লঙ্ঘন,Copyright infringement
 কবিতা,Poetry
-কভার ছবি,Cover photo
+কভার ছবি,Cover picture
 কভার ছবি (ঐচ্ছিক),Cover photo (optional)
 কভার ছবি নির্বাচন (ঐচ্ছিক),Choose a cover photo (optional)
 কভার ছবি বদলান,Change the cover photo
-কভার ছবি সরান,Remove the cover photo
+কভার ছবি সরান,Remove cover picture
 কম দেখান,Show less
 কমা বা ট্যাব চাপলে চিপ হবে,Press comma or Tab to make a chip
 কম্পিউটার জিতেছে। আবার চেষ্টা করুন।,The computer wins. Try again.
@@ -435,6 +439,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 গান ভিউ,Song views
 গান যোগ,Add a song
 "গান শুনুন, প্লেলিস্ট বানান, লিরিক্স দেখুন — আর পছন্দের গান অফলাইনে সংরক্ষণ করুন।","Listen to songs, make playlists, follow the lyrics — and save favourites for offline listening."
+গান সম্পাদকীয় পর্যালোচনার পর যুক্ত হবে।,The song will be added after editorial review.
 "গান, শিল্পী, অ্যালবাম, ধরন…","Song, artist, album, genre…"
 গানের কথা পড়তে এই বাটন চাপুন।,Press this button to read the lyrics.
 গানের তথ্য,Song info
@@ -831,6 +836,8 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 বই যোগ,Add book
 বইটি খোলা যায়নি,The book could not be opened
 বইটি খোলা যায়নি।,The book could not be opened.
+বইয়ের কভার ছবি নির্বাচন (ঐচ্ছিক),Choose book cover picture (optional)
+বইয়ের কভার ছবি বদলান,Change book cover picture
 বড় করুন,Bigger
 বড় করে দেখুন,View it larger
 বন,Forest
@@ -865,7 +872,10 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 বিভাগ গুটিয়ে নিন,Collapse the category
 বিভাগ ট্যাবসমূহ,Section tabs
 বিভাগ দেখুন,See the category
+বিভাগ নির্বাচন করুন।,Please choose a category.
+বিভাগ পাওয়া যায়নি,No categories found
 বিভাগ বন্ধ,Category closed
+বিভাগ বাছাই করুন,Choose a category
 বিভাগ বেছে নিন,Pick a category
 বিভাগ লোড হয়নি।,The category did not load.
 "বিভাগ, লেখক, বার্ষিক সংখ্যা ও নির্বাচিত লেখা","Categories, writers, annual issues and featured writing"
@@ -1027,6 +1037,10 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 শিরোনামহীন,Untitled
 শিরোনামহীন আলোচনা,Untitled discussion
 শিল্পী,Artist
+শিল্পীর ছবি,Artist picture
+শিল্পীর ছবি নির্বাচন (ঐচ্ছিক),Choose artist picture (optional)
+শিল্পীর ছবি বদলান,Change artist picture
+শিল্পীর ছবি সরান,Remove artist picture
 শিল্পীর নামে ট্যাপ করলে তার প্রোফাইল খুলবে।,Tapping the artist's name opens their profile.
 শিল্পীর প্রোফাইল,Artist profile
 শিল্পীর সব গান,All of the artist's songs

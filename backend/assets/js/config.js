@@ -84,6 +84,11 @@
       // back were about a missing database, not a missing key.
       forumReactions: 'forum_reactions',
       forumCategories: 'forum_categories',
+      // The two game banks the app reads live (migration 075): Word Tangle
+      // words and Manipuri Quiz questions, edited from the Game Datasets
+      // page and dealt by the app at the next game open.
+      gameWords: 'word_tangle_words',
+      gameQuiz: 'manipuri_quiz_questions',
       // What readers report from the app (migration 040), and whether anyone has
       // read it. Read and updated by the dashboard only, gated on the Forum
       // permission — a reporter never sees their own report come back.
@@ -126,6 +131,7 @@
       { id: 'reports', label: 'Reports', icon: 'fa-flag', group: 'content', permission: 'forum' },
       { id: 'galleries', label: 'Galleries', icon: 'fa-images', group: 'content' },
       { id: 'books', label: 'PDF Books', icon: 'fa-books', group: 'content' },
+      { id: 'games', label: 'Game Datasets', icon: 'fa-gamepad', group: 'content' },
       { id: 'submissions', label: 'Submit Blogs', icon: 'fa-file-pen', group: 'content' },
       { id: 'videos', label: 'Videos', icon: 'fa-video', group: 'content' },
       { id: 'music', label: 'Music', icon: 'fa-music', group: 'content' },

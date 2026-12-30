@@ -39,7 +39,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.ningshingche.app.NinghsingCheApp
 import com.ningshingche.app.games.GameAudio
+import com.ningshingche.app.games.GameDatasetStore
 import com.ningshingche.app.games.GameScoreStore
 import com.ningshingche.app.games.ManipuriQuestion
 import com.ningshingche.app.games.ManipuriQuiz
@@ -59,6 +61,11 @@ import com.ningshingche.app.ui.theme.textSize
  * The সহজ / মাঝারি / কঠিন chips pick a difficulty tier: dealing then
  * draws from that tier alone, and exhausting a tier resets only that
  * tier's seen questions. The score lands at the end, saved locally.
+ *
+ * The bank comes from Supabase when it can (migration 075, editable in
+ * the web dashboard): the last good copy is cached on the device, the
+ * shipped CSV is the first-install fallback, and a fresh fetch only
+ * changes what the next restart deals — the game in hand is untouched.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,9 +76,20 @@ fun QuizGameScreen(
 ) {
     val context = LocalContext.current
     val recordScore = rememberGameScore(userId, GameScoreStore.GAME_QUIZ)
-    val bank = remember { loadManipuriBank(context) }
+    var bank by remember {
+        mutableStateOf(GameDatasetStore.loadQuiz(context) ?: loadManipuriBank(context))
+    }
+    LaunchedEffect(Unit) {
+        val client = runCatching { NinghsingCheApp.instance.supabaseClient }.getOrNull()
+            ?: return@LaunchedEffect
+        val fresh = client.getManipuriQuizQuestions().getOrNull()
+        if (!fresh.isNullOrEmpty()) {
+            GameDatasetStore.saveQuiz(context, fresh)
+            if (fresh != bank) bank = fresh
+        }
+    }
     var difficulty by remember { mutableIntStateOf(ManipuriQuiz.DIFF_MEDIUM) }
-    val initialDeal = remember(userId, bank) {
+    val initialDeal = remember(userId) {
         val dealt = ManipuriQuiz.deal(bank, loadSeenQuizIds(context, userId), difficulty = difficulty)
         saveSeenQuizIds(context, userId, dealt.second)
         dealt

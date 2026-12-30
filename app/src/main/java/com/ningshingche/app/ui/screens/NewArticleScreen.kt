@@ -56,6 +56,8 @@ import com.ningshingche.app.data.preferences.ArticleDraftStore
 import com.ningshingche.app.ui.components.HtmlContentEditor
 import com.ningshingche.app.ui.components.TermsConsentDialog
 import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.leading
+import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.viewmodel.ReaderWorkspaceViewModel
 import com.ningshingche.app.ui.viewmodel.TermsAcceptanceState
 import kotlinx.coroutines.delay
@@ -156,6 +158,8 @@ fun NewArticleScreen(
             Text(
                 tNow("লেখা সম্পাদকীয় পর্যালোচনার পর প্রকাশিত হবে। শিরোনাম ও মূল লেখা জমা দেওয়া পর্যন্ত সংরক্ষিত থাকবে।"),
                 fontFamily = Kalpurush,
+                fontSize = textSize(12),
+                lineHeight = leading(12),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             OutlinedTextField(
