@@ -185,7 +185,7 @@ test('a refusal is answered in the app\'s words, not the database\'s', async (t)
     const versionCode = /versionCode = (\d+)/.exec(BUILD_GRADLE);
     const versionName = /versionName = "([^"]+)"/.exec(BUILD_GRADLE);
     assert.ok(versionName && versionCode, 'the build declares its version');
-    assert.equal(versionName[1], '1.1', 'the name the listing and the announcement use');
+    assert.equal(versionName[1], '1.3', 'the name the listing and the announcement use');
     assert.ok(Number(versionCode[1]) >= 35,
       `the version code moved past the last upload (34), and is now ${versionCode[1]}`);
   });

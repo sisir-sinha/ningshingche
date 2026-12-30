@@ -88,7 +88,7 @@ test('every NotificationKind has a title (the whens are exhaustive)', () => {
   assert.match(NOTICE, /NotificationKind\.ANNOUNCEMENT -> tNow\("\{1\}টি ঘোষণা", count\)/, 'summaryTitle covers ANNOUNCEMENT');
 });
 
-test('versionCode is 78', () => {
+test('versionCode is 79', () => {
   const gradle = fs.readFileSync(path.join(ROOT, 'app', 'build.gradle.kts'), 'utf8');
-  assert.match(gradle, /versionCode = 78/);
+  assert.match(gradle, /versionCode = 79/);
 });
