@@ -2,6 +2,7 @@ package com.ningshingche.app.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ThumbDown
@@ -60,6 +62,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -304,10 +307,39 @@ fun PublicProfileScreen(
                         tNow("আলোচনা") to (shownTotals.threads + shownTotals.answers)
                     )
                     val activeTab = selectedTab.coerceIn(0, tabs.lastIndex)
+                    val listState = rememberLazyListState()
 
                     LazyColumn(
+                        state = listState,
                         modifier = Modifier
                             .fillMaxSize()
+                            // Swipe sideways to move between tabs, the way a
+                            // pager would — but the one column (header, stats,
+                            // rows) stays a single scroll surface, so a swipe
+                            // only turns the tab and returns to its top.
+                            .pointerInput(userId, activeTab, tabs.size, listState) {
+                                var dragTotal = 0f
+                                val threshold = 88.dp.toPx()
+                                detectHorizontalDragGestures(
+                                    onDragStart = { dragTotal = 0f },
+                                    onDragCancel = { dragTotal = 0f },
+                                    onDragEnd = {
+                                        val target = when {
+                                            dragTotal <= -threshold -> activeTab + 1
+                                            dragTotal >= threshold -> activeTab - 1
+                                            else -> activeTab
+                                        }.coerceIn(0, tabs.lastIndex)
+                                        dragTotal = 0f
+                                        if (target != activeTab) {
+                                            selectedTab = target
+                                            scope.launch { listState.animateScrollToItem(0) }
+                                        }
+                                    },
+                                    onHorizontalDrag = { _, dragAmount ->
+                                        dragTotal += dragAmount
+                                    }
+                                )
+                            }
                             .testTag("public_profile_${person.id}"),
                         // The top inset keeps the identity card clear of the app
                         // bar, whose back arrow stays put while this scrolls.

@@ -404,6 +404,15 @@ class ArticleRepository(
 
     fun isBookmarked(articleId: String): Flow<Boolean> = bookmarkDao.isBookmarked(articleId)
 
+    /** Drop local bookmark rows (used when an account signs out / switches). */
+    suspend fun removeLocalBookmarks(articleIds: Set<String>) {
+        for (id in articleIds) {
+            if (id.isNotBlank() && bookmarkDao.isBookmarkedDirect(id)) {
+                bookmarkDao.deleteBookmark(id)
+            }
+        }
+    }
+
     /** Flips the saved state of [articleId]; returns `true` when it is now saved. */
     suspend fun toggleBookmark(articleId: String): Boolean {
         val exists = bookmarkDao.isBookmarkedDirect(articleId)
@@ -418,6 +427,21 @@ class ArticleRepository(
             runCatching { getArticleById(articleId) }
                 .onFailure { Log.w(TAG, "Could not cache bookmarked article $articleId", it) }
             true
+        }
+    }
+
+    /**
+     * Mirror the account's saves into the local cache (073): rows the
+     * server already holds take their place beside the guest ones, and
+     * each article is cached so the Saved screen can paint it offline —
+     * the same courtesy [toggleBookmark] does when a save is made here.
+     */
+    suspend fun ensureLocalBookmarks(articleIds: Set<String>) {
+        for (id in articleIds) {
+            if (id.isBlank() || bookmarkDao.isBookmarkedDirect(id)) continue
+            bookmarkDao.insertBookmark(BookmarkEntity(articleId = id))
+            runCatching { getArticleById(id) }
+                .onFailure { Log.w(TAG, "Could not cache saved article $id", it) }
         }
     }
 

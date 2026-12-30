@@ -405,6 +405,10 @@ fun EditorialReaderApp(
             if (!returning) notificationCenter.reset()
             liveSeenStore.setAccountId(uid)
             followController.setAccount(uid)
+            // Saves ride with the account too (073): signing in pulls the
+            // account's saved articles down (and pushes this device's guest
+            // saves up), signing out lets go of them again.
+            savedArticlesViewModel.setAccount(uid)
             // Push follows the account: signing in registers this device
             // for FCM, signing out removes the device's row again.
             if (!uid.isNullOrBlank()) {
@@ -711,7 +715,8 @@ fun EditorialReaderApp(
                     coroutineScope.launch { drawerState.close() }
                 },
                 isSignedIn = isSignedIn,
-                dashboardUnreadCount = unreadCount
+                dashboardUnreadCount = unreadCount,
+                savedCount = savedIds.size
             )
         }
     ) {
@@ -1249,6 +1254,9 @@ fun EditorialReaderApp(
             // Bookmarks / Saved Screen
             composable(ReaderRoute.Bookmarks, enterTransition = navEnter, exitTransition = navExit, popEnterTransition = navPopEnter, popExitTransition = navPopExit) {
                 val bookmarksViewModel: BookmarksViewModel = viewModel(factory = mainFactory)
+                // Unsaves on this page go through the shared saved state, so
+                // the account copy (073) is removed along with the local one.
+                bookmarksViewModel.savedArticlesViewModel = savedArticlesViewModel
                 BookmarksScreen(
                     viewModel = bookmarksViewModel,
                     onBackClick = { navController.popBackStack() },

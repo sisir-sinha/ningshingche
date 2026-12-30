@@ -1031,6 +1031,86 @@ class SupabaseClient(
             }
         }
 
+    /**
+     * The signed-in reader's saved articles (073): the account's own rows,
+     * newest save first. Fail-open empty like [getMyFollows].
+     */
+    suspend fun getMySavedArticleIds(): Result<Set<String>> =
+        withContext(Dispatchers.IO) {
+            val token = authToken
+            val me = _currentUser.value?.id.orEmpty()
+            if (!GoogleAuthMapper.isSupabaseJwt(token) || token == null || me.isBlank()) {
+                return@withContext Result.success(emptySet())
+            }
+            try {
+                val url = "${SupabaseConfig.restBaseUrl}/user_saved_articles?select=article_id" +
+                    "&user_id=eq.$me&order=created_at.desc&limit=1000"
+                val request = createUserAuthedRequestBuilder(url, token).get().build()
+                val response = httpClient.newCall(request).execute()
+                val body = response.body?.string().orEmpty()
+                if (!response.isSuccessful) {
+                    return@withContext Result.success(emptySet())
+                }
+                val array = JSONArray(body.ifBlank { "[]" })
+                val ids = mutableSetOf<String>()
+                for (i in 0 until array.length()) {
+                    array.getJSONObject(i).optString("article_id", "")
+                        .takeIf { it.isNotBlank() }
+                        ?.let { ids.add(it) }
+                }
+                Result.success(ids)
+            } catch (_: Exception) {
+                Result.success(emptySet())
+            }
+        }
+
+    /** Save an article to the signed-in reader's account (073). Already saved is success. */
+    suspend fun saveArticleToAccount(articleId: String): Result<Boolean> =
+        withContext(Dispatchers.IO) {
+            val token = authToken
+            val me = _currentUser.value?.id.orEmpty()
+            if (!GoogleAuthMapper.isSupabaseJwt(token) || token == null || me.isBlank() || articleId.isBlank()) {
+                return@withContext Result.success(false)
+            }
+            try {
+                val payload = JSONObject()
+                    .put("user_id", me)
+                    .put("article_id", articleId)
+                    .toString()
+                val request = createUserAuthedRequestBuilder(
+                    "${SupabaseConfig.restBaseUrl}/user_saved_articles", token
+                )
+                    .addHeader("Prefer", "resolution=ignore-duplicates,return=minimal")
+                    .post(payload.toRequestBody(jsonMediaType))
+                    .build()
+                val response = httpClient.newCall(request).execute()
+                response.close()
+                Result.success(response.isSuccessful || response.code == 409)
+            } catch (_: Exception) {
+                Result.success(false)
+            }
+        }
+
+    /** Remove an article from the signed-in reader's account saves (073). */
+    suspend fun unsaveArticleFromAccount(articleId: String): Result<Boolean> =
+        withContext(Dispatchers.IO) {
+            val token = authToken
+            val me = _currentUser.value?.id.orEmpty()
+            if (!GoogleAuthMapper.isSupabaseJwt(token) || token == null || me.isBlank() || articleId.isBlank()) {
+                return@withContext Result.success(false)
+            }
+            try {
+                val url = "${SupabaseConfig.restBaseUrl}/user_saved_articles" +
+                    "?user_id=eq.$me&article_id=eq.$articleId"
+                val request = createUserAuthedRequestBuilder(url, token).delete().build()
+                val response = httpClient.newCall(request).execute()
+                response.close()
+                Result.success(response.isSuccessful)
+            } catch (_: Exception) {
+                Result.success(false)
+            }
+        }
+
     /** Follow a reader or an editorial author (063). Already-following is success. */
     suspend fun followTarget(targetType: String, targetId: String): Result<Boolean> =
         withContext(Dispatchers.IO) {

@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -30,7 +29,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,7 +53,6 @@ import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.Kalpurush
 import com.ningshingche.app.ui.theme.PanelInk
 import com.ningshingche.app.util.PdfHelper
-import kotlinx.coroutines.launch
 import java.io.File
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.i18n.tNow
@@ -69,9 +66,8 @@ private val ViewerInk = PanelInk
  * A picture fills the screen and can be pinched; a PDF is opened by the app's own
  * viewer library — the same one the book archive uses, at its plainest setting,
  * because the owner asked for no smart options here: pages, swipes, and nothing
- * to configure. Either way the file can be taken away from the top right corner,
- * which writes it into `Download/Ningshingche` (or `Download/Ningshingche_PDFs`
- * for a document) and says so in a toast.
+ * to configure. There is deliberately no download button: this viewer only
+ * shows the attachment.
  *
  * The whole thing is a dialog without a frame, so the page behind it is visible
  * enough to know where the reader came from, and a tap outside closes it — the
@@ -83,10 +79,6 @@ fun AttachmentViewer(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    var saving by remember { mutableStateOf(false) }
-
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(
@@ -127,34 +119,6 @@ fun AttachmentViewer(
                             lineHeight = leading(11),
                             color = ViewerInk.copy(alpha = 0.62f)
                         )
-                    }
-                    IconButton(
-                        onClick = {
-                            if (saving) return@IconButton
-                            saving = true
-                            scope.launch {
-                                PdfHelper.saveAttachmentToDownloads(
-                                    context = context,
-                                    url = attachment.url,
-                                    fileName = attachment.downloadName,
-                                    mimeType = attachment.mime
-                                )
-                                    .onSuccess { AppToasts.show(it) }
-                                    .onFailure { AppToasts.show(it.message ?: tNow("ডাউনলোড হয়নি।")) }
-                                saving = false
-                            }
-                        },
-                        modifier = Modifier.testTag("attachment_download")
-                    ) {
-                        if (saving) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.dp,
-                                color = ViewerInk
-                            )
-                        } else {
-                            Icon(Icons.Default.Download, contentDescription = t("ডাউনলোড"), tint = ViewerInk)
-                        }
                     }
                     IconButton(
                         onClick = onDismiss,

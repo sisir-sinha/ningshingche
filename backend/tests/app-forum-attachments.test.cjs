@@ -508,19 +508,14 @@ test('a tap on a file opens it large', async (t) => {
       'no smart options: the owner asked for the plainest viewer there is');
   });
 
-  await t.test('the download sits in the top right and writes to Downloads', () => {
+  await t.test('the viewer shows the attachment and offers no download button', () => {
     const viewer = bodyOf(VIEWER, 'AttachmentViewer');
-    const downloadAt = viewer.indexOf('testTag("attachment_download")');
-    const closeAt = viewer.indexOf('testTag("attachment_close")');
-    assert.ok(downloadAt !== -1 && closeAt > downloadAt, 'download first, close after it');
-    assert.match(viewer, /Icons\.Default\.Download/);
-    assert.match(viewer, /PdfHelper\.saveAttachmentToDownloads\(/);
-    assert.match(viewer, /mimeType = attachment\.mime/);
-    assert.match(PDF_HELPER, /suspend fun saveAttachmentToDownloads\(/);
-    assert.match(PDF_HELPER, /val folder = if \(pdf\) "Ningshingche_PDFs" else "Ningshingche"/,
-      'documents and pictures do not share a folder');
-    assert.match(PDF_HELPER, /MediaStore\.Downloads\.EXTERNAL_CONTENT_URI/);
-    assert.match(PDF_HELPER, /suspend fun downloadAttachment\(context: Context, url: String, fileName: String\): File/);
+    assert.doesNotMatch(viewer, /attachment_download/, 'no download affordance in the viewer');
+    assert.doesNotMatch(viewer, /Icons\.Default\.Download/);
+    assert.doesNotMatch(viewer, /saveAttachmentToDownloads/);
+    assert.match(viewer, /testTag\("attachment_close"\)/, 'the close button remains');
+    assert.match(PDF_HELPER, /suspend fun downloadAttachment\(context: Context, url: String, fileName: String\): File/,
+      'the cache fetch for showing a PDF stays');
     assert.match(PDF_HELPER, /private fun safeFileName\(raw: String\): String/, 'and a name the disk will take');
   });
 });

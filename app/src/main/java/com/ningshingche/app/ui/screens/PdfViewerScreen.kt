@@ -29,7 +29,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.PictureAsPdf
@@ -177,9 +176,6 @@ fun PdfViewerScreen(
             }
             IconButton(onClick = { viewModel.sharePdf() }, enabled = localFile != null) {
                 Icon(Icons.Default.Share, contentDescription = t("শেয়ার"), tint = BrandGoldLight)
-            }
-            IconButton(onClick = { viewModel.downloadPdf() }, enabled = pdfDocument != null) {
-                Icon(Icons.Default.Download, contentDescription = t("ডাউনলোড"), tint = BrandGoldLight)
             }
         }
 

@@ -71,6 +71,9 @@ import com.ningshingche.app.ui.theme.Kalpurush
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.i18n.tNow
 
+/** Rows under this many points stay off the board (owner's threshold). */
+private const val CONTRIBUTOR_MIN_POINTS = 10
+
 /**
  * সেরা অবদানকারী — the monthly contributor board.
  *
@@ -181,7 +184,9 @@ fun ContributorScreen(
                 )
 
                 else -> {
-                    val rows = board!!.contributors
+                    // Only readers with a real month behind them take a place
+                    // on the board; a handful of stray points is not a standing.
+                    val rows = board!!.contributors.filter { it.points >= CONTRIBUTOR_MIN_POINTS }
                     val mine = own
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),

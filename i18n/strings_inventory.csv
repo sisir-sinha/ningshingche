@@ -54,7 +54,6 @@ bengali,bishnupriya,kind,uses,slots,screens
 ছবি,,ui,4,0,"AttachmentViewer.kt, MarkdownText.kt, RegisterForm.kt, UserDashboardScreen.kt"
 ছবি আপলোড যায়নি।,,ui,4,0,"ReaderWorkspaceViewModel.kt, RegisterForm.kt"
 ড. প্রদীপ সিংহ,,content,4,0,NinghsingCheContentData.kt
-ডাউনলোড,,ui,4,0,"AttachmentViewer.kt, MusicPlayer.kt, PdfArchiveScreen.kt, PdfViewerScreen.kt"
 তালিকা,,ui,4,0,"HtmlContentEditor.kt, MusicPlayer.kt"
 নতুন PDF বই,,ui,4,0,"AppNotificationManager.kt, ContentNotice.kt, SettingsScreen.kt, WelcomeOnboardingScreen.kt"
 নতুন খেলা,,ui,4,0,"ChessGameScreen.kt, MemoryGameScreen.kt, NumberGameScreen.kt, PuzzleGameScreen.kt"
@@ -181,6 +180,7 @@ Google সাইন-ইন খোলার জন্য অ্যাপ স্�
 কম দেখান,,ui,2,0,"ForumScreens.kt, PdfArchiveScreen.kt"
 কমল সিংহ বিষ্ণুপ্রিয়া,,content,2,0,NinghsingCheContentData.kt
 কম্পিউটার জিতেছে। আবার চেষ্টা করুন।,,ui,2,0,ChessGameScreen.kt
+কাজটি হয়নি — আবার চেষ্টা করুন,,ui,2,0,"Follows.kt, MainViewModels.kt"
 কার্যক্রম,,ui,2,0,"UserDashboardCharts.kt, UserDashboardScreen.kt"
 কোনো লেখক পাওয়া যায়নি।,,ui,2,0,"ExploreScreen.kt, PortalPages.kt"
 খেলা,,ui,2,0,"GamesScreen.kt, PortalDrawer.kt"
@@ -195,6 +195,7 @@ Google সাইন-ইন খোলার জন্য অ্যাপ স্�
 ছোট করুন,,ui,2,0,"ArticleScreen.kt, MusicPlayer.kt"
 জমা দেওয়ার আগে বর্তমান ব্যবহারের শর্তাবলিতে সম্মতি দিন।,,ui,2,0,ReaderWorkspaceViewModel.kt
 জানুয়ারি,,ui,2,0,"ContributorScreen.kt, LocalizedFormatting.kt"
+ডাউনলোড,,ui,2,0,"MusicPlayer.kt, PdfArchiveScreen.kt"
 ডাউনলোড ফোল্ডারে সংরক্ষিত হয়েছে: {1},,ui,2,0,PdfHelper.kt
 ডাউনলোড হচ্ছে...,,ui,2,0,"MainViewModels.kt, PdfArchiveScreen.kt"
 ডিজিটাল আর্কাইভ,,content,2,0,NinghsingCheContentData.kt
@@ -631,7 +632,6 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 কাঁটাযুক্ত মিষ্টি ফল,,content,1,0,WordLogic.kt
 কাউকে ব্লক করা নেই।,,ui,1,0,BlockedUsersScreen.kt
 "কাউকে হয়রানি, অপমান বা হেয় করা",,ui,1,0,ConsentPoliciesScreen.kt
-কাজটি হয়নি — আবার চেষ্টা করুন,,ui,1,0,Follows.kt
 কাজল,,content,1,0,AuthorProfiles.kt
 কাঞ্চন,,content,1,0,AuthorProfiles.kt
 কাটা লেখা,,ui,1,0,HtmlContentEditor.kt
@@ -774,7 +774,6 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 ডা.,,content,1,0,AuthorProfiles.kt
 ডাউনলোড ব্যর্থ হয়েছে: {1},,ui,1,0,MainViewModels.kt
 ডাউনলোড হয়নি,,ui,1,0,PdfArchiveScreen.kt
-ডাউনলোড হয়নি।,,ui,1,0,AttachmentViewer.kt
 ডার্ক,,ui,1,0,SettingsScreen.kt
 ডার্ক থিম,,ui,1,0,SettingsScreen.kt
 ডিজিটাল আর্কাইভ ও প্রযুক্তি সংগ্রাহক,,content,1,0,NinghsingCheContentData.kt
@@ -1293,6 +1292,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 সংযুক্তি.pdf,,ui,1,0,PortalModels.kt
 সংরক্ষণ না করা পরিবর্তন হারিয়ে যেতে পারে।,,ui,1,0,ReaderNavHost.kt
 সংরক্ষণ যায়নি ({1})। লিংক মেয়াদ শেষ হতে পারে।,,ui,1,1,MusicLibraryStore.kt
+সংরক্ষিত ({1}),,ui,1,0,PortalDrawer.kt
 সংরক্ষিত তথ্য লোড হচ্ছে...,,ui,1,0,ArticleCommentForm.kt
 সংরক্ষিত তালিকার মধ্যে খুঁজুন...,,ui,1,0,BookmarksScreen.kt
 সংরক্ষিত প্রবন্ধ,,ui,1,0,BookmarksScreen.kt

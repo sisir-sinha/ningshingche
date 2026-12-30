@@ -78,6 +78,7 @@ import com.ningshingche.app.ui.theme.Kalpurush
 import com.ningshingche.app.ui.theme.BrandGold
 import com.ningshingche.app.ui.theme.BrandGoldLight
 import com.ningshingche.app.ui.editorial.LocalEditorialTokens
+import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.i18n.tNow
 
@@ -116,7 +117,9 @@ fun PortalDrawerContent(
     onCycleTheme: () -> Unit,
     onCloseDrawer: () -> Unit,
     isSignedIn: Boolean = false,
-    dashboardUnreadCount: Int = 0
+    dashboardUnreadCount: Int = 0,
+    /** How many articles this reader has saved — painted on the Saved row. */
+    savedCount: Int = 0
 ) {
     val exploreRoute = Screen.Explore.route
     val onExploreRoute = currentRoute.startsWith(exploreRoute)
@@ -175,7 +178,17 @@ fun PortalDrawerContent(
             DrawerRow(tNow("অনুসন্ধান"), Icons.Default.Search, currentRoute == Screen.Search.route) {
                 onCloseDrawer(); onNavigate(Screen.Search.route)
             }
-            DrawerRow(tNow("সংরক্ষিত"), Icons.Default.Bookmark, currentRoute == Screen.Bookmarks.route) {
+            // The Saved row carries how many saves the reader holds, so the
+            // count is visible before the page is even opened.
+            DrawerRow(
+                if (savedCount > 0) {
+                    tNow("সংরক্ষিত ({1})", toBengaliNumeral(savedCount))
+                } else {
+                    tNow("সংরক্ষিত")
+                },
+                Icons.Default.Bookmark,
+                currentRoute == Screen.Bookmarks.route
+            ) {
                 onCloseDrawer(); onNavigate(Screen.Bookmarks.route)
             }
 

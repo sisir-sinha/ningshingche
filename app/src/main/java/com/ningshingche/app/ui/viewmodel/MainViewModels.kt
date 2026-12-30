@@ -92,19 +92,96 @@ data class SavedCategory(val slug: String, val title: String, val count: Int)
  * App-wide saved-article state: the set of bookmarked ids plus a toggle. One
  * instance lives for the whole activity so every article card (home, lists,
  * explore, reader) shows the same save state instantly.
+ *
+ * Saves belong to the account (073): the local Room rows are the offline
+ * cache, and while signed in the account's own rows ride on top — read at
+ * sign-in, mirrored locally, and written through on every flip. A guest's
+ * saves stay on the device and travel up to the account at the next sign-in.
  */
 class SavedArticlesViewModel(
-    private val repository: ArticleRepository
+    private val repository: ArticleRepository,
+    private val fetchRemoteSaved: suspend () -> Set<String> = { emptySet() },
+    private val saveRemote: suspend (String) -> Boolean = { true },
+    private val unsaveRemote: suspend (String) -> Boolean = { true }
 ) : ViewModel() {
 
-    val savedIds: StateFlow<Set<String>> = repository.getAllBookmarks()
-        .map { bookmarks -> bookmarks.map { it.articleId }.toSet() }
+    private var accountId: String = ""
+
+    /** The account's saves (073), empty while signed out. */
+    private val _remoteIds = MutableStateFlow<Set<String>>(emptySet())
+
+    val savedIds: StateFlow<Set<String>> = combine(
+        repository.getAllBookmarks(), _remoteIds
+    ) { bookmarks, remote -> bookmarks.map { it.articleId }.toSet() + remote }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    /**
+     * The account behind the saves changed. Signing in reads the account's
+     * rows, mirrors them into the local cache, and pushes this device's
+     * guest saves up once; signing out (or switching) drops the remote
+     * half, so nobody else's saves are ever painted under this reader.
+     */
+    fun setAccount(id: String?) {
+        val uid = id.orEmpty()
+        if (uid == accountId) return
+        // The departing account's saves leave the device cache with it, so
+        // they are never uploaded to whoever signs in next on this phone.
+        // Pure guest saves (never synced) stay put for the next sign-in.
+        val departing = _remoteIds.value
+        accountId = uid
+        _remoteIds.value = emptySet()
+        if (uid.isBlank()) {
+            if (departing.isNotEmpty()) {
+                viewModelScope.launch { repository.removeLocalBookmarks(departing) }
+            }
+            return
+        }
+        viewModelScope.launch {
+            if (departing.isNotEmpty()) repository.removeLocalBookmarks(departing)
+            val remote = runCatching { fetchRemoteSaved() }.getOrDefault(emptySet())
+            if (accountId != uid) return@launch
+            _remoteIds.value = remote
+            if (remote.isNotEmpty()) repository.ensureLocalBookmarks(remote)
+            val localOnly = repository.getAllBookmarks().first()
+                .map { it.articleId }.toSet() - remote
+            for (localId in localOnly) {
+                if (accountId != uid) return@launch
+                if (runCatching { saveRemote(localId) }.getOrDefault(false)) {
+                    _remoteIds.value = _remoteIds.value + localId
+                }
+            }
+        }
+    }
 
     fun toggle(articleId: String, announce: Boolean = true) {
         if (articleId.isBlank()) return
         val wasSaved = articleId in savedIds.value
-        viewModelScope.launch { repository.toggleBookmark(articleId) }
+        viewModelScope.launch {
+            repository.toggleBookmark(articleId)
+            if (accountId.isBlank()) return@launch
+            // The account copy follows the local one; a refused write puts
+            // both halves back and says so, like the follow controller.
+            val nowSaved = !wasSaved
+            _remoteIds.value = if (nowSaved) {
+                _remoteIds.value + articleId
+            } else {
+                _remoteIds.value - articleId
+            }
+            val ok = runCatching {
+                if (nowSaved) saveRemote(articleId) else unsaveRemote(articleId)
+            }.getOrDefault(false)
+            if (!ok) {
+                _remoteIds.value = if (nowSaved) {
+                    _remoteIds.value - articleId
+                } else {
+                    _remoteIds.value + articleId
+                }
+                repository.toggleBookmark(articleId)
+                com.ningshingche.app.ui.components.AppToasts.show(
+                    tNow("কাজটি হয়নি — আবার চেষ্টা করুন")
+                )
+            }
+        }
         if (!announce) return
         if (wasSaved) {
             com.ningshingche.app.ui.components.AppToasts.undo(tNow("সংরক্ষণ সরানো হয়েছে")) {
@@ -120,7 +197,13 @@ class SavedArticlesViewModel(
 
 // Bookmarks ViewModel
 class BookmarksViewModel(
-    private val repository: ArticleRepository
+    private val repository: ArticleRepository,
+    /**
+     * The activity-wide saved state, wired by the navigation host. When it
+     * is present an unsave here goes through it, so the account copy (073)
+     * is removed too instead of resurrecting at the next sign-in.
+     */
+    var savedArticlesViewModel: SavedArticlesViewModel? = null
 ) : ViewModel() {
 
     private val _searchSavedQuery = MutableStateFlow("")
@@ -176,6 +259,11 @@ class BookmarksViewModel(
     }
 
     fun removeBookmark(articleId: String, announce: Boolean = true) {
+        val shared = savedArticlesViewModel
+        if (shared != null) {
+            shared.toggle(articleId, announce)
+            return
+        }
         viewModelScope.launch {
             repository.toggleBookmark(articleId)
         }
@@ -788,7 +876,12 @@ class ViewModelFactory(
         return when {
             modelClass.isAssignableFrom(HomeViewModel::class.java) -> HomeViewModel(repository) as T
             modelClass.isAssignableFrom(BookmarksViewModel::class.java) -> BookmarksViewModel(repository) as T
-            modelClass.isAssignableFrom(SavedArticlesViewModel::class.java) -> SavedArticlesViewModel(repository) as T
+            modelClass.isAssignableFrom(SavedArticlesViewModel::class.java) -> SavedArticlesViewModel(
+                repository,
+                fetchRemoteSaved = { supabaseClient.getMySavedArticleIds().getOrDefault(emptySet()) },
+                saveRemote = { id -> supabaseClient.saveArticleToAccount(id).getOrDefault(false) },
+                unsaveRemote = { id -> supabaseClient.unsaveArticleFromAccount(id).getOrDefault(false) }
+            ) as T
             modelClass.isAssignableFrom(SettingsViewModel::class.java) -> SettingsViewModel(preferencesRepository, repository, googleAuthRepository, supabaseClient, translations) as T
             modelClass.isAssignableFrom(PdfArchiveViewModel::class.java) -> PdfArchiveViewModel(repository) as T
             modelClass.isAssignableFrom(PdfViewerViewModel::class.java) ->

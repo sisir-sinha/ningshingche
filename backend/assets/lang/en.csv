@@ -524,7 +524,6 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 ডাউনলোড ব্যর্থ হয়েছে: {1},Download failed: {1}
 ডাউনলোড হচ্ছে...,Downloading...
 ডাউনলোড হয়নি,Not downloaded
-ডাউনলোড হয়নি।,It was not downloaded.
 ডার্ক,Dark
 ডার্ক থিম,Dark theme
 ডিজিটাল গ্রন্থাগার,Digital library
@@ -1061,6 +1060,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 সংরক্ষণ যায়নি ({1})। লিংক মেয়াদ শেষ হতে পারে।,Could not save ({1}). The link may have expired.
 সংরক্ষণ সরানো হয়েছে,The save was removed
 সংরক্ষিত,Saved
+সংরক্ষিত ({1}),Saved ({1})
 সংরক্ষিত তথ্য লোড হচ্ছে...,Loading the saved data...
 সংরক্ষিত তালিকার মধ্যে খুঁজুন...,Search within the saved list...
 সংরক্ষিত প্রবন্ধ,Saved articles
