@@ -19,7 +19,9 @@ test('dashboard gets paged lists and does not confuse request failures with zero
   const api = read('data/remote/SupabaseClient.kt');
   assert.match(api, /limit=\$pageSize&offset=\$offset/);
   assert.match(api, /if \(page.length\(\) < pageSize\) return all/);
-  assert.equal((api.match(/val rows = dashboardRows\(/g) || []).length, 3);
+  assert.equal((api.match(/val rows = dashboardRows\(/g) || []).length, 2);
+  assert.match(api, /\/rpc\/my_music_tracks/);
+  assert.match(api, /createUserAuthedRequestBuilder\(/);
   const model = read('ui/viewmodel/ReaderWorkspaceViewModel.kt');
   for (const flag of ['articlesAvailable', 'commentsAvailable', 'songsAvailable', 'viewsAvailable'])
     assert.match(model, new RegExp(`${flag} =`));

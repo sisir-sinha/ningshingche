@@ -71,6 +71,7 @@ bengali,bishnupriya,kind,uses,slots,screens
 সব দেখুন,,ui,4,0,"ForumScreens.kt, HomeScreen.kt, ReaderViewModels.kt"
 সময়,,ui,4,0,"MemoryGameScreen.kt, MusicPlayer.kt, NumberGameScreen.kt, WordGameScreen.kt"
 সম্পাদকীয়,,ui,4,0,"NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
+সাইন ইন করা নেই। আবার প্রবেশ করুন।,,ui,4,0,SupabaseClient.kt
 স্মৃতিচারণ,,ui,4,0,"EditorialComponents.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
 স্লিপ টাইমার,,ui,4,0,MusicPlayer.kt
 Google সাইন-ইন সময় শেষ হয়েছে। আবার চেষ্টা করুন।,,ui,3,0,"GoogleAuthMapper.kt, GoogleAuthRepository.kt"
@@ -129,7 +130,6 @@ Google সাইন-ইন সময় শেষ হয়েছে। আব�
 সহজ,,ui,3,0,"ChessGameScreen.kt, QuizGameScreen.kt, WordGameScreen.kt"
 সাইন ইন,,ui,3,0,"AccountHeaderButton.kt, ArticleScreen.kt, LoginScreen.kt"
 সাইন ইন করা নেই।,,ui,3,0,"SupabaseClient.kt, UserProfileScreen.kt"
-সাইন ইন করা নেই। আবার প্রবেশ করুন।,,ui,3,0,SupabaseClient.kt
 সাধারণ,,ui,3,0,"ArticleRepository.kt, PortalModels.kt"
 সাম্প্রতিক,,ui,3,0,"ForumScreens.kt, HomeScreen.kt"
 সাহিত্য ও সংকলন,,content,3,0,NinghsingCheContentData.kt
@@ -366,7 +366,6 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 অধ্যাপক বারীন্দ্র কুমার সিংহ ও সম্পাদনা পরিষদ,,content,1,0,NinghsingCheContentData.kt
 "অনন্য রাগ, পাখোয়াজ ও করতাল সংবলিত মণিপুরি লোকসংগীতের গভীরতা, বৈষ্ণব পদাবলী এবং বাউলধারার সমন্বিত রূপ।",,content,1,0,NinghsingCheContentData.kt
 অনুবাদ হালনাগাদ করুন,,ui,1,0,SettingsScreen.kt
-অনুমোদনের পর আপনার মন্তব্য এখানে প্রকাশিত হবে।,,ui,1,0,ArticleScreen.kt
 অনুমোদিত ({1}),,ui,1,0,ForumScreens.kt
 অনুসন্ধানের ফল,,ui,1,0,ForumScreens.kt
 অনুসরণ করছেন,,ui,1,0,Follows.kt
@@ -409,6 +408,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 অ্যাডমিন নতুন বার্তা পাঠালে,,ui,1,0,AppNotificationManager.kt
 অ্যাডমিন বার্তা,,ui,1,0,AppNotificationManager.kt
 অ্যাডমিনকে প্রশ্ন বা অনুরোধ পাঠান। উত্তর এখানে দেখাবে।,,ui,1,0,UserDashboardScreen.kt
+অ্যাডমিনের অনুমোদনের পর গানটি এখানে বাজবে।,,ui,1,0,UserDashboardScreen.kt
 অ্যানোটেশন দেখান,,ui,1,0,PdfViewerScreen.kt
 অ্যান্ড্রয়েড সিস্টেম নোটিফিকেশন চালু রাখুন,,ui,1,0,SettingsScreen.kt
 অ্যাপ আপডেট হয়েছে,,ui,1,0,ContentUpdateNotifier.kt
@@ -445,7 +445,9 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 আপনার উত্তরে নতুন জবাব এসেছে,,ui,1,0,LiveNoticeText.kt
 আপনার উত্তরে নতুন প্রতিক্রিয়া এসেছে,,ui,1,0,LiveNoticeText.kt
 আপনার কোনো মন্তব্য পাওয়া যায়নি।,,ui,1,0,UserDashboardScreen.kt
+আপনার গানের তালিকা লোড হয়নি ({1}).,,ui,1,1,SupabaseClient.kt
 আপনার ড্যাশবোর্ডে স্বাগতম,,ui,1,0,UserDashboardScreen.kt
+আপনার নতুন মন্তব্য এখানেই প্রকাশিত হবে।,,ui,1,0,ArticleScreen.kt
 আপনার পছন্দের প্রদর্শন শৈলী নির্বাচন করুন:,,ui,1,0,SettingsScreen.kt
 আপনার পয়েন্ট,,ui,1,0,ContributorScreen.kt
 আপনার পরিসংখ্যান,,ui,1,0,UserDashboardScreen.kt
@@ -482,7 +484,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 আলোচনা আনা যায়নি।,,ui,1,0,ReaderViewModels.kt
 আলোচনা ও মন্তব্য,,ui,1,0,AppNotificationManager.kt
 আলোচনা করতে সাইন ইন করুন,,ui,1,0,ForumScreens.kt
-আলোচনা খুলুন,,ui,1,0,ForumScreens.kt
+আলোচনা জমা হয়েছে। প্রশাসকের অনুমোদনের পর এটি প্রকাশ পাবে।,,ui,1,0,ForumScreens.kt
 আলোচনা পাওয়া যায়নি।,,ui,1,0,ForumScreens.kt
 আলোচনা লোড হয়নি।,,ui,1,0,ForumScreens.kt
 আলোচনায় লিখতে অ্যাকাউন্ট লাগবে — এই বাটন সাইন-ইন পাতায় নিয়ে যাবে। পড়তে কোনো অ্যাকাউন্ট লাগে না।,,ui,1,0,ForumScreens.kt
@@ -911,6 +913,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 পরের প্রশ্ন,,ui,1,0,QuizGameScreen.kt
 পরের সংখ্যা,,ui,1,0,NumberGameScreen.kt
 পর্যালোচনায়,,ui,1,0,UserDashboardScreen.kt
+পর্যালোচনার জন্য পাঠান,,ui,1,0,ForumScreens.kt
 পর্যালোচিত,,ui,1,0,UserDashboardScreen.kt
 পলাশ,,content,1,0,AuthorProfiles.kt
 পল্লী,,ui,1,0,MusicGenres.kt
@@ -1154,10 +1157,10 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 মন্তব্য করিক,,ui,1,0,NingshingCheWebsiteClient.kt
 মন্তব্য করুন,,ui,1,0,ArticleCommentForm.kt
 মন্তব্য জমা দিন,,ui,1,0,ArticleCommentForm.kt
-মন্তব্য জমা হয়েছে। অনুমোদনের পর প্রকাশিত হবে।,,ui,1,0,ReaderViewModels.kt
 "মন্তব্য ট্যাবে আপনার করা মন্তব্যগুলো, বার্তা ট্যাবে অ্যাডমিনের সঙ্গে কথা বলা যাবে। উপরের ঘণ্টা বোতামে বিজ্ঞপ্তিগুলো — লেখা প্রকাশিত হলে বা মন্তব্য এলে এখানেই জানা যাবে।",,ui,1,0,UserDashboardScreen.kt
 মন্তব্য পাঠানি ইল। পর্যালোচনার পর প্রকাশ অইতই।,,ui,1,0,NingshingCheWebsiteClient.kt
 মন্তব্য পাঠানো হচ্ছে...,,ui,1,0,ReaderViewModels.kt
+মন্তব্য প্রকাশিত হয়েছে।,,ui,1,0,ReaderViewModels.kt
 মন্তব্য মুছে ফেলা যায়নি।,,ui,1,0,ReaderViewModels.kt
 মন্তব্যের খবর,,ui,1,0,ContentNotice.kt
 "মহারাস, বসন্তরাস, তাল-লয়, ঢাকের বোল এবং বিষ্ণুপ্রিয়া মণিপুরি ধ্রুপদী নৃত্যকলার পূর্ণাঙ্গ সচিত্র নির্দেশিকা।",,content,1,0,NinghsingCheContentData.kt

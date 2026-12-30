@@ -1574,7 +1574,17 @@ class SupabaseClient(
             val clean = userId.trim()
             if (clean.isBlank()) return@withContext Result.failure(Exception("Missing account"))
             try {
-                val rows = dashboardRows("${SupabaseConfig.restBaseUrl}/music_tracks?select=*&user_id=eq.$clean&order=created_at.desc,id.desc")
+                val jwt = sessionUserJwt()
+                    ?: return@withContext Result.failure(Exception("সাইন ইন করা নেই। আবার প্রবেশ করুন।"))
+                val request = createUserAuthedRequestBuilder(
+                    "${SupabaseConfig.restBaseUrl}/rpc/my_music_tracks", jwt
+                ).post("{}".toRequestBody(jsonMediaType)).build()
+                val response = httpClient.newCall(request).execute()
+                val body = response.body?.string().orEmpty()
+                if (!response.isSuccessful) {
+                    return@withContext Result.failure(Exception("আপনার গানের তালিকা লোড হয়নি (${response.code})."))
+                }
+                val rows = JSONArray(body.ifBlank { "[]" })
                 Result.success((0 until rows.length()).map { SubmittedMusicRecord.fromJson(rows.getJSONObject(it)) })
             } catch (e: Exception) { Result.failure(e) }
         }
@@ -1684,7 +1694,8 @@ class SupabaseClient(
                 album = album.trim(),
                 genre = genre.trim(),
                 thumbnailUrl = thumbnailUrl,
-                audioUrl = audioUrl.trim()
+                audioUrl = audioUrl.trim(),
+                status = "Pending"
             )
             val sizeMb = kotlin.math.round(fileSizeMb.coerceAtLeast(0.0) * 100.0) / 100.0
             val payload = JSONObject().apply {
@@ -1700,6 +1711,7 @@ class SupabaseClient(
                 put("file_storage_path", storagePath)
                 put("duration_seconds", durationSeconds.coerceAtLeast(0))
                 put("file_size_mb", sizeMb)
+                put("status", "Pending")
             }
             val url = "${SupabaseConfig.restBaseUrl}/music_tracks"
             val request = createUserAuthedRequestBuilder(url, jwt)
@@ -1730,25 +1742,8 @@ class SupabaseClient(
         }
     }
 
-    suspend fun countMyMusicTracks(userId: String): Int = withContext(Dispatchers.IO) {
-        val clean = userId.trim()
-        if (clean.isBlank() || clean.length != 36 || runCatching { java.util.UUID.fromString(clean) }.isFailure) {
-            return@withContext 0
-        }
-        try {
-            val url = "${SupabaseConfig.restBaseUrl}/music_tracks?select=id&user_id=eq.$clean"
-            val request = createBaseRequestBuilder(url)
-                .header("Prefer", "count=exact")
-                .header("Range", "0-0")
-                .get()
-                .build()
-            val response = httpClient.newCall(request).execute()
-            response.body?.close()
-            if (!response.isSuccessful) 0 else parseContentRangeTotal(response)
-        } catch (_: Exception) {
-            0
-        }
-    }
+    suspend fun countMyMusicTracks(userId: String): Int =
+        getMyMusicTracks(userId).getOrNull()?.size ?: 0
 
     /**
      * The reader's own view totals, as the database counts them (migration 025).

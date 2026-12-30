@@ -872,8 +872,8 @@ class PortalRepository(
     }
 
     /**
-     * Signed-in comment submission. Pending comments remain invisible until
-     * a moderator approves them in the dashboard.
+     * Signed-in comment submission. Article comments are published immediately;
+     * only books, songs, and new forum discussions wait for editorial review.
      */
     suspend fun postComment(
         blogId: String,
@@ -897,13 +897,13 @@ class PortalRepository(
                     email = email.orEmpty().trim(),
                     phone = phone.trim(),
                     content = content.trim(),
-                    status = "Unpublish",
+                    status = "Publish",
                     avatarUrl = avatarUrl.trim(),
                     userId = userId
                 ),
                 expectedUserId = userId
             )
-            // The successful pending insert has no response body (201/204).
+            // The successful published insert has no response body (201/204).
             if (!response.isSuccessful) throw httpError(response.code(), response)
             Result.success(Unit)
         } catch (cancelled: CancellationException) {

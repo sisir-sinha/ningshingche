@@ -1052,9 +1052,11 @@ private fun ContentPane(
     var preview by remember { mutableStateOf<SubmittedBlogRecord?>(null) }
     val scope = rememberCoroutineScope()
     val player = LocalMusicController.current
-    // Songs are catalogue rows, so the dashboard's own list is the queue the
-    // player opens with.
-    val musicQueue = remember(tracks) { tracks.map { it.toMusicTrack() } }
+    // Only published songs belong to the public player queue. Pending and
+    // rejected uploads remain visible as private workspace records.
+    val musicQueue = remember(tracks) {
+        tracks.filter { it.status.equals("Published", ignoreCase = true) }.map { it.toMusicTrack() }
+    }
     val rows = remember(articles, tracks, filter) {
         val articleRows = if (filter != ContentFilter.Songs && filter != ContentFilter.Books) {
             articles.map {
@@ -1068,9 +1070,9 @@ private fun ContentPane(
                     isMusic = true,
                     title = it.title,
                     subtitle = listOf(it.artist, it.album).filter { s -> s.isNotBlank() }.joinToString(" · ").ifBlank { tNow("গান") },
-                    // A song in the catalogue is live in the app's music screen,
-                    // which is also where tapping the row sends the reader.
-                    status = "Published",
+                    // Pending and rejected songs stay in this private workspace,
+                    // but are not presented as live catalogue entries.
+                    status = it.status,
                     thumbnail = it.thumbnailUrl,
                     article = null,
                     music = it,
@@ -1185,8 +1187,12 @@ private fun ContentPane(
                         val article = row.article
                         when {
                             article == null -> {
-                                // A song: open it where the app keeps it — the
-                                // player, with the dashboard's songs as the queue.
+                                if (!isPublishedStatus(row.status)) {
+                                    AppToasts.show(tNow("অ্যাডমিনের অনুমোদনের পর গানটি এখানে বাজবে।"))
+                                    return@ContentCard
+                                }
+                                // A published song opens in the player, with only
+                                // published dashboard songs in its queue.
                                 val track = row.music?.toMusicTrack() ?: return@ContentCard
                                 if (track.hasPlayableSource()) {
                                     player.play(track, musicQueue.ifEmpty { listOf(track) }, expand = true)
@@ -2200,7 +2206,7 @@ private fun ContentStatusChip(status: String, modifier: Modifier = Modifier) {
     val label = statusLabel(status)
     if (label.isBlank()) return
     val tint = when (status.lowercase()) {
-        "published", "approved" -> Color(0xFF2E9E5B)
+        "published", "publish", "approved" -> Color(0xFF2E9E5B)
         "rejected" -> Color(0xFFE05252)
         "reviewed" -> Color(0xFF4A90D9)
         else -> Color(0xFFD98A1F)
@@ -2258,7 +2264,7 @@ private fun CommentStatusCard(comment: CommentRecord, highlighted: Boolean = fal
 private fun statusLabel(status: String): String {
     return when (status.lowercase()) {
         "pending" -> tNow("অপেক্ষমাণ")
-        "published", "approved" -> tNow("প্রকাশিত")
+        "published", "publish", "approved" -> tNow("প্রকাশিত")
         "rejected" -> tNow("প্রত্যাখ্যাত")
         "reviewed" -> tNow("পর্যালোচিত")
         else -> status
@@ -2268,7 +2274,7 @@ private fun statusLabel(status: String): String {
 /** Whether the piece is out in the app, and so has somewhere to open to. */
 private fun isPublishedStatus(status: String): Boolean {
     val value = status.lowercase()
-    return value == "published" || value == "approved"
+    return value == "published" || value == "approved" || value == "publish"
 }
 
 private fun renderPdfPreview(context: android.content.Context, uri: Uri): Bitmap? {

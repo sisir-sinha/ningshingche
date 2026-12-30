@@ -901,7 +901,7 @@ private fun ArticleReaderContent(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = tNow("অনুমোদনের পর আপনার মন্তব্য এখানে প্রকাশিত হবে।"),
+                            text = tNow("আপনার নতুন মন্তব্য এখানেই প্রকাশিত হবে।"),
                             fontFamily = Kalpurush,
                             fontSize = textSize(13),
                             lineHeight = leading(13),

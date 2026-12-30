@@ -11,6 +11,9 @@
     'বাদ্যযন্ত্র', 'রক'
   ];
   let root;
+  const MUSIC_STATUSES = ['Pending', 'Published', 'Rejected'];
+  const musicStatus = (record) => MUSIC_STATUSES.includes(record?.status) ? record.status : 'Published';
+  const isPendingMusic = (record) => musicStatus(record) === 'Pending';
 
   // ---------- Dynamic placeholder helpers ----------
   function getStaticPlaceholder(kind) {
@@ -567,20 +570,27 @@
       const thumbnail = resolveCover(record);
       const subtitleParts = [record.artist, record.bn_artist, record.album, record.bn_album].filter(Boolean);
       const displayTitle = record.bn_title ? `${record.title} · ${record.bn_title}` : record.title;
+      const status = musicStatus(record);
+      const pending = status === 'Pending';
       return `
         <tr>
           <td data-label="Track"><div class="video-cell"><img src="${escapeHTML(thumbnail)}" alt="" loading="lazy" referrerpolicy="no-referrer" style="width:44px;height:44px;object-fit:cover;border-radius:8px;background:var(--surface-subtle)" onerror="this.src='${getStaticPlaceholder('cover')}'"><div><strong>${escapeHTML(displayTitle)}</strong><small>${escapeHTML(subtitleParts.join(' · ') || record.description || '')}</small></div></div></td>
           <td data-label="Genre">${genreBadges(record.genre)}</td>
+          <td data-label="Status">${NC.components.statusBadge(status)}</td>
           <td data-label="Length">${escapeHTML(durationLabel(record.duration_seconds))}</td>
           <td data-label="Added">${escapeHTML(formatDate(record.created_at))}</td>
           <td data-label="Actions" class="text-right">${NC.components.rowActions([
             { action: 'view', id: record.id, label: 'Preview track', icon: 'fa-play' },
             { action: 'edit', id: record.id, label: 'Edit track', icon: 'fa-pen' },
+            ...(pending ? [
+              { action: 'approve', id: record.id, label: 'Approve & publish', icon: 'fa-circle-check' },
+              { action: 'reject', id: record.id, label: 'Reject submission', icon: 'fa-circle-xmark', danger: true }
+            ] : []),
             { action: 'delete', id: record.id, label: 'Delete track', icon: 'fa-trash', danger: true }
           ])}</td>
         </tr>`;
     }).join('');
-    content.innerHTML = `${NC.components.tableShell({ caption: 'Music', minWidth: '820px', head: '<tr><th>Track</th><th>Genre</th><th>Length</th><th>Added</th><th class="text-right">Actions</th></tr>', body })}${NC.components.pagination({ page: state.page, pageSize: state.pageSize, total })}`;
+    content.innerHTML = `${NC.components.tableShell({ caption: 'Music', minWidth: '820px', head: '<tr><th>Track</th><th>Genre</th><th>Status</th><th>Length</th><th>Added</th><th class="text-right">Actions</th></tr>', body })}${NC.components.pagination({ page: state.page, pageSize: state.pageSize, total })}`;
     bindEvents(content); NC.components.bindImageFallbacks(content);
   }
 
@@ -592,6 +602,8 @@
       if (button.dataset.action === 'view') openView(record);
       if (button.dataset.action === 'edit') openForm(record);
       if (button.dataset.action === 'delete') remove(record);
+      if (button.dataset.action === 'approve') reviewTrack(record, 'approve', button);
+      if (button.dataset.action === 'reject') reviewTrack(record, 'reject', button);
     }));
     NC.crud.bindPagination(root, state, renderList);
   }
@@ -645,6 +657,7 @@
       title: record ? 'Edit track' : 'Add track', eyebrow: 'Music library', size: 'xl',
       description: 'Upload an MP3 to Supabase Storage so the app streams a lasting public URL. Add Bangla titles for bilingual display; placeholders are shown when images are left empty.',
       content: `<form id="music-form" class="form-stack" novalidate>
+        <div class="field"><label class="field-label" for="track-status">Moderation status</label><select class="form-input" id="track-status" name="status">${MUSIC_STATUSES.map((status) => `<option value="${status}" ${musicStatus(record || {}) === status ? 'selected' : ''}>${status}</option>`).join('')}</select><span class="field-hint">Reader submissions arrive as Pending. Only Published tracks appear in the public player.</span></div>
         <div class="form-grid-2">
           <div class="field"><label class="field-label" for="track-title">Title <span aria-hidden="true">*</span></label><input class="form-input" id="track-title" name="title" value="${escapeHTML(record?.title || '')}" autofocus><p class="field-error hidden" data-field-error="title"></p></div>
           <div class="field"><label class="field-label" for="track-bn-title">Bangla Title (bn_title)</label><input class="form-input" id="track-bn-title" name="bn_title" value="${escapeHTML(record?.bn_title || '')}" placeholder="বাংলা শিরোনাম"><p class="field-hint">Appears with English title; also shown in cover placeholder.</p></div>
@@ -836,6 +849,7 @@
           try {
             await NC.crud.save('music', record?.id, {
               title: data.title, bn_title: data.bn_title || '',
+              status: MUSIC_STATUSES.includes(data.status) ? data.status : musicStatus(record || {}),
               artist: data.artist || '', bn_artist: data.bn_artist || '',
               album: data.album || '', bn_album: data.bn_album || '',
               genre: genres.getValue() || data.genre || '',
@@ -855,6 +869,23 @@
         });
       }
     });
+  }
+
+  async function reviewTrack(record, action, button) {
+    const approved = action === 'approve';
+    if (!await NC.components.confirm({
+      title: approved ? 'Publish this song?' : 'Reject this song?',
+      description: approved ? 'The track will become visible in the public music player.' : 'The track will remain hidden from readers.',
+      danger: !approved
+    })) return;
+    NC.utils.setButtonLoading(button, true, '');
+    try {
+      await NC.api.rpc('dashboard_review_music', { p_id: record.id, p_action: action });
+      NC.components.toast(approved ? 'Song approved and published.' : 'Song submission rejected.', 'success');
+      await load();
+    } catch (error) {
+      NC.components.toast(NC.api.userMessage(error, 'Could not review the song.'), 'error');
+    } finally { NC.utils.setButtonLoading(button, false); }
   }
 
   async function remove(record) {
@@ -881,10 +912,15 @@
 
   function render(container, context = {}) {
     root = container;
-    root.innerHTML = `${NC.components.pageHeader({ eyebrow: 'Multimedia', title: 'Music', description: 'Upload MP3 tracks for the in-app player. Artist & Album are searchable comboboxes; placeholders show Bangla names with random colors.', breadcrumb: [{ label: 'Music' }], actions: `<button type="button" class="btn btn-secondary" data-import-json><i class="fa-regular fa-file-code" aria-hidden="true"></i>Import JSON</button><button type="button" class="btn btn-primary" data-add-track><i class="fa-regular fa-plus" aria-hidden="true"></i>Add track</button>` })}<section class="surface"><div class="list-toolbar"><label class="search-field"><i class="fa-regular fa-magnifying-glass" aria-hidden="true"></i><span class="sr-only">Search music</span><input type="search" placeholder="Search tracks (title, Bangla, artist, album)…" data-music-search></label><span class="field-hint" style="margin-left:auto">Placeholders = Bangla title/artist/album · random color</span></div><div data-music-content>${NC.components.skeleton(7, 5)}</div></section>`;
+    root.innerHTML = `${NC.components.pageHeader({ eyebrow: 'Multimedia', title: 'Music', description: 'Upload MP3 tracks for the in-app player. Artist & Album are searchable comboboxes; placeholders show Bangla names with random colors.', breadcrumb: [{ label: 'Music' }], actions: `<button type="button" class="btn btn-secondary" data-import-json><i class="fa-regular fa-file-code" aria-hidden="true"></i>Import JSON</button><button type="button" class="btn btn-primary" data-add-track><i class="fa-regular fa-plus" aria-hidden="true"></i>Add track</button>` })}<section class="surface"><div class="list-toolbar"><label class="search-field"><i class="fa-regular fa-magnifying-glass" aria-hidden="true"></i><span class="sr-only">Search music</span><input type="search" placeholder="Search tracks (title, Bangla, artist, album)…" data-music-search></label><select class="form-input toolbar-select" data-music-status aria-label="Filter music status"><option value="all">All statuses</option>${MUSIC_STATUSES.map((status) => `<option value="${status}">${status}</option>`).join('')}</select><span class="field-hint" style="margin-left:auto">Placeholders = Bangla title/artist/album · random color</span></div><div data-music-content>${NC.components.skeleton(7, 5)}</div></section>`;
     root.querySelector('[data-add-track]').addEventListener('click', () => openForm());
     root.querySelector('[data-import-json]').addEventListener('click', () => openJsonImport());
     root.querySelector('[data-music-search]').addEventListener('input', debounce((event) => { state.setQuery(event.target.value); renderList(); }, 220));
+    root.querySelector('[data-music-status]').addEventListener('change', (event) => {
+      const selected = event.target.value;
+      state.setFilter('status', selected === 'all' ? 'all' : (_, record) => musicStatus(record) === selected);
+      renderList();
+    });
     return load(context);
   }
 

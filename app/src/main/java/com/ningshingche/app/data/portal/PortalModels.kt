@@ -302,7 +302,9 @@ data class ForumDiscussion(
      */
     val coverImageUrl: String = "",
     /** Opened by the NingshingChe admin — the সাম্প্রতিক filter's third option. */
-    val isOfficial: Boolean = false
+    val isOfficial: Boolean = false,
+    /** Draft waits for admin approval; Publish and Unpublish are moderated states. */
+    val status: String = "Publish"
 ) {
     /** A discussion nobody has answered reads differently on a card. */
     val hasReplies: Boolean get() = replies > 0
@@ -677,7 +679,8 @@ internal fun ForumDiscussionDto.toModel() = ForumDiscussion(
     // showing "শেষ উত্তর" has to fall back to.
     lastActivityAt = lastReplyAt.orEmpty().ifBlank { createdAt.orEmpty() },
     coverImageUrl = coverImageUrl.orEmpty().trim(),
-    isOfficial = isOfficial ?: false
+    isOfficial = isOfficial ?: false,
+    status = status ?: "Publish"
 )
 
 internal fun ForumReplyDto.toModel() = ForumReply(

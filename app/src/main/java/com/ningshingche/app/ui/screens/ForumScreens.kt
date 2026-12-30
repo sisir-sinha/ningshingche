@@ -2886,6 +2886,7 @@ fun NewDiscussionScreen(
 
     var posting by remember { mutableStateOf(false) }
     var postError by remember { mutableStateOf<String?>(null) }
+    var postNotice by remember { mutableStateOf<String?>(null) }
     val currentConsentKey by rememberUpdatedState(consentKey)
     var termsOk by remember(termsAccepted, consentKey) { mutableStateOf(termsAccepted) }
     var termsPrompt by remember(consentKey) { mutableStateOf(false) }
@@ -3133,6 +3134,18 @@ fun NewDiscussionScreen(
                     )
                 }
             }
+            postNotice?.let { message ->
+                item {
+                    Text(
+                        text = message,
+                        fontFamily = Kalpurush,
+                        fontSize = textSize(12),
+                        lineHeight = leading(12),
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.testTag("forum_new_pending")
+                    )
+                }
+            }
 
             item {
                 Button(
@@ -3142,6 +3155,7 @@ fun NewDiscussionScreen(
                         } else scope.launch {
                             posting = true
                             postError = null
+                            postNotice = null
                             // The files ride with the body, on their way out — and
                             // only here, so nothing is inserted into the writing.
                             post(
@@ -3155,7 +3169,11 @@ fun NewDiscussionScreen(
                                     // Cleared only here: the draft has been posted,
                                     // and there is nothing to come back to.
                                     draftStore.clearComposer()
-                                    onPosted(created)
+                                    if (created.discussion.status == "Draft") {
+                                        postNotice = tNow("আলোচনা জমা হয়েছে। প্রশাসকের অনুমোদনের পর এটি প্রকাশ পাবে।")
+                                    } else {
+                                        onPosted(created)
+                                    }
                                 }
                                 .onFailure { failure ->
                                     postError = when (failure) {
@@ -3189,7 +3207,7 @@ fun NewDiscussionScreen(
                 )
                         Spacer(Modifier.width(EditorialSpace.xs))
                         Text(
-                            text = tNow("আলোচনা খুলুন"),
+                            text = tNow("পর্যালোচনার জন্য পাঠান"),
                             fontFamily = Kalpurush,
                             fontWeight = FontWeight.Bold
                         )

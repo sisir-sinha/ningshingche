@@ -80,7 +80,6 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 অতিথি ভিউ,Guest views
 অথবা,or
 অনুবাদ হালনাগাদ করুন,Update the translations
-অনুমোদনের পর আপনার মন্তব্য এখানে প্রকাশিত হবে।,Your comment appears here after approval.
 অনুমোদিত,Approved
 অনুমোদিত ({1}),Approved ({1})
 অনুসন্ধান,Search
@@ -130,6 +129,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 অ্যাডমিন নতুন বার্তা পাঠালে,When an admin sends a new message
 অ্যাডমিন বার্তা,Admin message
 অ্যাডমিনকে প্রশ্ন বা অনুরোধ পাঠান। উত্তর এখানে দেখাবে।,Send the admin a question or a request. The answer appears here.
+অ্যাডমিনের অনুমোদনের পর গানটি এখানে বাজবে।,The song will play here after admin approval.
 অ্যাডমিনের বার্তা,The admin's message
 অ্যানোটেশন দেখান,Show annotations
 অ্যান্ড্রয়েড সিস্টেম নোটিফিকেশন চালু রাখুন,Keep Android system notifications on
@@ -167,8 +167,10 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 আপনার উত্তরে নতুন প্রতিক্রিয়া এসেছে,New reaction to your reply
 আপনার কোনো মন্তব্য পাওয়া যায়নি।,No comment of yours was found.
 আপনার গানে শ্রোতাদের মোট শোনার সময় (মিনিট),Total time listeners spent on your songs (minutes)
+আপনার গানের তালিকা লোড হয়নি ({1}).,Your song list could not be loaded ({1}).
 আপনার চাল,Your move
 আপনার ড্যাশবোর্ডে স্বাগতম,Welcome to your dashboard
+আপনার নতুন মন্তব্য এখানেই প্রকাশিত হবে।,Your new comment will be published here.
 আপনার পছন্দের প্রদর্শন শৈলী নির্বাচন করুন:,Choose how you would like it shown:
 আপনার পয়েন্ট,Your points
 আপনার পরিসংখ্যান,Your statistics
@@ -214,8 +216,8 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 আলোচনা ও মন্তব্য,Discussions and comments
 আলোচনা করতে সাইন ইন করুন,Sign in to join the discussion
 আলোচনা খুঁজুন,Search discussions
-আলোচনা খুলুন,Open the discussion
 আলোচনা খোলা যায়নি।,Could not open the discussion.
+আলোচনা জমা হয়েছে। প্রশাসকের অনুমোদনের পর এটি প্রকাশ পাবে।,Discussion submitted. It will be published after admin approval.
 আলোচনা পাওয়া যায়নি।,No discussion found.
 আলোচনা ভিউ,Discussion views
 আলোচনা লোড হয়নি।,The discussion did not load.
@@ -655,6 +657,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 পরের সংখ্যা,Next number
 পর্যালোচনা,Review
 পর্যালোচনায়,Under review
+পর্যালোচনার জন্য পাঠান,Send for review
 পর্যালোচিত,Reviewed
 পল্লী,Palli
 পাজল মিলে গেছে।,The puzzle is solved.
@@ -912,11 +915,11 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 মন্তব্য করিক,Comment
 মন্তব্য করুন,Comment
 মন্তব্য জমা দিন,Submit the comment
-মন্তব্য জমা হয়েছে। অনুমোদনের পর প্রকাশিত হবে।,The comment is submitted. It appears after approval.
 "মন্তব্য ট্যাবে আপনার করা মন্তব্যগুলো, বার্তা ট্যাবে অ্যাডমিনের সঙ্গে কথা বলা যাবে। উপরের ঘণ্টা বোতামে বিজ্ঞপ্তিগুলো — লেখা প্রকাশিত হলে বা মন্তব্য এলে এখানেই জানা যাবে।","Your comments live in the Comments tab, and you can talk to the admin in the Messages tab. Notifications — when a piece is published or a comment arrives — are behind the bell above."
 মন্তব্য পাঠানি ইল। পর্যালোচনার পর প্রকাশ অইতই।,The comment was sent. It appears after review.
 মন্তব্য পাঠানো হচ্ছে...,Sending the comment...
 মন্তব্য প্রকাশিত হয়েছে,The comment is published
+মন্তব্য প্রকাশিত হয়েছে।,The comment is published
 মন্তব্য মুছে ফেলা যায়নি।,Could not delete the comment.
 মন্তব্যের খবর,Comment updates
 মাঝখানের বড় বাটনটি গান চালু ও বন্ধ করে।,The big middle button plays and pauses the song.

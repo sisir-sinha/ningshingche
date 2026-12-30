@@ -160,7 +160,9 @@ data class SubmittedMusicRecord(
     val genre: String = "",
     val thumbnailUrl: String = "",
     val audioUrl: String = "",
-    val createdAt: String = ""
+    val createdAt: String = "",
+    /** Pending, Published, or Rejected after editorial review. */
+    val status: String = "Pending"
 ) {
     companion object {
         fun fromJson(json: JSONObject): SubmittedMusicRecord = SubmittedMusicRecord(
@@ -171,7 +173,8 @@ data class SubmittedMusicRecord(
             genre = json.optString("genre", ""),
             thumbnailUrl = json.optString("thumbnail_url", ""),
             audioUrl = json.optString("audio_url", ""),
-            createdAt = json.optString("created_at", "")
+            createdAt = json.optString("created_at", ""),
+            status = json.optString("status", "Pending")
         )
     }
 }

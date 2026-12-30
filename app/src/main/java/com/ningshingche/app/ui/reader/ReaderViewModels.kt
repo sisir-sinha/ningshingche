@@ -758,11 +758,13 @@ class ArticleViewModel(
                             identityFromAccount = true
                         )
                     }
-                    _commentStatus.value = tNow("মন্তব্য জমা হয়েছে। অনুমোদনের পর প্রকাশিত হবে।")
+                    _commentStatus.value = tNow("মন্তব্য প্রকাশিত হয়েছে।")
+                    val refreshedComments = repository.comments(current.article.id).getOrNull()
                     _state.update { state ->
                         (state as? ArticleUiState.Ready)?.takeIf { it.article.id == current.article.id }
-                            ?.copy(commentPosted = true) ?: state
+                            ?.copy(commentPosted = true, comments = refreshedComments ?: it.comments) ?: state
                     }
+                    PortalProvider.refreshPublicCacheSoon()
                 }.onFailure { error ->
                     if (currentUser.value?.id != account.id) return@onFailure
                     _commentForm.update { it.copy(isError = true) }

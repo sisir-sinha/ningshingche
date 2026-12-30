@@ -392,6 +392,7 @@ interface PortalApi {
     @GET("music_tracks")
     suspend fun musicTracks(
         @Query("select") select: String = MUSIC_COLUMNS,
+        @Query("status") status: String = "eq.Published",
         @Query("order") order: String = "sort_order.asc,created_at.desc,id.asc",
         @Query("limit") limit: Int? = null,
         @Query("offset") offset: Int? = null,
@@ -419,10 +420,9 @@ interface PortalApi {
     ): Response<List<CommentDto>>
 
     /**
-     * Signed-in comment submission. The reader must match user_id; the row
-     * lands as `Unpublish` until a moderator approves it.
+     * Signed-in comment submission. The reader must match user_id; migration
+     * 070 publishes new article comments immediately and leaves old rows alone.
      */
-    // Anonymous users may INSERT an Unpublish row, but may not SELECT it.
     // Asking for a representation triggers the SELECT policy and rejects the insert.
     @Headers("Prefer: return=minimal")
     @POST("comments")

@@ -172,7 +172,8 @@ data class SettingsDto(
 
 /**
  * Payload for an authenticated comment insert. The user ID is checked against
- * the signed-in session, and Unpublish comments await dashboard moderation.
+ * the signed-in session. Article comments are published immediately; the
+ * database also enforces this for older clients.
  */
 @JsonClass(generateAdapter = true)
 data class NewCommentDto(
@@ -184,7 +185,7 @@ data class NewCommentDto(
     val email: String = "",
     val phone: String = "",
     val content: String,
-    val status: String = "Unpublish",
+    val status: String = "Publish",
     @Json(name = "avatar_url") val avatarUrl: String = "",
     @Json(name = "user_id") val userId: String? = null
 )
@@ -409,7 +410,8 @@ data class ForumDiscussionDto(
     // Migration 030: the thread's cover image, and whether the NingshingChe
     // admin opened it (the app offers that as a filter, and cannot work it out).
     @Json(name = "cover_image_url") val coverImageUrl: String? = null,
-    @Json(name = "is_official") val isOfficial: Boolean? = null
+    @Json(name = "is_official") val isOfficial: Boolean? = null,
+    val status: String? = null
 )
 
 @JsonClass(generateAdapter = true)

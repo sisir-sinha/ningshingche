@@ -100,8 +100,9 @@
     return answer;
   }
 
-  const isHidden = (record) => record.status !== 'Publish';
-  const isWaiting = (record) => !isHidden(record) && Number(record.replies_count || 0) === 0;
+  const isPending = (record) => record.status === 'Draft';
+  const isHidden = (record) => record.status !== 'Publish' && !isPending(record);
+  const isWaiting = (record) => record.status === 'Publish' && Number(record.replies_count || 0) === 0;
 
   function syncStateFilters() {
     state.setFilter('status', filterValues.status);
@@ -111,7 +112,7 @@
     state.setFilter('__answers', filterValues.answers === 'waiting'
       ? (_, record) => isWaiting(record)
       : (filterValues.answers === 'answered'
-        ? (_, record) => !isHidden(record) && Number(record.replies_count || 0) > 0
+        ? (_, record) => record.status === 'Publish' && Number(record.replies_count || 0) > 0
         : 'all'));
   }
 
@@ -150,7 +151,7 @@
     const host = root.querySelector('[data-forum-active-filters]');
     if (!host) return;
     NC.crud.renderActiveFilters(host, [
-      { key: 'status', label: 'Status', value: filterValues.status === 'Unpublish' ? 'Hidden from readers' : (filterValues.status === 'Publish' ? 'Published' : '') },
+      { key: 'status', label: 'Status', value: filterValues.status === 'Draft' ? 'Awaiting approval' : (filterValues.status === 'Unpublish' ? 'Hidden from readers' : (filterValues.status === 'Publish' ? 'Published' : '')) },
       { key: 'category_id', label: 'Category', value: filterValues.category_id !== 'all' ? (categories.find((item) => item.id === filterValues.category_id)?.title || 'Unknown') : '' },
       { key: 'answers', label: 'Answers', value: filterValues.answers === 'waiting' ? 'Waiting for an answer' : (filterValues.answers === 'answered' ? 'Answered' : '') }
     ], { onRemove: (key) => applyFilter(key, 'all'), onClear: clearFilters });
@@ -191,6 +192,7 @@
     const rows = state.records;
     const tiles = [
       ['Discussions', rows.length, ''],
+      ['Awaiting approval', rows.filter(isPending).length, 'is-pending'],
       ['Answers', rows.reduce((sum, record) => sum + Number(record.replies_count || 0), 0), ''],
       ['Waiting for an answer', rows.filter(isWaiting).length, 'is-waiting'],
       ['Hidden from readers', rows.filter(isHidden).length, '']
@@ -201,6 +203,7 @@
 
   function discussionRow(record) {
     const waiting = isWaiting(record);
+    const pending = isPending(record);
     const links = bodyLinks(record.body).length;
     return `
       <tr>
@@ -219,7 +222,12 @@
         <td data-label="Actions" class="text-right">${NC.components.rowActions([
           { action: 'view', id: record.id, label: 'Read the discussion', icon: 'fa-eye' },
           { action: 'edit', id: record.id, label: 'Edit the discussion', icon: 'fa-pen' },
-          { action: 'toggle', id: record.id, label: isHidden(record) ? 'Show to readers' : 'Hide from readers', icon: 'fa-eye-slash' },
+          ...(pending ? [
+            { action: 'approve', id: record.id, label: 'Approve & publish', icon: 'fa-circle-check' },
+            { action: 'reject', id: record.id, label: 'Reject & hide', icon: 'fa-circle-xmark', danger: true }
+          ] : [
+            { action: 'toggle', id: record.id, label: isHidden(record) ? 'Show to readers' : 'Hide from readers', icon: 'fa-eye-slash' }
+          ]),
           { action: 'delete', id: record.id, label: 'Delete discussion', icon: 'fa-trash', danger: true }
         ])}</td>
       </tr>`;
@@ -259,6 +267,8 @@
       if (button.dataset.action === 'view') openView(record.id);
       if (button.dataset.action === 'edit') openEditor(record);
       if (button.dataset.action === 'toggle') toggleStatus(record, button);
+      if (button.dataset.action === 'approve') approveDiscussion(record, button);
+      if (button.dataset.action === 'reject') rejectDiscussion(record, button);
       if (button.dataset.action === 'delete') remove(record);
     }));
     NC.crud.bindPagination(root, state, renderList);
@@ -293,8 +303,14 @@
   }
 
   function statusOptionsHTML(selected) {
-    const value = selected === 'Unpublish' ? 'Unpublish' : 'Publish';
-    return `<option value="Publish"${value === 'Publish' ? ' selected' : ''}>Published — readers see it</option><option value="Unpublish"${value === 'Unpublish' ? ' selected' : ''}>Hidden from readers</option>`;
+    const value = selected || 'Publish';
+    const options = [
+      ['Draft', 'Awaiting admin approval — hidden from readers'],
+      ['Publish', 'Published — readers see it'],
+      ['Unpublish', 'Hidden from readers']
+    ];
+    if (!options.some(([status]) => status === value)) options.push([value, `Current status: ${value}`]);
+    return options.map(([status, label]) => `<option value="${escapeHTML(status)}"${value === status ? ' selected' : ''}>${escapeHTML(label)}</option>`).join('');
   }
 
   // ---------------------------------------------------------------------------
@@ -377,7 +393,7 @@
       category_id: data.category_id,
       body: editor.getValue(),
       author_name: signature(data.author_name, isOfficial),
-      status: data.status === 'Unpublish' ? 'Unpublish' : 'Publish',
+      status: ['Draft', 'Publish', 'Unpublish'].includes(data.status) ? data.status : (editing ? record.status : 'Publish'),
       is_official: isOfficial,
       cover_image_url: NC.utils.safeExternalUrl(image.url) || '',
       cover_delete_url: image.delete_url || ''
@@ -392,7 +408,9 @@
       NC.components.toast(
         editing
           ? 'The discussion was saved.'
-          : `The discussion is live${payload.status === 'Publish' ? ' in the app under অনুমোদিত' : ' as a hidden thread'}.`,
+          : payload.status === 'Draft'
+            ? 'The discussion is saved as awaiting approval.'
+            : `The discussion is live${payload.status === 'Publish' ? ' in the app under অনুমোদিত' : ' as a hidden thread'}.`,
         'success'
       );
       await load({}, { keepListStill: true });
@@ -489,6 +507,14 @@
       </article>`;
   }
 
+  function threadStatusActions(record) {
+    const id = escapeHTML(record.id);
+    if (isPending(record)) {
+      return `<button type="button" class="btn btn-primary" data-approve-thread="${id}"><i class="fa-regular fa-circle-check" aria-hidden="true"></i>Approve & publish</button><button type="button" class="btn btn-ghost-danger" data-reject-thread="${id}"><i class="fa-regular fa-circle-xmark" aria-hidden="true"></i>Reject & hide</button>`;
+    }
+    return `<button type="button" class="btn ${isHidden(record) ? 'btn-primary' : 'btn-ghost-danger'}" data-toggle-thread="${id}"><i class="fa-regular fa-eye-slash" aria-hidden="true"></i>${isHidden(record) ? 'Show to readers' : 'Hide from readers'}</button>`;
+  }
+
   async function openView(discussionId) {
     const record = state.records.find((item) => item.id === discussionId);
     if (!record) return;
@@ -530,7 +556,7 @@
             </div>
           </section>
         </div>`,
-      footer: `<button type="button" class="btn btn-secondary" data-modal-close>Close</button><button type="button" class="btn btn-secondary" data-thread-edit><i class="fa-regular fa-pen" aria-hidden="true"></i>Edit the discussion</button><button type="button" class="btn ${isHidden(record) ? 'btn-primary' : 'btn-ghost-danger'}" data-toggle-thread="${escapeHTML(record.id)}"><i class="fa-regular fa-eye-slash" aria-hidden="true"></i>${isHidden(record) ? 'Show to readers' : 'Hide from readers'}</button>`,
+      footer: `<button type="button" class="btn btn-secondary" data-modal-close>Close</button><button type="button" class="btn btn-secondary" data-thread-edit><i class="fa-regular fa-pen" aria-hidden="true"></i>Edit the discussion</button>${threadStatusActions(record)}`,
       onOpen: async (modalRoot) => {
         const editor = NC.editor.mountEditor(modalRoot.querySelector('#forum-answer-body'), {
           initial: '', required: false, label: 'Answer'
@@ -755,9 +781,16 @@
         modalRoot.querySelector('[data-answer-save]').addEventListener('click', (event) => postAnswer(event.currentTarget));
         clearParent.addEventListener('click', () => setParent(''));
         modalRoot.querySelector('[data-thread-edit]').addEventListener('click', () => openEditor(record));
-        modalRoot.querySelector('[data-toggle-thread]').addEventListener('click', async (event) => {
+        modalRoot.querySelector('[data-toggle-thread]')?.addEventListener('click', async (event) => {
           await toggleStatus(record, event.currentTarget);
           NC.components.closeModal('updated');
+        });
+        modalRoot.querySelector('[data-approve-thread]')?.addEventListener('click', async (event) => {
+          await approveDiscussion(record, event.currentTarget);
+          NC.components.closeModal('updated');
+        });
+        modalRoot.querySelector('[data-reject-thread]')?.addEventListener('click', (event) => {
+          void rejectDiscussion(record, event.currentTarget);
         });
 
         try {
@@ -774,15 +807,14 @@
   // Writes
   // ---------------------------------------------------------------------------
 
-  async function toggleStatus(record, button) {
-    const next = isHidden(record) ? 'Publish' : 'Unpublish';
+  async function writeDiscussionStatus(record, next, button, message) {
     NC.utils.setButtonLoading(button, true, '');
     try {
       await NC.api.update('forum', record.id, { status: next });
       record.status = next;
-      NC.components.toast(next === 'Publish' ? 'The discussion is visible to readers again.' : 'The discussion is hidden from readers.', 'success');
-      // Rendered from the record we just changed, so a hidden row drops out of a
-      // "Published" filter without another round trip.
+      NC.components.toast(message, 'success');
+      // Rendered from the record we just changed, so a row drops out of a
+      // status-filtered queue without another round trip.
       renderList();
       refreshStats();
     } catch (error) {
@@ -791,6 +823,29 @@
     } finally {
       NC.utils.setButtonLoading(button, false);
     }
+  }
+
+  async function toggleStatus(record, button) {
+    const next = record.status === 'Publish' ? 'Unpublish' : 'Publish';
+    await writeDiscussionStatus(
+      record, next, button,
+      next === 'Publish' ? 'The discussion is visible to readers again.' : 'The discussion is hidden from readers.'
+    );
+  }
+
+  async function approveDiscussion(record, button) {
+    await writeDiscussionStatus(record, 'Publish', button, 'The discussion is approved and visible to readers.');
+  }
+
+  async function rejectDiscussion(record, button) {
+    const accepted = await NC.components.confirm({
+      title: 'Reject this discussion?',
+      description: 'It will remain in the moderation archive as hidden from readers. You can restore it later.',
+      confirmLabel: 'Reject & hide',
+      confirmIcon: 'fa-circle-xmark'
+    });
+    if (!accepted) return;
+    await writeDiscussionStatus(record, 'Unpublish', button, 'The discussion was rejected and hidden from readers.');
   }
 
   async function remove(record) {
@@ -860,7 +915,7 @@
     // Needs-attention items use it — and `answers` remains available for a direct
     // link to either answer state.
     const initialFilter = params.get('filter') || 'all';
-    filterValues.status = ['Publish', 'Unpublish'].includes(initialFilter) ? initialFilter : 'all';
+    filterValues.status = ['Draft', 'Publish', 'Unpublish'].includes(initialFilter) ? initialFilter : (initialFilter === 'Pending' ? 'Draft' : 'all');
     filterValues.category_id = params.get('category') || 'all';
     const initialAnswers = (params.get('answers') || (initialFilter === 'Waiting' ? 'waiting' : '')).toLowerCase();
     filterValues.answers = ['waiting', 'answered'].includes(initialAnswers) ? initialAnswers : 'all';
@@ -878,7 +933,7 @@
       <section class="surface mt-6">
         <div class="list-toolbar">
           <label class="search-field"><i class="fa-regular fa-magnifying-glass" aria-hidden="true"></i><span class="sr-only">Search discussions</span><input type="search" placeholder="Search discussions…" data-forum-search></label>
-          <select class="form-select toolbar-select" data-forum-status aria-label="Filter discussion status"><option value="all">All statuses</option><option value="Publish">Published</option><option value="Unpublish">Hidden from readers</option></select>
+          <select class="form-select toolbar-select" data-forum-status aria-label="Filter discussion status"><option value="all">All statuses</option><option value="Draft">Awaiting approval</option><option value="Publish">Published</option><option value="Unpublish">Hidden from readers</option></select>
           <select class="form-select toolbar-select toolbar-select-wide" data-forum-category aria-label="Filter by category"><option value="all">All categories</option></select>
           <select class="form-select toolbar-select" data-forum-answers aria-label="Filter by answers"><option value="all">All discussions</option><option value="waiting">Waiting for an answer</option><option value="answered">Answered</option></select>
         </div>
