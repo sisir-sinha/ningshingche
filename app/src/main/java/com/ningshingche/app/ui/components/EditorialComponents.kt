@@ -53,7 +53,7 @@ import com.ningshingche.app.data.model.Article
 import com.ningshingche.app.data.repository.NinghsingCheContentData
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.i18n.tNow
 
@@ -214,7 +214,7 @@ fun ArticleListItemCard(
                 Text(
                     text = article.title,
                     style = MaterialTheme.typography.titleMedium.copy(
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface,
                         fontSize = textSize(14),

@@ -56,7 +56,7 @@ import com.ningshingche.app.data.preferences.ArticleDraftStore
 import com.ningshingche.app.ui.components.HtmlContentEditor
 import com.ningshingche.app.ui.components.TermsConsentDialog
 import com.ningshingche.app.ui.components.WaitingApprovalDialog
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.viewmodel.ReaderWorkspaceViewModel
@@ -130,7 +130,7 @@ fun NewArticleScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(tNow("নতুন প্রবন্ধ"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold) },
+                title = { Text(tNow("নতুন প্রবন্ধ"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tNow("ফিরুন"))
@@ -150,16 +150,16 @@ fun NewArticleScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (user?.isProfileComplete != true) {
-                Text(tNow("নতুন প্রবন্ধ জমা দিতে আগে প্রোফাইল সম্পূর্ণ করুন।"), fontFamily = Kalpurush)
+                Text(tNow("নতুন প্রবন্ধ জমা দিতে আগে প্রোফাইল সম্পূর্ণ করুন।"), fontFamily = LocalAppFont.current)
                 Button(onClick = onCompleteProfile) {
-                    Text(tNow("প্রোফাইলে যান"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold)
+                    Text(tNow("প্রোফাইলে যান"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold)
                 }
                 return@Column
             }
 
             Text(
                 tNow("লেখা সম্পাদকীয় পর্যালোচনার পর প্রকাশিত হবে। শিরোনাম ও মূল লেখা জমা দেওয়া পর্যন্ত সংরক্ষিত থাকবে।"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(12),
                 lineHeight = leading(12),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -167,10 +167,10 @@ fun NewArticleScreen(
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it },
-                label = { Text(tNow("শিরোনাম"), fontFamily = Kalpurush) },
+                label = { Text(tNow("শিরোনাম"), fontFamily = LocalAppFont.current) },
                 modifier = Modifier.fillMaxWidth().testTag("article_title")
             )
-            Text(tNow("মূল লেখা"), fontFamily = Kalpurush, fontWeight = FontWeight.SemiBold)
+            Text(tNow("মূল লেখা"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
             HtmlContentEditor(
                 value = content,
                 onValueChange = { content = it },
@@ -181,7 +181,7 @@ fun NewArticleScreen(
             OutlinedButton(onClick = { picker.launch("image/*") }, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     if (thumbnail == null) tNow("কভার ছবি নির্বাচন (ঐচ্ছিক)") else tNow("কভার ছবি বদলান"),
-                    fontFamily = Kalpurush
+                    fontFamily = LocalAppFont.current
                 )
             }
             if (thumbnail != null) {
@@ -226,7 +226,7 @@ fun NewArticleScreen(
                 if (saving) {
                     CircularProgressIndicator(modifier = Modifier.height(18.dp), strokeWidth = 2.dp)
                 } else {
-                    Text(tNow("জমা দিন"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold)
+                    Text(tNow("জমা দিন"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold)
                 }
             }
             Spacer(Modifier.height(24.dp))

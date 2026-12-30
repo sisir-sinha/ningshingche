@@ -18,7 +18,7 @@ test('the content tab filters books in their own tab', () => {
     'books are a fourth filter beside all, articles and songs');
   assert.match(DASHBOARD, /selected = filter == ContentFilter\.Books/,
     'the book chip follows the filter');
-  assert.match(DASHBOARD, /label = \{ Text\(t\("বই"\), fontFamily = Kalpurush\) \}/,
+  assert.match(DASHBOARD, /label = \{ Text\(t\("বই"\), fontFamily = LocalAppFont.current\) \}/,
     'and says so in the reader language');
   assert.match(DASHBOARD, /filter != ContentFilter\.Songs && filter != ContentFilter\.Books/,
     'the book tab does not mix in articles');

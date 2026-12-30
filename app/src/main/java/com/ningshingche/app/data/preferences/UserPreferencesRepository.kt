@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.ningshingche.app.data.model.AppFontChoice
 import com.ningshingche.app.data.model.AppPalette
 import com.ningshingche.app.data.model.AppThemeMode
 import com.ningshingche.app.data.model.ContentLanguage
@@ -34,6 +35,7 @@ class UserPreferencesRepository(private val context: Context) {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val APP_THEME_MODE = stringPreferencesKey("app_theme_mode")
         val APP_PALETTE = stringPreferencesKey("app_palette")
+        val APP_FONT = stringPreferencesKey("app_font")
         val CUSTOM_HUE = intPreferencesKey("custom_hue")
         val CUSTOM_SATURATION = intPreferencesKey("custom_saturation")
         val CONTENT_LANGUAGE = stringPreferencesKey("content_language")
@@ -97,6 +99,13 @@ class UserPreferencesRepository(private val context: Context) {
         } catch (_: Exception) {
             AppPalette.INDIGO
         }
+        // Default is Mekholi, the face the app ships drawing with.
+        val appFontStr = preferences[Keys.APP_FONT] ?: AppFontChoice.MEKHOLI.name
+        val appFont = try {
+            AppFontChoice.valueOf(appFontStr)
+        } catch (_: Exception) {
+            AppFontChoice.MEKHOLI
+        }
         val customHue = preferences[Keys.CUSTOM_HUE] ?: AppPalette.DEFAULT_CUSTOM_HUE
         val customSaturation = preferences[Keys.CUSTOM_SATURATION] ?: AppPalette.DEFAULT_CUSTOM_SATURATION
         // Default is Bengali: the interface as originally written.
@@ -130,6 +139,7 @@ class UserPreferencesRepository(private val context: Context) {
             themeMode = themeMode,
             appThemeMode = appThemeMode,
             appPalette = appPalette,
+            appFont = appFont,
             customHue = customHue,
             customSaturation = customSaturation,
             contentLanguage = contentLanguage,
@@ -166,6 +176,13 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun updateAppPalette(palette: AppPalette) {
         context.dataStore.edit { preferences ->
             preferences[Keys.APP_PALETTE] = palette.name
+        }
+    }
+
+    /** The text face the whole app is drawn in, from the Settings picker. */
+    suspend fun updateAppFont(choice: AppFontChoice) {
+        context.dataStore.edit { preferences ->
+            preferences[Keys.APP_FONT] = choice.name
         }
     }
 

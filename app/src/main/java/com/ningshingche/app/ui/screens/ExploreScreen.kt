@@ -79,7 +79,7 @@ import com.ningshingche.app.ui.reader.ExploreUiState
 import com.ningshingche.app.ui.reader.ExploreViewModel
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import kotlinx.coroutines.launch
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.i18n.t
@@ -147,7 +147,7 @@ fun ExploreScreen(
                         Column {
                             Text(
                                 text = tNow("অন্বেষণ ও সংগ্রহ"),
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = textSize(19),
                                 lineHeight = textSize(22),
@@ -157,7 +157,7 @@ fun ExploreScreen(
                             )
                             Text(
                                 text = tNow("বিভাগ, লেখক, বার্ষিক সংখ্যা ও নির্বাচিত লেখা"),
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontSize = textSize(12),
                                 lineHeight = textSize(14),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -277,7 +277,7 @@ private fun ExploreTabStrip(
                         )
                         Text(
                             text = tab.title,
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                             color = tint,
                             fontSize = textSize(14),
@@ -400,7 +400,7 @@ private fun PopularArticleRow(article: ArticleSummary, onClick: () -> Unit) {
                 )
                 Text(
                     text = if (article.isSpecial) t("নির্বাচিত লেখা") else t("ফিচার্ড"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(11),
                     lineHeight = leading(11),
                     fontWeight = FontWeight.Bold,
@@ -420,7 +420,7 @@ private fun CountChip(text: String) {
     ) {
         Text(
             text = text,
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = textSize(11),
             lineHeight = leading(11),
             fontWeight = FontWeight.Bold,
@@ -464,7 +464,7 @@ private fun CategoryFacetCard(facet: CategoryFacet, onClick: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = category.title,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(16),
                     lineHeight = leading(16),
@@ -474,7 +474,7 @@ private fun CategoryFacetCard(facet: CategoryFacet, onClick: () -> Unit) {
                 )
                 Text(
                     text = category.subTitle.ifBlank { tNow("{1} বিষয়ে প্রকাশিত প্রবন্ধসমূহ", category.title) },
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(12),
                     lineHeight = textSize(17),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -529,7 +529,7 @@ private fun AuthorFacetCard(facet: AuthorFacet, onClick: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = author.name,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(15),
                         lineHeight = leading(15),
@@ -546,7 +546,7 @@ private fun AuthorFacetCard(facet: AuthorFacet, onClick: () -> Unit) {
                 if (author.designation.isNotBlank()) {
                     Text(
                         text = author.designation,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(12),
                         lineHeight = leading(12),
                         color = MaterialTheme.colorScheme.primary,
@@ -568,7 +568,7 @@ private fun AuthorFacetCard(facet: AuthorFacet, onClick: () -> Unit) {
                     Text(
                         text = t("{1}টি প্রবন্ধ", toBengaliNumeral(facet.articleCount)) +
                             if (author.location.isNotBlank()) " • ${author.location}" else "",
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(11),
                         lineHeight = leading(11),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -621,7 +621,7 @@ private fun IssueCard(issue: IssueSummary, onClick: () -> Unit) {
                     )
                     Text(
                         text = toBengaliNumeral(issue.year),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Black,
                         fontSize = textSize(13),
                         lineHeight = leading(13),
@@ -632,7 +632,7 @@ private fun IssueCard(issue: IssueSummary, onClick: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "${t("নিংশিং চে")}-${toBengaliNumeral(issue.year)}",
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(16),
                     lineHeight = leading(16),
@@ -640,7 +640,7 @@ private fun IssueCard(issue: IssueSummary, onClick: () -> Unit) {
                 )
                 Text(
                     text = t("বার্ষিক সংখ্যা • {1} সালে প্রকাশিত লেখাসমূহ", toBengaliNumeral(issue.year)),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(12),
                     lineHeight = leading(12),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

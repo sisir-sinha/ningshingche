@@ -78,7 +78,8 @@ import com.ningshingche.app.ui.editorial.ShimmerPlaceholder
 import com.ningshingche.app.ui.editorial.SocialEmbedPlayer
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
+import com.ningshingche.app.ui.theme.MekholiFont
 import java.util.regex.Pattern
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.i18n.tNow
@@ -743,7 +744,7 @@ fun buildHtmlAnnotatedString(
     html: String,
     accentColor: Color,
     textColor: Color,
-    fontFamily: FontFamily = Kalpurush
+    fontFamily: FontFamily = MekholiFont
 ): Pair<AnnotatedString, List<Pair<IntRange, String>>> {
     val links = mutableListOf<Pair<IntRange, String>>()
     val builder = AnnotatedString.Builder()
@@ -897,7 +898,7 @@ fun RichHtmlArticleBody(
     if (blocks.isEmpty()) {
         Text(
             text = t("এই প্রবন্ধে কোনো বিষয়বস্তু পাওয়া যায়নি।"),
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = fontSizeSp.sp,
             color = tokens.inkMuted,
             modifier = modifier.padding(vertical = 16.dp)
@@ -921,11 +922,12 @@ fun RichHtmlArticleBody(
                     val (annotated, _) = buildHtmlAnnotatedString(
                         html = block.text,
                         accentColor = tokens.accent,
-                        textColor = MaterialTheme.colorScheme.onSurface
+                        textColor = MaterialTheme.colorScheme.onSurface,
+                    fontFamily = LocalAppFont.current
                     )
                     Text(
                         text = annotated,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = (fontSizeSp * headingScale).sp,
                         lineHeight = ((fontSizeSp * headingScale) * 1.35f).sp,
@@ -967,11 +969,12 @@ fun RichHtmlArticleBody(
                                 val (annotated, _) = buildHtmlAnnotatedString(
                                     html = block.text,
                                     accentColor = tokens.accent,
-                                    textColor = MaterialTheme.colorScheme.onSurface
+                                    textColor = MaterialTheme.colorScheme.onSurface,
+                                fontFamily = LocalAppFont.current
                                 )
                                 Text(
                                     text = annotated,
-                                    fontFamily = Kalpurush,
+                                    fontFamily = LocalAppFont.current,
                                     fontStyle = FontStyle.Italic,
                                     fontWeight = FontWeight.Medium,
                                     fontSize = (fontSizeSp * 1.02f).sp,
@@ -993,7 +996,7 @@ fun RichHtmlArticleBody(
                         val bulletText = if (block.number != null) "${block.number}." else "•"
                         Text(
                             text = bulletText,
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = fontSizeSp.sp,
                             color = tokens.accent,
@@ -1002,7 +1005,8 @@ fun RichHtmlArticleBody(
                         val (annotated, links) = buildHtmlAnnotatedString(
                             html = block.text,
                             accentColor = tokens.accent,
-                            textColor = MaterialTheme.colorScheme.onSurface
+                            textColor = MaterialTheme.colorScheme.onSurface,
+                        fontFamily = LocalAppFont.current
                         )
                         ClickableHtmlText(
                             annotatedString = annotated,
@@ -1060,12 +1064,13 @@ fun RichHtmlArticleBody(
                                     val (annotated, _) = buildHtmlAnnotatedString(
                                         html = cell.html,
                                         accentColor = tokens.accent,
-                                        textColor = MaterialTheme.colorScheme.onSurface
+                                        textColor = MaterialTheme.colorScheme.onSurface,
+                                    fontFamily = LocalAppFont.current
                                     )
                                     val isHeader = cell.header || rowIndex < block.headerRows
                                     Text(
                                         text = annotated,
-                                        fontFamily = Kalpurush,
+                                        fontFamily = LocalAppFont.current,
                                         fontWeight = if (isHeader) FontWeight.Bold else FontWeight.Normal,
                                         fontSize = (fontSizeSp * 0.92f).sp,
                                         lineHeight = ((fontSizeSp * 0.92f) * lineSpacingMultiplier).sp,
@@ -1087,11 +1092,12 @@ fun RichHtmlArticleBody(
                     val (annotated, _) = buildHtmlAnnotatedString(
                         html = block.text,
                         accentColor = tokens.accent,
-                        textColor = MaterialTheme.colorScheme.onSurface
+                        textColor = MaterialTheme.colorScheme.onSurface,
+                    fontFamily = LocalAppFont.current
                     )
                     Text(
                         text = annotated,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = (fontSizeSp * 0.85f).sp,
                         lineHeight = ((fontSizeSp * 0.85f) * lineSpacingMultiplier).sp,
                         color = tokens.inkMuted,
@@ -1158,7 +1164,8 @@ fun RichHtmlArticleBody(
                     val (annotated, _) = buildHtmlAnnotatedString(
                         html = block.text,
                         accentColor = tokens.accent,
-                        textColor = MaterialTheme.colorScheme.onSurface
+                        textColor = MaterialTheme.colorScheme.onSurface,
+                    fontFamily = LocalAppFont.current
                     )
                     ClickableHtmlText(
                         annotatedString = annotated,
@@ -1231,7 +1238,7 @@ fun FullWidthArticleImage(
                     ) {
                         Text(
                             text = t("ছবি লোড করা যায়নি"),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(13),
                             lineHeight = leading(13),
                             color = tokens.inkMuted
@@ -1278,7 +1285,7 @@ private fun ClickableHtmlText(
 ) {
     Text(
         text = annotatedString,
-        fontFamily = Kalpurush,
+        fontFamily = LocalAppFont.current,
         fontSize = fontSizeSp.sp,
         lineHeight = (fontSizeSp * lineSpacingMultiplier).sp,
         color = MaterialTheme.colorScheme.onSurface,
@@ -1420,7 +1427,7 @@ fun ImageEnlargeModal(
             ) {
                 Text(
                     text = if (scale > 1.05f) t("জুম রিসেট করতে ট্যাপ করুন") else t("জুম করতে দুই আঙুল ব্যবহার করুন"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(12.5),
                     lineHeight = leading(12.5),
                     color = Color.White.copy(alpha = 0.9f),

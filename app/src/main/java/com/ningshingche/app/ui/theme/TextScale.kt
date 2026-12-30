@@ -43,7 +43,7 @@ const val MIN_READABLE_SP = 12.5f
  * second half of the same dial, and the answer to the owner's next note:
  * *"App text gapping is too much."*
  *
- * It was. Measured, not guessed: `kalpurush.ttf` declares `ascent 1000`,
+ * It was. Measured, not guessed: the bundled face declares `ascent 1000`,
  * `descent -400`, `lineGap 175`, so left to its own devices the face wants
  * **1.575 x the type size** between baselines, and the app's own styles were set
  * no tighter — `bodyLarge` at 1.67, the editorial `Body` at 1.69 and its `Lede`

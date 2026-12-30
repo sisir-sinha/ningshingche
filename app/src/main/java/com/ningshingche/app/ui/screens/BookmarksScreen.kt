@@ -43,7 +43,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ningshingche.app.ui.components.ArticleListItemCard
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.viewmodel.BookmarksViewModel
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
@@ -75,7 +75,7 @@ fun BookmarksScreen(
                     Column {
                         Text(
                             text = t("সংরক্ষিত প্রবন্ধ"),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = textSize(19),
                             lineHeight = textSize(22),
@@ -86,7 +86,7 @@ fun BookmarksScreen(
                         Text(
                             text = if (savedCount == 0) t("অফলাইনে পড়ার জন্য সংরক্ষিত লেখা")
                             else t("{1}টি লেখা সংরক্ষিত", toBengaliNumeral(savedCount)),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(12),
                             lineHeight = textSize(14),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -206,7 +206,7 @@ fun BookmarksScreen(
                     Text(
                         text = if (savedCount == 0) t("কোনো সংরক্ষিত প্রবন্ধ নেই") else t("কোনো মিল পাওয়া যায়নি"),
                         style = MaterialTheme.typography.titleMedium.copy(
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -257,7 +257,7 @@ private fun FilterChipPill(label: String, isSelected: Boolean, onClick: () -> Un
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall.copy(
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold
             ),

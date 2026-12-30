@@ -14,6 +14,7 @@ import com.ningshingche.app.data.auth.GoogleAuthRepository
 import com.ningshingche.app.data.remote.SupabaseClient
 import com.ningshingche.app.data.remote.UserProfile
 import com.ningshingche.app.data.i18n.TranslationRepository
+import com.ningshingche.app.data.model.AppFontChoice
 import com.ningshingche.app.data.model.AppPalette
 import com.ningshingche.app.data.model.AppThemeMode
 import com.ningshingche.app.data.model.ContentLanguage
@@ -558,6 +559,13 @@ class SettingsViewModel(
     fun updateAppPalette(palette: AppPalette) {
         viewModelScope.launch {
             preferencesRepository.updateAppPalette(palette)
+        }
+    }
+
+    /** The text face the whole app is drawn in, from the Settings picker. */
+    fun updateAppFont(choice: AppFontChoice) {
+        viewModelScope.launch {
+            preferencesRepository.updateAppFont(choice)
         }
     }
 

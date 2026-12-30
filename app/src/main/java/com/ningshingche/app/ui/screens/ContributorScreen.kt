@@ -67,7 +67,7 @@ import com.ningshingche.app.ui.editorial.LocalEditorialTokens
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.i18n.tNow
 
@@ -136,7 +136,7 @@ fun ContributorScreen(
                     Column {
                         Text(
                             text = t("সেরা অবদানকারী"),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = textSize(17),
                             lineHeight = leading(17)
@@ -145,7 +145,7 @@ fun ContributorScreen(
                         if (month.isNotBlank()) {
                             Text(
                                 text = t("{1}-এর তালিকা", monthLabel(month)),
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontSize = textSize(11.5),
                                 lineHeight = leading(11.5),
                                 color = LocalEditorialTokens.current.inkMuted
@@ -259,7 +259,7 @@ private fun MyStandingCard(points: Int) {
             Spacer(Modifier.width(8.dp))
             Text(
                 text = t("আপনার পয়েন্ট"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(13.5),
                 lineHeight = leading(13.5),
                 color = tokens.inkSoft,
@@ -267,7 +267,7 @@ private fun MyStandingCard(points: Int) {
             )
             Text(
                 text = toBengaliNumeral(points),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(20),
                 lineHeight = leading(20),
@@ -297,7 +297,7 @@ private fun SignedOutGate(onSignInClick: () -> Unit, expired: Boolean = false) {
         Spacer(Modifier.height(12.dp))
         Text(
             text = t("এই পাতা নিবন্ধিত পাঠকের জন্য"),
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontWeight = FontWeight.Bold,
             fontSize = textSize(17),
             lineHeight = leading(17),
@@ -310,7 +310,7 @@ private fun SignedOutGate(onSignInClick: () -> Unit, expired: Boolean = false) {
             } else {
                 t("অবদানকারীর তালিকা ও আপনার নিজের পয়েন্ট দেখতে সাইন ইন করুন।")
             },
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = textSize(13),
             lineHeight = leading(13),
             color = tokens.inkMuted,
@@ -318,7 +318,7 @@ private fun SignedOutGate(onSignInClick: () -> Unit, expired: Boolean = false) {
         )
         Spacer(Modifier.height(16.dp))
         Button(onClick = onSignInClick, modifier = Modifier.testTag("contributors_sign_in")) {
-            Text(t("সাইন ইন করুন"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold)
+            Text(t("সাইন ইন করুন"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -386,7 +386,7 @@ private fun ContributorCard(
                     } else {
                         Text(
                             text = contributor.name.trim().take(1).ifBlank { "ন" },
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = textSize(24),
                             lineHeight = leading(24),
@@ -401,7 +401,7 @@ private fun ContributorCard(
                         Spacer(Modifier.width(6.dp))
                         Text(
                             text = contributor.name,
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = textSize(16),
                             lineHeight = leading(16),
@@ -414,7 +414,7 @@ private fun ContributorCard(
                     Text(
                         text = t("প্রবন্ধ {1} ·", toBengaliNumeral(contributor.stats.articles)) +
                             t("গান {1}", toBengaliNumeral(contributor.stats.songs)),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(12.5),
                         lineHeight = leading(12.5),
                         color = tokens.inkMuted,
@@ -444,7 +444,7 @@ private fun ContributorCard(
                 Spacer(Modifier.width(6.dp))
                 Text(
                     text = toBengaliNumeral(contributor.points),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(20),
                     lineHeight = leading(20),
@@ -453,7 +453,7 @@ private fun ContributorCard(
                 Spacer(Modifier.width(6.dp))
                 Text(
                     text = t("পয়েন্ট"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(12.5),
                     lineHeight = leading(12.5),
                     color = tokens.inkMuted
@@ -465,7 +465,7 @@ private fun ContributorCard(
                     Spacer(Modifier.weight(1f))
                     Text(
                         text = t("আপনি"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(12),
                         lineHeight = leading(12),
@@ -497,7 +497,7 @@ private fun RankBadge(rank: Int, medal: Color) {
         } else {
             Text(
                 text = toBengaliNumeral(rank),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(13),
                 lineHeight = leading(13),
@@ -559,7 +559,7 @@ internal fun ContributorMiniRow(
     ) {
         Text(
             text = toBengaliNumeral(rank),
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontWeight = FontWeight.Bold,
             fontSize = textSize(13),
             lineHeight = leading(13),
@@ -584,7 +584,7 @@ internal fun ContributorMiniRow(
             } else {
                 Text(
                     text = contributor.name.trim().take(1).ifBlank { "ন" },
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(20),
                     lineHeight = leading(20),
@@ -596,7 +596,7 @@ internal fun ContributorMiniRow(
         Column(Modifier.weight(1f)) {
             Text(
                 text = contributor.name,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = textSize(14.5),
                 lineHeight = leading(14.5),
@@ -606,7 +606,7 @@ internal fun ContributorMiniRow(
             Text(
                 text = t("প্রবন্ধ {1} ·", toBengaliNumeral(contributor.stats.articles)) +
                     t("গান {1}", toBengaliNumeral(contributor.stats.songs)),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(11.5),
                 lineHeight = leading(11.5),
                 color = tokens.inkMuted,
@@ -618,7 +618,7 @@ internal fun ContributorMiniRow(
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 text = toBengaliNumeral(contributor.points),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(17),
                 lineHeight = leading(17),
@@ -626,7 +626,7 @@ internal fun ContributorMiniRow(
             )
             Text(
                 text = t("পয়েন্ট"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(10.5),
                 lineHeight = leading(10.5),
                 color = tokens.inkMuted

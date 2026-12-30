@@ -50,7 +50,7 @@ import com.github.barteksc.pdfviewer.util.FitPolicy
 import com.ningshingche.app.data.portal.ForumAttachment
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.PanelInk
 import com.ningshingche.app.util.PdfHelper
 import java.io.File
@@ -104,7 +104,7 @@ fun AttachmentViewer(
                     Column(Modifier.weight(1f)) {
                         Text(
                             text = attachment.label,
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = textSize(14),
                             lineHeight = leading(14),
@@ -114,7 +114,7 @@ fun AttachmentViewer(
                         )
                         Text(
                             text = if (attachment.isPdf) t("পিডিএফ ডকুমেন্ট") else t("ছবি"),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(11),
                             lineHeight = leading(11),
                             color = ViewerInk.copy(alpha = 0.62f)
@@ -173,7 +173,7 @@ private fun AttachmentPicture(attachment: ForumAttachment) {
         if (scale > 1f) {
             Text(
                 text = t("স্বাভাবিক আকারে ফিরতে দুই আঙুল টেনে ছোট করুন"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(10.5),
                 lineHeight = leading(10.5),
                 color = ViewerInk.copy(alpha = 0.55f),
@@ -227,7 +227,7 @@ private fun AttachmentPdf(attachment: ForumAttachment) {
             ) {
                 Text(
                     text = error.orEmpty(),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     color = ViewerInk,
                     fontSize = textSize(13),
                     lineHeight = leading(13)
@@ -240,7 +240,7 @@ private fun AttachmentPdf(attachment: ForumAttachment) {
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(Modifier.size(6.dp))
-                    Text(t("আবার চেষ্টা করুন"), fontFamily = Kalpurush, color = ViewerInk, fontSize = textSize(13), lineHeight = leading(13))
+                    Text(t("আবার চেষ্টা করুন"), fontFamily = LocalAppFont.current, color = ViewerInk, fontSize = textSize(13), lineHeight = leading(13))
                 }
             }
             pdfFile != null -> AndroidView(

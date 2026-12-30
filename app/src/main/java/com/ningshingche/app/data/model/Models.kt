@@ -133,6 +133,16 @@ enum class AppPalette {
 }
 
 /**
+ * The reader's chosen text face, picked in Settings. Mekholi is the default —
+ * the face the app opens with on a first install; the other two are the
+ * bundled alternatives. The families themselves live in `ui/theme/Type.kt`;
+ * this is only the name that gets stored and read back.
+ */
+enum class AppFontChoice {
+    MEKHOLI, HIND_SILIGURI, NOTO_SANS_BENGALI
+}
+
+/**
  * Interface language. Bengali is the language the strings are written in, so it
  * always works and needs no download; English and Bishnupriya Manipuri come
  * from the dashboard's Languages page (`app_language_files`) and fall back to
@@ -176,6 +186,8 @@ data class ReaderPreferences(
     val appThemeMode: AppThemeMode = AppThemeMode.DARK,
     /** The palette in use. [AppPalette.INDIGO], the app's own, until the reader says otherwise. */
     val appPalette: AppPalette = AppPalette.INDIGO,
+    /** The text face the whole app is drawn in. [AppFontChoice.MEKHOLI] until the reader picks another in Settings. */
+    val appFont: AppFontChoice = AppFontChoice.MEKHOLI,
     /** The custom palette's wheel position: hue in degrees, strength in percent. */
     val customHue: Int = AppPalette.DEFAULT_CUSTOM_HUE,
     val customSaturation: Int = AppPalette.DEFAULT_CUSTOM_SATURATION,

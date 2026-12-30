@@ -193,13 +193,13 @@ test('the formatting buttons actually reach the caret', async (t) => {
       'so the article composer is fixed by the same change');
   });
 
-  await t.test('Kalpurush declares one weight, or bold is drawn as regular', () => {
+  await t.test('the embedded face declares one weight, or bold is drawn as regular', () => {
     // A face that claims 100–900 tells the browser every weight is covered, so it
     // has no reason to synthesise the bold the reader asked for — which is what
     // \"bold did nothing\" looked like. One weight, and the browser fakes the rest.
     assert.match(FORUM_EDITOR, /font-weight: 400;/);
     assert.ok(!/font-weight: 100 900/.test(FORUM_EDITOR), 'the range is gone');
-    assert.match(FORUM_EDITOR, /lets the browser\s*\/\/ synthesise the bold/,
+    assert.match(FORUM_EDITOR, /lets the browser synthesise the bold/,
       'and the reason is written down where the next reader will find it');
   });
 });

@@ -44,7 +44,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.ningshingche.app.data.portal.VideoItem
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import java.net.URLEncoder
 import com.ningshingche.app.ui.i18n.t
 
@@ -273,7 +273,7 @@ fun VideoPlayerDialog(
                 }
                 Text(
                     text = video.title,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     color = Color.White,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

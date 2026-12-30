@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import com.ningshingche.app.ui.i18n.t
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 
 internal enum class ReaderBottomTab { Menu, Home, Music, Forum }
 
@@ -50,25 +50,25 @@ internal fun ReaderBottomNavigation(
         NavigationBarItem(
             selected = selected == ReaderBottomTab.Menu, onClick = onMenu,
             icon = { Icon(Icons.Default.Menu, contentDescription = null) },
-            label = { Text(t("মেনু"), fontFamily = Kalpurush, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            label = { Text(t("মেনু"), fontFamily = LocalAppFont.current, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             modifier = Modifier.testTag("bottom_menu")
         )
         NavigationBarItem(
             selected = selected == ReaderBottomTab.Home, onClick = onHome,
             icon = { Icon(Icons.Default.Home, contentDescription = null) },
-            label = { Text(t("ঘর"), fontFamily = Kalpurush, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            label = { Text(t("ঘর"), fontFamily = LocalAppFont.current, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             modifier = Modifier.testTag("bottom_home")
         )
         NavigationBarItem(
             selected = selected == ReaderBottomTab.Music, onClick = onMusic,
             icon = { Icon(Icons.Default.MusicNote, contentDescription = null) },
-            label = { Text(t("মিউজিক"), fontFamily = Kalpurush, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            label = { Text(t("মিউজিক"), fontFamily = LocalAppFont.current, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             modifier = Modifier.testTag("bottom_music")
         )
         NavigationBarItem(
             selected = selected == ReaderBottomTab.Forum, onClick = onForum,
             icon = { Icon(Icons.Default.Forum, contentDescription = null) },
-            label = { Text(t("ফোরাম"), fontFamily = Kalpurush, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            label = { Text(t("ফোরাম"), fontFamily = LocalAppFont.current, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             modifier = Modifier.testTag("bottom_forum")
         )
     }

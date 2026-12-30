@@ -44,7 +44,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.theme.BrandGoldLight
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.PanelDeep
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
@@ -182,7 +182,7 @@ fun SpotlightTutorialOverlay(
             Column(modifier = Modifier.padding(18.dp)) {
                 Text(
                     text = t("ধাপ {1} / {2}", (stepIndex + 1).toString(), stepCount.toString()),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(11.5),
                     lineHeight = leading(11.5),
@@ -191,7 +191,7 @@ fun SpotlightTutorialOverlay(
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = step.title,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(17),
                     lineHeight = leading(17),
@@ -200,7 +200,7 @@ fun SpotlightTutorialOverlay(
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = step.body,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(13.5),
                     lineHeight = leading(20),
                     color = Color.White.copy(alpha = 0.82f)
@@ -214,7 +214,7 @@ fun SpotlightTutorialOverlay(
                     TextButton(onClick = onSkip) {
                         Text(
                             text = t("এড়িয়ে যান"),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(13.5),
                             lineHeight = leading(13.5),
                             color = Color.White.copy(alpha = 0.8f)
@@ -224,7 +224,7 @@ fun SpotlightTutorialOverlay(
                     Button(onClick = onNext) {
                         Text(
                             text = if (stepIndex >= stepCount - 1) t("শেষ করুন") else t("পরবর্তী"),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = textSize(13.5),
                             lineHeight = leading(13.5)

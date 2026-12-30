@@ -38,7 +38,7 @@ import com.ningshingche.app.ui.components.TermsConsentDialog
 import com.ningshingche.app.ui.components.WaitingApprovalDialog
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.i18n.tNow
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.viewmodel.ReaderWorkspaceViewModel
@@ -136,12 +136,12 @@ fun NewBookScreen(viewModel: ReaderWorkspaceViewModel, onBackClick: () -> Unit, 
         }
     }
 
-    Scaffold(topBar = { TopAppBar(title = { Text(t("নতুন বই"), fontFamily = Kalpurush) },
+    Scaffold(topBar = { TopAppBar(title = { Text(t("নতুন বই"), fontFamily = LocalAppFont.current) },
         navigationIcon = { IconButton(onClick = onBackClick) { Icon(Icons.AutoMirrored.Filled.ArrowBack, t("ফিরুন")) } }) }) { padding ->
         Column(Modifier.fillMaxSize().padding(padding).imePadding().verticalScroll(rememberScrollState()).padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (user?.isProfileComplete != true) {
-                Text(t("প্রোফাইল সম্পূর্ণ করুন।"), fontFamily = Kalpurush)
+                Text(t("প্রোফাইল সম্পূর্ণ করুন।"), fontFamily = LocalAppFont.current)
                 Button(onClick = onCompleteProfile) { Text(t("প্রোফাইলে যান")) }
             } else {
                 OutlinedTextField(title, { title = it }, label = { Text(t("শিরোনাম")) }, enabled = !sending, modifier = Modifier.fillMaxWidth().testTag("book_title"))
@@ -156,7 +156,7 @@ fun NewBookScreen(viewModel: ReaderWorkspaceViewModel, onBackClick: () -> Unit, 
                         placeholder = {
                             Text(
                                 if (categoriesLoaded && categories.isEmpty()) t("বিভাগ পাওয়া যায়নি") else t("বিভাগ বাছাই করুন"),
-                                fontFamily = Kalpurush
+                                fontFamily = LocalAppFont.current
                             )
                         },
                         enabled = !sending,
@@ -173,7 +173,7 @@ fun NewBookScreen(viewModel: ReaderWorkspaceViewModel, onBackClick: () -> Unit, 
                     DropdownMenu(expanded = categoryMenuOpen, onDismissRequest = { categoryMenuOpen = false }) {
                         categories.forEach { option ->
                             DropdownMenuItem(
-                                text = { Text(option, fontFamily = Kalpurush) },
+                                text = { Text(option, fontFamily = LocalAppFont.current) },
                                 onClick = { category = option; categoryMenuOpen = false }
                             )
                         }
@@ -183,9 +183,9 @@ fun NewBookScreen(viewModel: ReaderWorkspaceViewModel, onBackClick: () -> Unit, 
                 OutlinedTextField(pages, { pages = it }, label = { Text(t("পৃষ্ঠা সংখ্যা")) }, enabled = !sending, modifier = Modifier.fillMaxWidth())
                 OutlinedTextField(description, { description = it }, label = { Text(t("বিবরণ")) }, enabled = !sending, modifier = Modifier.fillMaxWidth())
                 OutlinedButton(onClick = { picker.launch("application/pdf") }, enabled = !sending, modifier = Modifier.fillMaxWidth().testTag("book_pdf_pick")) { Text(t("PDF ফাইল নির্বাচন করুন")) }
-                pdf?.let { Text(SatoruUploadClient.describe(context, it, "book.pdf").displayName, fontFamily = Kalpurush) }
+                pdf?.let { Text(SatoruUploadClient.describe(context, it, "book.pdf").displayName, fontFamily = LocalAppFont.current) }
                 OutlinedButton(onClick = { coverPicker.launch("image/*") }, enabled = !sending, modifier = Modifier.fillMaxWidth().testTag("book_cover_pick")) {
-                    Text(if (cover == null) t("বইয়ের কভার ছবি নির্বাচন (ঐচ্ছিক)") else t("বইয়ের কভার ছবি বদলান"), fontFamily = Kalpurush)
+                    Text(if (cover == null) t("বইয়ের কভার ছবি নির্বাচন (ঐচ্ছিক)") else t("বইয়ের কভার ছবি বদলান"), fontFamily = LocalAppFont.current)
                 }
                 cover?.let { uri ->
                     Box(
@@ -211,17 +211,17 @@ fun NewBookScreen(viewModel: ReaderWorkspaceViewModel, onBackClick: () -> Unit, 
                 }
                 Text(
                     t("বই পর্যালোচনার পর প্রকাশিত হবে। ফাইলটি তৃতীয় পক্ষের সার্ভারে থাকবে; লিংক জানা থাকলে অন্যরাও খুলতে পারে।"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(12),
                     lineHeight = leading(12),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontFamily = Kalpurush) }
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontFamily = LocalAppFont.current) }
                 Button(onClick = {
                     if (title.isNotBlank() && pdf != null && terms != TermsAcceptanceState.ACCEPTED) showTerms = true else submit()
                 }, enabled = !sending && terms != TermsAcceptanceState.ACCEPTING && terms != TermsAcceptanceState.CHECKING, modifier = Modifier.fillMaxWidth().testTag("book_submit")) {
                     if (sending) CircularProgressIndicator(modifier = Modifier.height(18.dp), strokeWidth = 2.dp)
-                    else Text(t("জমা দিন"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold)
+                    else Text(t("জমা দিন"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold)
                 }
             }
         }

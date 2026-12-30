@@ -43,7 +43,10 @@ import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.ExitToApp
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.LightMode
 import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.Palette
@@ -72,6 +75,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -103,6 +107,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.ningshingche.app.data.model.AppFontChoice
 import com.ningshingche.app.data.model.AppPalette
 import com.ningshingche.app.data.model.AppThemeMode
 import com.ningshingche.app.data.model.ContentLanguage
@@ -115,7 +120,8 @@ import com.ningshingche.app.ui.i18n.LocalTranslations
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
+import com.ningshingche.app.ui.theme.family
 import com.ningshingche.app.ui.viewmodel.SettingsViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -166,6 +172,10 @@ fun SettingsScreen(
     // cannot restore it.
     var showDeleteDialog by remember { mutableStateOf(false) }
     var deleteConfirmText by remember { mutableStateOf("") }
+    // Guide, colour palette and notifications/updates open collapsed: the
+    // section header is the tap target, and properties show on expand.
+    var paletteExpanded by remember { mutableStateOf(false) }
+    var notifyExpanded by remember { mutableStateOf(false) }
     // The word to retype, translated: a Hindi or English reader confirms in
     // their own language and the comparison still matches what the label says.
     val deleteKeyword = t("মুছুন")
@@ -255,7 +265,7 @@ fun SettingsScreen(
                     Text(
                         text = t("সেটিংস"),
                         style = MaterialTheme.typography.titleMedium.copy(
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.onSurface,
                             fontSize = textSize(18),
@@ -321,8 +331,8 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             val signedIn = currentUser
                             if (signedIn != null) {
@@ -379,6 +389,7 @@ fun SettingsScreen(
                                 OutlinedButton(
                                     onClick = { viewModel.signOutAccount() },
                                     shape = RoundedCornerShape(12.dp),
+                                    contentPadding = PaddingValues(vertical = 2.dp, horizontal = 12.dp),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .testTag("settings_sign_out_button")
@@ -391,12 +402,17 @@ fun SettingsScreen(
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(t("লগ আউট"), fontWeight = FontWeight.Bold, fontSize = textSize(13), lineHeight = leading(13))
                                 }
-                                TextButton(onClick = onBlockedUsers, modifier = Modifier.fillMaxWidth().testTag("settings_blocked_users")) {
-                                    Text(t("ব্লক করা ব্যবহারকারী"), fontFamily = Kalpurush)
+                                TextButton(
+                                    onClick = onBlockedUsers,
+                                    contentPadding = PaddingValues(vertical = 2.dp, horizontal = 8.dp),
+                                    modifier = Modifier.fillMaxWidth().testTag("settings_blocked_users")
+                                ) {
+                                    Text(t("ব্লক করা ব্যবহারকারী"), fontFamily = LocalAppFont.current)
                                 }
                                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                                 TextButton(
                                     onClick = { deleteConfirmText = ""; showDeleteDialog = true },
+                                    contentPadding = PaddingValues(vertical = 2.dp, horizontal = 8.dp),
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .testTag("settings_delete_account_button")
@@ -430,6 +446,7 @@ fun SettingsScreen(
                                             )
                                         }
                                     },
+                                    contentPadding = PaddingValues(vertical = 2.dp, horizontal = 8.dp),
                                     modifier = Modifier.testTag("settings_delete_account_web")
                                 ) {
                                     Icon(
@@ -499,7 +516,13 @@ fun SettingsScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { paletteExpanded = !paletteExpanded }
+                            .padding(vertical = 4.dp)
+                            .testTag("settings_palette_header")
                     ) {
                         Icon(
                             imageVector = Icons.Default.ColorLens,
@@ -516,8 +539,16 @@ fun SettingsScreen(
                                 lineHeight = leading(13)
                             )
                         )
+                        Spacer(Modifier.weight(1f))
+                        Icon(
+                            imageVector = if (paletteExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
 
+                    AnimatedVisibility(visible = paletteExpanded) {
                     Surface(
                         shape = RoundedCornerShape(18.dp),
                         color = MaterialTheme.colorScheme.surface,
@@ -589,6 +620,7 @@ fun SettingsScreen(
                                 )
                             }
                         }
+                    }
                     }
                 }
             }
@@ -745,7 +777,7 @@ fun SettingsScreen(
                                         Column(modifier = Modifier.weight(1f)) {
                                             Text(
                                                 text = preferences.contentLanguage.displayName(),
-                                                fontFamily = Kalpurush,
+                                                fontFamily = LocalAppFont.current,
                                                 fontWeight = FontWeight.Bold,
                                                 fontSize = textSize(15),
                                                 lineHeight = leading(15),
@@ -793,7 +825,7 @@ fun SettingsScreen(
                                                     )
                                                     Text(
                                                         text = language.displayName(),
-                                                        fontFamily = Kalpurush,
+                                                        fontFamily = LocalAppFont.current,
                                                         fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
                                                         color = MaterialTheme.colorScheme.onSurface
                                                     )
@@ -820,7 +852,87 @@ fun SettingsScreen(
                             ) {
                                 Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(8.dp))
-                                Text(t("অনুবাদ হালনাগাদ করুন"), fontFamily = Kalpurush, fontWeight = FontWeight.SemiBold)
+                                Text(t("অনুবাদ হালনাগাদ করুন"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
+                    }
+                }
+            }
+
+            // 1c. Text font: Mekholi by default; the reader picks the face the
+            // whole app is drawn in. Each name below is set in its own face, so
+            // the list previews exactly what choosing it will look like.
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.FormatSize,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Text(
+                            text = t("ফন্ট"),
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontSize = textSize(13),
+                                lineHeight = leading(13)
+                            )
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            AppFontChoice.entries.forEach { choice ->
+                                val label = when (choice) {
+                                    AppFontChoice.MEKHOLI -> "Mekholi"
+                                    AppFontChoice.HIND_SILIGURI -> "Hind Siliguri"
+                                    AppFontChoice.NOTO_SANS_BENGALI -> "Noto Sans Bengali"
+                                }
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .clickable { viewModel.updateAppFont(choice) }
+                                        .padding(horizontal = 8.dp, vertical = 6.dp)
+                                        .testTag("settings_font_" + choice.name.lowercase()),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    RadioButton(
+                                        selected = preferences.appFont == choice,
+                                        onClick = { viewModel.updateAppFont(choice) }
+                                    )
+                                    Text(
+                                        text = label,
+                                        fontFamily = choice.family(),
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontSize = textSize(16),
+                                        lineHeight = leading(16),
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
+                                    if (choice == AppFontChoice.MEKHOLI) {
+                                        Text(
+                                            text = t("ডিফল্ট"),
+                                            style = MaterialTheme.typography.bodySmall.copy(
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                fontSize = textSize(12),
+                                                lineHeight = leading(12)
+                                            )
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -842,7 +954,7 @@ fun SettingsScreen(
                         Text(
                             text = t("নিংশিং চে — বিষ্ণুপ্রিয়া মণিপুরি তথ্যকোষ"),
                             style = MaterialTheme.typography.titleLarge.copy(
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 fontSize = textSize(17),
@@ -902,16 +1014,34 @@ fun SettingsScreen(
                     }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = t("বিজ্ঞপ্তি ও আপডেট"),
-                        style = MaterialTheme.typography.labelMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                            fontSize = textSize(12),
-                            lineHeight = leading(12)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { notifyExpanded = !notifyExpanded }
+                            .padding(vertical = 4.dp)
+                            .testTag("settings_notify_header")
+                    ) {
+                        Text(
+                            text = t("বিজ্ঞপ্তি ও আপডেট"),
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.primary,
+                                fontSize = textSize(12),
+                                lineHeight = leading(12)
+                            )
                         )
-                    )
+                        Spacer(Modifier.weight(1f))
+                        Icon(
+                            imageVector = if (notifyExpanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
 
+                    AnimatedVisibility(visible = notifyExpanded) {
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.surface,
@@ -974,6 +1104,7 @@ fun SettingsScreen(
                                 onCheckedChange = { viewModel.toggleOtherNotif(it) }
                             )
                         }
+                    }
                     }
                 }
             }
@@ -1126,10 +1257,18 @@ private fun SettingsGuideSection(
     onReplayDashboardTutorial: () -> Unit,
     onReplayHomeTutorial: () -> Unit
 ) {
+    // Collapsed by default: the header is the tap target, the rows show on expand.
+    var expanded by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(8.dp))
+                .clickable { expanded = !expanded }
+                .padding(vertical = 4.dp)
+                .testTag("settings_guide_header")
         ) {
             Icon(
                 imageVector = Icons.Default.MenuBook,
@@ -1146,7 +1285,15 @@ private fun SettingsGuideSection(
                     lineHeight = leading(13)
                 )
             )
+            Spacer(Modifier.weight(1f))
+            Icon(
+                imageVector = if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(20.dp)
+            )
         }
+        AnimatedVisibility(visible = expanded) {
         Surface(
             shape = RoundedCornerShape(18.dp),
             color = MaterialTheme.colorScheme.surface,
@@ -1194,6 +1341,7 @@ private fun SettingsGuideSection(
                     onClick = onReplayHomeTutorial
                 )
             }
+        }
         }
     }
 }

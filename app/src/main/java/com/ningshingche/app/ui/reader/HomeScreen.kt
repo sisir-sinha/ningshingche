@@ -74,7 +74,7 @@ import com.ningshingche.app.ui.screens.HomeForumBlock
 import com.ningshingche.app.ui.screens.monthNameOf
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
@@ -115,7 +115,7 @@ import com.ningshingche.app.ui.i18n.tNow
  * Structure, top to bottom:
  * masthead (Fixed top bar with animated hamburger & logo) →
  * hero carousel (auto sliding, is_slider filter) →
- * category rail (first article thumb backdrop, Kalpurush) →
+ * category rail (first article thumb backdrop, app font) →
  * featured rail (is_featured filter, All Featured navigation) →
  * numbered specials →
  * gallery strip (in-app modal dialog) →
@@ -269,7 +269,7 @@ fun HomeScreen(
                         // scrolls the feed back to the top.
                         Text(
                             text = tNow("নিংশিং চে"),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = textSize(21),
                             lineHeight = textSize(24),
@@ -314,7 +314,7 @@ fun HomeScreen(
                                         Badge {
                                             Text(
                                                 text = liveNotifications.size.coerceAtMost(99).toString(),
-                                                fontFamily = Kalpurush,
+                                                fontFamily = LocalAppFont.current,
                                                 fontSize = textSize(10),
                                                 lineHeight = leading(10)
                                             )
@@ -337,7 +337,7 @@ fun HomeScreen(
                                     text = {
                                         Text(
                                             text = tNow("কোনো নতুন বিজ্ঞপ্তি নেই"),
-                                            fontFamily = Kalpurush
+                                            fontFamily = LocalAppFont.current
                                         )
                                     },
                                     onClick = { bellOpen = false },
@@ -350,7 +350,7 @@ fun HomeScreen(
                                             Column {
                                                 Text(
                                                     text = liveNotificationText(record),
-                                                    fontFamily = Kalpurush,
+                                                    fontFamily = LocalAppFont.current,
                                                     fontSize = textSize(13),
                                                     lineHeight = leading(13),
                                                     maxLines = 2,
@@ -360,7 +360,7 @@ fun HomeScreen(
                                                 if (stamp.isNotBlank()) {
                                                     Text(
                                                         text = stamp,
-                                                        fontFamily = Kalpurush,
+                                                        fontFamily = LocalAppFont.current,
                                                         fontSize = textSize(10.5),
                                                         lineHeight = leading(10.5),
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -379,7 +379,7 @@ fun HomeScreen(
                                 text = {
                                     Text(
                                         text = tNow("সব দেখুন"),
-                                        fontFamily = Kalpurush,
+                                        fontFamily = LocalAppFont.current,
                                         fontWeight = FontWeight.SemiBold,
                                         color = MaterialTheme.colorScheme.primary
                                     )
@@ -898,7 +898,7 @@ private fun ContributorBoardNotice(
     ) {
         Text(
             text = message.ifBlank { tNow("তালিকা আনা যায়নি।") },
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = textSize(12.5),
             lineHeight = leading(12.5),
             color = tokens.inkMuted
@@ -906,7 +906,7 @@ private fun ContributorBoardNotice(
         Spacer(Modifier.height(6.dp))
         Text(
             text = if (refused) t("সাইন ইন করুন") else t("আবার চেষ্টা করুন"),
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontWeight = FontWeight.Bold,
             fontSize = textSize(13),
             lineHeight = leading(13),

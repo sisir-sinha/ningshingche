@@ -87,6 +87,7 @@ import com.ningshingche.app.data.portal.GalleryItem
 import com.ningshingche.app.data.portal.PdfBook
 import com.ningshingche.app.data.portal.MusicTrack
 import com.ningshingche.app.data.portal.VideoItem
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.i18n.t
@@ -294,7 +295,7 @@ fun CategoryPill(
         Text(
             text = title,
             style = EditorialType.Caption,
-            fontFamily = com.ningshingche.app.ui.theme.Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontWeight = FontWeight.Bold,
             color = content,
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
@@ -685,7 +686,7 @@ fun CategoryVisualCard(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         text = category.title,
-                        fontFamily = com.ningshingche.app.ui.theme.Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(15),
                         lineHeight = textSize(20),
@@ -697,7 +698,7 @@ fun CategoryVisualCard(
                 if (category.subTitle.isNotBlank()) {
                     Text(
                         text = category.subTitle,
-                        fontFamily = com.ningshingche.app.ui.theme.Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(11),
                         lineHeight = textSize(14),
                         color = tokens.accentOverArt,
@@ -797,7 +798,7 @@ fun GalleryModalDialog(
                         ) {
                             Text(
                                 text = items[pagerState.currentPage].category.ifBlank { tNow("ছবি ঘর") },
-                                fontFamily = com.ningshingche.app.ui.theme.Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontSize = textSize(12),
                                 lineHeight = leading(12),
                                 fontWeight = FontWeight.Bold,
@@ -808,7 +809,7 @@ fun GalleryModalDialog(
                         if (items.size > 1) {
                             Text(
                                 text = "${toBengaliNumeral(pagerState.currentPage + 1)} / ${toBengaliNumeral(items.size)}",
-                                fontFamily = com.ningshingche.app.ui.theme.Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontSize = textSize(12),
                                 lineHeight = leading(12),
                                 color = tokens.inkMuted,
@@ -897,7 +898,7 @@ fun GalleryModalDialog(
                 ) {
                     Text(
                         text = items[pagerState.currentPage].title,
-                        fontFamily = com.ningshingche.app.ui.theme.Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(18),
                         lineHeight = leading(18),
@@ -909,7 +910,7 @@ fun GalleryModalDialog(
                         Spacer(Modifier.height(8.dp))
                         Text(
                             text = description,
-                            fontFamily = com.ningshingche.app.ui.theme.Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(14),
                             lineHeight = leading(14),
                             color = tokens.inkSoft,
@@ -957,7 +958,7 @@ fun GalleryModalDialog(
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = t("শেয়ার করুন"),
-                                fontFamily = com.ningshingche.app.ui.theme.Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontWeight = FontWeight.Bold,
                                 color = tokens.accent
                             )

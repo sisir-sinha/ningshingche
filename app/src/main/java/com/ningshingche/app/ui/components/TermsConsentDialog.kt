@@ -26,7 +26,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ningshingche.app.ui.i18n.t
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
 
@@ -59,7 +59,7 @@ fun TermsConsentDialog(
         title = {
             Text(
                 text = t("ব্যবহারের শর্তাবলি"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(17),
                 lineHeight = leading(17)
@@ -72,7 +72,7 @@ fun TermsConsentDialog(
             ) {
                 Text(
                     text = t("কনটেন্ট জমা দেওয়ার আগে অনুগ্রহ করে আমাদের ব্যবহারের শর্তাবলি এবং কমিউনিটি নির্দেশিকা পড়ুন।"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(13.5),
                     lineHeight = leading(13.5),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -87,14 +87,14 @@ fun TermsConsentDialog(
                 ).forEach { rule ->
                     Text(
                         text = "• $rule",
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(13),
                         lineHeight = leading(13)
                     )
                 }
 
                 if (!error.isNullOrBlank()) {
-                    Text(error, fontFamily = Kalpurush, color = MaterialTheme.colorScheme.error)
+                    Text(error, fontFamily = LocalAppFont.current, color = MaterialTheme.colorScheme.error)
                 }
 
                 TextButton(
@@ -104,7 +104,7 @@ fun TermsConsentDialog(
                 ) {
                     Text(
                         text = t("সম্পূর্ণ ব্যবহারের শর্তাবলি পড়ুন"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -130,7 +130,7 @@ fun TermsConsentDialog(
                     )
                     Text(
                         text = t("আমি ব্যবহারের শর্তাবলি এবং কমিউনিটি নির্দেশিকা পড়েছি এবং সম্মত হচ্ছি।"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(13),
                         lineHeight = leading(13)
                     )
@@ -138,7 +138,7 @@ fun TermsConsentDialog(
 
                 Text(
                     text = t("সম্মতি দিলেও প্রবন্ধটি সঙ্গে সঙ্গে প্রকাশিত হবে না; সম্পাদকীয় অনুমোদন প্রয়োজন।"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(12.5),
                     lineHeight = leading(12.5),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -156,7 +156,7 @@ fun TermsConsentDialog(
                 } else {
                     Text(
                         text = t("সম্মত ও চালিয়ে যান"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(14),
                         lineHeight = leading(14)
@@ -172,7 +172,7 @@ fun TermsConsentDialog(
             ) {
                 Text(
                     text = t("বাতিল"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(14),
                     lineHeight = leading(14)
                 )

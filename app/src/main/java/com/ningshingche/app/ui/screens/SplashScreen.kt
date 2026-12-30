@@ -26,7 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ningshingche.app.ui.editorial.LocalEditorialTokens
 import com.ningshingche.app.ui.i18n.t
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
 import kotlinx.coroutines.delay
@@ -54,11 +54,11 @@ fun SplashScreen(onSplashComplete: () -> Unit, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
-            Text(t("নিংশিং চে"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold,
+            Text(t("নিংশিং চে"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold,
                 fontSize = textSize(36), lineHeight = leading(36),
                 color = if (tokens.isDark) tokens.ink else tokens.accent, textAlign = TextAlign.Center)
             Spacer(Modifier.height(8.dp))
-            Text(t("বিষ্ণুপ্রিয়া মণিপুরি ডিজিটাল কমিউনিটি"), fontFamily = Kalpurush,
+            Text(t("বিষ্ণুপ্রিয়া মণিপুরি ডিজিটাল কমিউনিটি"), fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Medium, fontSize = textSize(15), lineHeight = leading(15),
                 color = tokens.second, textAlign = TextAlign.Center)
             Spacer(Modifier.height(40.dp))

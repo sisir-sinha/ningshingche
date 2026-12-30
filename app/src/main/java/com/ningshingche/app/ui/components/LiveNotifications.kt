@@ -45,7 +45,7 @@ import com.ningshingche.app.notifications.liveNotificationText
 import com.ningshingche.app.ui.editorial.EditorialShape
 import com.ningshingche.app.ui.editorial.EditorialSpace
 import com.ningshingche.app.ui.i18n.tNow
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
 import kotlinx.coroutines.CoroutineScope
@@ -305,7 +305,7 @@ private fun LiveToastCard(
         ) {
             Text(
                 text = liveNotificationText(record),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(13.5),
                 lineHeight = leading(13.5),
                 color = MaterialTheme.colorScheme.onSurface,
@@ -323,7 +323,7 @@ private fun LiveToastCard(
             ) {
                 Text(
                     text = tNow("দেখুন"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(13),
                     lineHeight = leading(13),
                     color = MaterialTheme.colorScheme.primary

@@ -21,7 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import com.ningshingche.app.notifications.AppNotificationManager
 import com.ningshingche.app.ui.i18n.tNow
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 
@@ -87,14 +87,14 @@ fun GatePromptHost(onLoginClick: () -> Unit) {
             title = {
                 Text(
                     text = tNow("সাইন ইন করুন"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
                     text = tNow("মন্তব্য করতে, আলোচনায় অংশ নিতে, প্রতিক্রিয়া দিতে বা অনুসরণ করতে অ্যাকাউন্ট লাগবে। সাইন ইন করলে বিজ্ঞপ্তিও পাবেন — আপনার লেখা প্রকাশিত হলে খবরটি সরাসরি পৌঁছে যাবে।"),
-                    fontFamily = Kalpurush
+                    fontFamily = LocalAppFont.current
                 )
             },
             confirmButton = {
@@ -102,12 +102,12 @@ fun GatePromptHost(onLoginClick: () -> Unit) {
                     dismiss()
                     onLoginClick()
                 }) {
-                    Text(text = tNow("সাইন ইন"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold)
+                    Text(text = tNow("সাইন ইন"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = dismiss) {
-                    Text(text = tNow("পরে"), fontFamily = Kalpurush)
+                    Text(text = tNow("পরে"), fontFamily = LocalAppFont.current)
                 }
             }
         )
@@ -118,14 +118,14 @@ fun GatePromptHost(onLoginClick: () -> Unit) {
             title = {
                 Text(
                     text = tNow("বিজ্ঞপ্তি চালু করুন"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold
                 )
             },
             text = {
                 Text(
                     text = tNow("এই ডিভাইসে বিজ্ঞপ্তি বন্ধ থাকায় আপনার লেখা প্রকাশিত হলে, উত্তরে জবাব এলে বা নতুন কিছু প্রকাশিত হলে খবর পাবেন না। এখনই চালু করুন।"),
-                    fontFamily = Kalpurush
+                    fontFamily = LocalAppFont.current
                 )
             },
             confirmButton = {
@@ -144,12 +144,12 @@ fun GatePromptHost(onLoginClick: () -> Unit) {
                         }
                     }
                 }) {
-                    Text(text = tNow("বিজ্ঞপ্তি চালু করুন"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold)
+                    Text(text = tNow("বিজ্ঞপ্তি চালু করুন"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = dismiss) {
-                    Text(text = tNow("পরে"), fontFamily = Kalpurush)
+                    Text(text = tNow("পরে"), fontFamily = LocalAppFont.current)
                 }
             }
         )

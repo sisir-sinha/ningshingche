@@ -38,7 +38,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.ningshingche.app.ui.editorial.SiteContact
 import com.ningshingche.app.ui.i18n.t
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
 
@@ -147,7 +147,7 @@ fun ConsentPoliciesScreen(
             Spacer(Modifier.height(14.dp))
             Text(
                 text = t("শর্তাবলি ও নীতিমালা"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(24),
                 lineHeight = leading(24),
@@ -156,7 +156,7 @@ fun ConsentPoliciesScreen(
             Spacer(Modifier.height(8.dp))
             Text(
                 text = t("অ্যাপটি ব্যবহার করতে হলে নিচের নীতিগুলো পড়ে সম্মত হতে হবে।"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(14),
                 lineHeight = leading(21),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -175,7 +175,7 @@ fun ConsentPoliciesScreen(
                 ) {
                     Text(
                         text = t("যা সম্পূর্ণ নিষিদ্ধ"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(15),
                         lineHeight = leading(15),
@@ -194,7 +194,7 @@ fun ConsentPoliciesScreen(
                             )
                             Text(
                                 text = rule,
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontSize = textSize(13),
                                 lineHeight = leading(18),
                                 color = MaterialTheme.colorScheme.onErrorContainer
@@ -228,7 +228,7 @@ fun ConsentPoliciesScreen(
                         )
                         Text(
                             text = item.label,
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(13.5),
                             lineHeight = leading(19),
                             color = MaterialTheme.colorScheme.onSurface,
@@ -237,7 +237,7 @@ fun ConsentPoliciesScreen(
                         TextButton(onClick = { runCatching { uriHandler.openUri(item.url) } }) {
                             Text(
                                 text = item.linkLabel,
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontSize = textSize(12.5),
                                 lineHeight = leading(12.5),
                                 color = MaterialTheme.colorScheme.primary,
@@ -259,7 +259,7 @@ fun ConsentPoliciesScreen(
             ) {
                 Text(
                     text = t("সম্মত হয়ে শুরু করুন"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(15),
                     lineHeight = leading(15)
@@ -269,7 +269,7 @@ fun ConsentPoliciesScreen(
                 Spacer(Modifier.height(10.dp))
                 Text(
                     text = t("চালিয়ে যেতে সবগুলো নীতিতে সম্মত হতে হবে।"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(12),
                     lineHeight = leading(12),
                     color = MaterialTheme.colorScheme.onSurfaceVariant

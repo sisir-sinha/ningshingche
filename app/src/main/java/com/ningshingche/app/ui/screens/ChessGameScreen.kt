@@ -61,7 +61,7 @@ import com.ningshingche.app.games.GameAudio
 import com.ningshingche.app.games.GameScoreStore
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.i18n.t
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
 import kotlinx.coroutines.Dispatchers
@@ -297,7 +297,7 @@ fun ChessGameScreen(
                     ) {
                         Text(
                             text = label,
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = textSize(14),
                             lineHeight = leading(14),
@@ -320,7 +320,7 @@ fun ChessGameScreen(
                 Text(
                     text = capturedGlyphs(boardState, ofWhite = false) +
                         materialLead(boardState, playerWhite = true),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(17),
                     lineHeight = leading(17),
                     color = MaterialTheme.colorScheme.onSurface,
@@ -333,7 +333,7 @@ fun ChessGameScreen(
                 ) {
                     Text(
                         text = "${t("স্কোর")} ${toBengaliNumeral(liveScore)}",
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(14),
                         lineHeight = leading(14),
@@ -343,7 +343,7 @@ fun ChessGameScreen(
                 }
                 Text(
                     text = t("আপনি সাদা"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(12),
                     lineHeight = leading(12),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -351,7 +351,7 @@ fun ChessGameScreen(
                 Text(
                     text = capturedGlyphs(boardState, ofWhite = true) +
                         materialLead(boardState, playerWhite = false),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(17),
                     lineHeight = leading(17),
                     color = MaterialTheme.colorScheme.onSurface,
@@ -599,7 +599,7 @@ fun ChessGameScreen(
 
             Text(
                 text = statusText,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(17),
                 lineHeight = leading(17),
@@ -633,7 +633,7 @@ fun ChessGameScreen(
                 ) {
                     Text(
                         text = if (resultKind != RESULT_NONE) t("আবার খেলুন") else t("নতুন খেলা"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(15),
                         lineHeight = leading(15)
@@ -657,7 +657,7 @@ fun ChessGameScreen(
                     )
                     Text(
                         text = t("বোর্ড উল্টান"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(15),
                         lineHeight = leading(15)

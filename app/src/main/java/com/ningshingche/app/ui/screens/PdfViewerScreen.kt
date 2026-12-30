@@ -77,7 +77,7 @@ import com.ningshingche.app.data.model.PdfReaderSettings
 import com.ningshingche.app.ui.theme.BrandGoldLight
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.editorial.LocalEditorialTokens
 import com.ningshingche.app.ui.theme.Panel
 import com.ningshingche.app.ui.theme.PanelDeep
@@ -153,7 +153,7 @@ fun PdfViewerScreen(
             Column(Modifier.weight(1f)) {
                 Text(
                     pdfDocument?.title ?: t("গ্রন্থাগার"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     color = PanelInk,
                     fontSize = textSize(16),
@@ -166,7 +166,7 @@ fun PdfViewerScreen(
                     !pdfDocument?.edition.isNullOrBlank() -> pdfDocument?.edition.orEmpty()
                     else -> t("পিডিএফ পাঠক")
                 }
-                Text(subtitle, fontFamily = Kalpurush, color = BrandGoldLight, fontSize = textSize(12), lineHeight = leading(12))
+                Text(subtitle, fontFamily = LocalAppFont.current, color = BrandGoldLight, fontSize = textSize(12), lineHeight = leading(12))
             }
             IconButton(onClick = { showSettings = true }, enabled = localFile != null) {
                 Icon(Icons.Default.Settings, contentDescription = t("সেটিংস"), tint = BrandGoldLight)
@@ -194,13 +194,13 @@ fun PdfViewerScreen(
                     Spacer(Modifier.height(12.dp))
                     Text(
                         errorMessage ?: t("বইটি খোলা যায়নি"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         color = PanelInk,
                         fontSize = textSize(15),
                         lineHeight = leading(15)
                     )
                     TextButton(onClick = { viewModel.loadPdf(pdfId) }) {
-                        Text(t("আবার চেষ্টা করুন"), fontFamily = Kalpurush, color = BrandGoldLight)
+                        Text(t("আবার চেষ্টা করুন"), fontFamily = LocalAppFont.current, color = BrandGoldLight)
                     }
                 }
                 localFile != null -> {
@@ -250,7 +250,7 @@ fun PdfViewerScreen(
                 else -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     CircularProgressIndicator(color = BrandGoldLight, strokeWidth = 2.dp)
                     Spacer(Modifier.height(12.dp))
-                    Text(t("পিডিএফ খোলা হচ্ছে…"), fontFamily = Kalpurush, color = PanelInk, fontSize = textSize(14), lineHeight = leading(14))
+                    Text(t("পিডিএফ খোলা হচ্ছে…"), fontFamily = LocalAppFont.current, color = PanelInk, fontSize = textSize(14), lineHeight = leading(14))
                 }
             }
         }
@@ -284,7 +284,7 @@ fun PdfViewerScreen(
                     } else {
                         t("স্ক্রল দৃশ্য  ·  চিমটি করে জুম")
                     },
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     color = PanelInkMuted,
                     fontSize = textSize(11),
                     lineHeight = leading(11),
@@ -449,9 +449,9 @@ private fun PdfReaderSettingsSheet(
             .padding(bottom = 24.dp)
             .verticalScroll(rememberScrollState())
     ) {
-        Text(t("পাঠকের সেটিংস"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold, fontSize = textSize(18), lineHeight = leading(18))
+        Text(t("পাঠকের সেটিংস"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold, fontSize = textSize(18), lineHeight = leading(18))
         Spacer(Modifier.height(14.dp))
-        Text(t("দৃশ্য"), fontFamily = Kalpurush, color = BrandGoldLight, fontSize = textSize(13), lineHeight = leading(13))
+        Text(t("দৃশ্য"), fontFamily = LocalAppFont.current, color = BrandGoldLight, fontSize = textSize(13), lineHeight = leading(13))
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ModeChip(
@@ -469,7 +469,7 @@ private fun PdfReaderSettingsSheet(
         Text(
             if (settings.bookView) t("এক পাতায় একটি পৃষ্ঠা। বাঁদিকে/ডানদিকে সোয়াইপ করলে পাতা উল্টে।")
             else t("উপর-নিচ স্ক্রল করে পুরো বই পড়ুন।"),
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             color = PanelInkMuted,
             fontSize = textSize(12),
             lineHeight = leading(12)
@@ -484,7 +484,7 @@ private fun PdfReaderSettingsSheet(
         SettingSwitch(t("স্ক্রল হ্যান্ডেল"), settings.scrollHandle) { onChange(settings.copy(scrollHandle = it)) }
         SettingSwitch(t("স্ক্রিন জ্বালিয়ে রাখুন"), settings.keepScreenOn) { onChange(settings.copy(keepScreenOn = it)) }
         Spacer(Modifier.height(8.dp))
-        Text(t("ফ্রেমে মিল"), fontFamily = Kalpurush, color = BrandGoldLight, fontSize = textSize(13), lineHeight = leading(13))
+        Text(t("ফ্রেমে মিল"), fontFamily = LocalAppFont.current, color = BrandGoldLight, fontSize = textSize(13), lineHeight = leading(13))
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FitChip(t("প্রস্থ"), settings.fitMode == PdfFitMode.WIDTH) { onChange(settings.copy(fitMode = PdfFitMode.WIDTH)) }
@@ -495,7 +495,7 @@ private fun PdfReaderSettingsSheet(
         }
         if (!settings.bookView) {
             Spacer(Modifier.height(12.dp))
-            Text(t("পাতার ফাঁক  ·  {1} dp", settings.spacingDp), fontFamily = Kalpurush, fontSize = textSize(13), lineHeight = leading(13))
+            Text(t("পাতার ফাঁক  ·  {1} dp", settings.spacingDp), fontFamily = LocalAppFont.current, fontSize = textSize(13), lineHeight = leading(13))
             Slider(
                 value = settings.spacingDp.toFloat(),
                 onValueChange = { onChange(settings.copy(spacingDp = it.toInt())) },
@@ -509,27 +509,27 @@ private fun PdfReaderSettingsSheet(
         }
         if (pageCount > 1) {
             Spacer(Modifier.height(8.dp))
-            Text(t("পৃষ্ঠায় যান"), fontFamily = Kalpurush, color = BrandGoldLight, fontSize = textSize(13), lineHeight = leading(13))
+            Text(t("পৃষ্ঠায় যান"), fontFamily = LocalAppFont.current, color = BrandGoldLight, fontSize = textSize(13), lineHeight = leading(13))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 androidx.compose.material3.OutlinedTextField(
                     value = jump,
                     onValueChange = { jump = it.filter { ch -> ch.isDigit() }.take(5) },
                     singleLine = true,
                     modifier = Modifier.width(120.dp),
-                    label = { Text(t("১–{1}", pageCount), fontFamily = Kalpurush) }
+                    label = { Text(t("১–{1}", pageCount), fontFamily = LocalAppFont.current) }
                 )
                 Spacer(Modifier.width(12.dp))
                 TextButton(onClick = {
                     val page = (jump.toIntOrNull() ?: (currentPage + 1)) - 1
                     onJump(page)
                 }) {
-                    Text(t("যান"), fontFamily = Kalpurush, color = BrandGoldLight)
+                    Text(t("যান"), fontFamily = LocalAppFont.current, color = BrandGoldLight)
                 }
             }
         }
         Spacer(Modifier.height(8.dp))
         TextButton(onClick = onClose, modifier = Modifier.align(Alignment.End)) {
-            Text(t("বন্ধ"), fontFamily = Kalpurush, color = BrandGoldLight)
+            Text(t("বন্ধ"), fontFamily = LocalAppFont.current, color = BrandGoldLight)
         }
     }
 }
@@ -544,7 +544,7 @@ private fun ModeChip(
     FilterChip(
         selected = selected,
         onClick = onClick,
-        label = { Text(label, fontFamily = Kalpurush) },
+        label = { Text(label, fontFamily = LocalAppFont.current) },
         leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp)) },
         colors = FilterChipDefaults.filterChipColors(
             selectedContainerColor = BrandGoldLight.copy(alpha = 0.22f),
@@ -559,7 +559,7 @@ private fun FitChip(label: String, selected: Boolean, onClick: () -> Unit) {
     FilterChip(
         selected = selected,
         onClick = onClick,
-        label = { Text(label, fontFamily = Kalpurush) },
+        label = { Text(label, fontFamily = LocalAppFont.current) },
         colors = FilterChipDefaults.filterChipColors(
             selectedContainerColor = BrandGoldLight.copy(alpha = 0.22f),
             selectedLabelColor = PanelInk
@@ -575,7 +575,7 @@ private fun SettingSwitch(label: String, checked: Boolean, onChecked: (Boolean) 
             .padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(label, fontFamily = Kalpurush, fontSize = textSize(15), lineHeight = leading(15), modifier = Modifier.weight(1f))
+        Text(label, fontFamily = LocalAppFont.current, fontSize = textSize(15), lineHeight = leading(15), modifier = Modifier.weight(1f))
         Switch(
             checked = checked,
             onCheckedChange = onChecked,

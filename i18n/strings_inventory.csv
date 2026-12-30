@@ -794,6 +794,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 ডিজিটাল বই ও পত্রিকা প্রকাশিত হলে,,ui,1,0,SettingsScreen.kt
 "ডিজিটাল মাধ্যমে বিষ্ণুপ্রিয়া মণিপুরি ইউনিকোড ফন্ট, তথ্যকোষ এবং অনলাইন লাইব্রেরি তৈরিতে গুরুত্বপূর্ণ অবদান রাখছেন।",,content,1,0,NinghsingCheContentData.kt
 ডিজিটাল যুগে ভাষা সংরক্ষণ: ইউনিকোড ও ওপেন নলেজ আর্কাইভ,,content,1,0,NinghsingCheContentData.kt
+ডিফল্ট,,ui,1,0,SettingsScreen.kt
 ডিসে,,ui,1,0,UserDashboardCharts.kt
 ডেটাবেজ আপডেট প্রয়োজন।,,ui,1,0,PortalRepository.kt
 ডেটাবেজ টেবিল পাওয়া যায়নি। অনুগ্রহ করে সার্ভার কনফিগারেশন যাচাই করুন।,,ui,1,0,PortalRepository.kt
@@ -1037,6 +1038,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 প্লেয়ার টিউটোরিয়ালে স্বাগতম,,ui,1,0,MusicPlayer.kt
 প্লেলিস্ট তৈরি করতে উপরের + চাপুন।,,ui,1,0,MusicScreen.kt
 প্লেলিস্টের নাম,,ui,1,0,MusicScreen.kt
+ফন্ট,,ui,1,0,SettingsScreen.kt
 ফর্ম টোকেন পাওয়া যায়নি,,ui,1,0,NingshingCheWebsiteClient.kt
 ফলাফল,,ui,1,0,ListScreens.kt
 ফাইল খালি এসেছে।,,ui,1,0,PdfHelper.kt

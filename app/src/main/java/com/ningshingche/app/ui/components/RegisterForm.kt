@@ -53,7 +53,7 @@ import coil.compose.AsyncImage
 import com.ningshingche.app.data.auth.EmailAuthRules
 import com.ningshingche.app.data.remote.ImgBbUploader
 import com.ningshingche.app.ui.i18n.t
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
 import kotlinx.coroutines.launch
@@ -186,7 +186,7 @@ fun RegisterForm(
                 )
                 else -> Text(
                     text = t("ছবি"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(13),
                     lineHeight = leading(13),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -195,7 +195,7 @@ fun RegisterForm(
         }
         Text(
             text = if (avatarUrl.isBlank()) t("প্রোফাইল ছবি (ঐচ্ছিক)") else t("ছবি বদলাতে চাপুন"),
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = textSize(12),
             lineHeight = leading(12),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -204,7 +204,7 @@ fun RegisterForm(
         if (uploadError != null) {
             Text(
                 text = t(uploadError.orEmpty()),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(12),
                 lineHeight = leading(12),
                 color = MaterialTheme.colorScheme.error,
@@ -214,7 +214,7 @@ fun RegisterForm(
             if (avatarUrl.isNotBlank()) {
                 Text(
                     text = t("নতুন ছবি আপলোড হয়নি; আগের ছবিটি রাখা হয়েছে।"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(12),
                     lineHeight = leading(12),
                     textAlign = TextAlign.Center,
@@ -226,7 +226,7 @@ fun RegisterForm(
         if (message != null) {
             Text(
                 text = message,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(13),
                 lineHeight = leading(13),
                 color = MaterialTheme.colorScheme.error,
@@ -248,12 +248,12 @@ fun RegisterForm(
             OutlinedTextField(
                 value = firstName,
                 onValueChange = { firstName = it },
-                label = { Text(t("প্রথম নাম"), fontFamily = Kalpurush) },
+                label = { Text(t("প্রথম নাম"), fontFamily = LocalAppFont.current) },
                 singleLine = true,
                 enabled = editable,
                 isError = nameProblem != null,
                 supportingText = if (nameProblem != null) {
-                    { Text(t(nameProblem), fontFamily = Kalpurush, fontSize = textSize(12), lineHeight = leading(12)) }
+                    { Text(t(nameProblem), fontFamily = LocalAppFont.current, fontSize = textSize(12), lineHeight = leading(12)) }
                 } else null,
                 modifier = Modifier
                     .weight(1f)
@@ -262,7 +262,7 @@ fun RegisterForm(
             OutlinedTextField(
                 value = lastName,
                 onValueChange = { lastName = it },
-                label = { Text(t("পদবি"), fontFamily = Kalpurush) },
+                label = { Text(t("পদবি"), fontFamily = LocalAppFont.current) },
                 singleLine = true,
                 enabled = editable,
                 isError = nameProblem != null,
@@ -278,12 +278,12 @@ fun RegisterForm(
         OutlinedTextField(
             value = email,
             onValueChange = { email = it },
-            label = { Text(t("ইমেইল"), fontFamily = Kalpurush) },
+            label = { Text(t("ইমেইল"), fontFamily = LocalAppFont.current) },
             singleLine = true,
             enabled = editable,
             isError = emailProblem != null,
             supportingText = if (emailProblem != null) {
-                { Text(t(emailProblem), fontFamily = Kalpurush, fontSize = textSize(12), lineHeight = leading(12)) }
+                { Text(t(emailProblem), fontFamily = LocalAppFont.current, fontSize = textSize(12), lineHeight = leading(12)) }
             } else null,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             modifier = Modifier
@@ -297,7 +297,7 @@ fun RegisterForm(
         OutlinedTextField(
             value = phone,
             onValueChange = { phone = it },
-            label = { Text(t("ফোন (ঐচ্ছিক)"), fontFamily = Kalpurush) },
+            label = { Text(t("ফোন (ঐচ্ছিক)"), fontFamily = LocalAppFont.current) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
             singleLine = true,
             enabled = editable,
@@ -307,7 +307,7 @@ fun RegisterForm(
         OutlinedTextField(
             value = address,
             onValueChange = { address = it },
-            label = { Text(t("ঠিকানা (ঐচ্ছিক)"), fontFamily = Kalpurush) },
+            label = { Text(t("ঠিকানা (ঐচ্ছিক)"), fontFamily = LocalAppFont.current) },
             enabled = editable,
             minLines = 1,
             maxLines = 3,
@@ -354,7 +354,7 @@ fun RegisterForm(
                 tooShort -> t("অন্তত {1} অক্ষর", EmailAuthRules.MIN_PASSWORD)
                 else -> t("অন্তত {1} অক্ষর", EmailAuthRules.MIN_PASSWORD)
             },
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = textSize(12),
             lineHeight = leading(12),
             color = if (tooShort || mismatch)
@@ -384,7 +384,7 @@ fun RegisterForm(
             } else {
                 Text(
                     text = t("অ্যাকাউন্ট খুলুন"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(15),
                     lineHeight = leading(15)
@@ -399,7 +399,7 @@ fun RegisterForm(
         ) {
             Text(
                 text = t("আগেই অ্যাকাউন্ট আছে? সাইন ইন করুন"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(13),
                 lineHeight = leading(13)
             )
@@ -439,7 +439,7 @@ private fun PasswordWithEye(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label, fontFamily = Kalpurush) },
+        label = { Text(label, fontFamily = LocalAppFont.current) },
         singleLine = true,
         enabled = enabled,
         isError = isError,

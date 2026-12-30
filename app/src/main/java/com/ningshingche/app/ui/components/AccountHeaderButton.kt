@@ -29,7 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.ningshingche.app.ui.editorial.LocalEditorialTokens
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.i18n.tNow
 
 @Composable
@@ -77,7 +77,7 @@ fun AccountHeaderButton(
         ) {
             DropdownMenuItem(
                 text = {
-                    Text(tNow("ড্যাশবোর্ড"), fontFamily = Kalpurush, fontWeight = FontWeight.SemiBold)
+                    Text(tNow("ড্যাশবোর্ড"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
                 },
                 leadingIcon = { Icon(Icons.Default.Dashboard, contentDescription = null) },
                 onClick = {
@@ -88,7 +88,7 @@ fun AccountHeaderButton(
             )
             DropdownMenuItem(
                 text = {
-                    Text(tNow("প্রোফাইল"), fontFamily = Kalpurush, fontWeight = FontWeight.SemiBold)
+                    Text(tNow("প্রোফাইল"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
                 },
                 leadingIcon = { Icon(Icons.Default.Person, contentDescription = null) },
                 onClick = {
@@ -99,7 +99,7 @@ fun AccountHeaderButton(
             )
             DropdownMenuItem(
                 text = {
-                    Text(tNow("সেরা অবদানকারী"), fontFamily = Kalpurush, fontWeight = FontWeight.SemiBold)
+                    Text(tNow("সেরা অবদানকারী"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
                 },
                 leadingIcon = { Icon(Icons.Default.EmojiEvents, contentDescription = null) },
                 onClick = {
@@ -110,7 +110,7 @@ fun AccountHeaderButton(
             )
             DropdownMenuItem(
                 text = {
-                    Text(tNow("লগ আউট"), fontFamily = Kalpurush, fontWeight = FontWeight.SemiBold)
+                    Text(tNow("লগ আউট"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
                 },
                 leadingIcon = { Icon(Icons.AutoMirrored.Filled.Logout, contentDescription = null) },
                 onClick = {

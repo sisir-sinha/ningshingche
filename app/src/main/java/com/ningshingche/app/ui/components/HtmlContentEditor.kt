@@ -72,7 +72,10 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.ningshingche.app.data.remote.ImgBbUploader
 import com.ningshingche.app.ui.theme.APP_TEXT_SCALE
 import com.ningshingche.app.ui.theme.APP_LEADING
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.data.model.AppFontChoice
+import com.ningshingche.app.ui.theme.LocalAppFont
+import com.ningshingche.app.ui.theme.family
+import com.ningshingche.app.ui.theme.fontRes
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -323,7 +326,7 @@ fun HtmlContentEditor(
                                 }
                             }
                         },
-                        label = { Text("HTML", fontFamily = Kalpurush, fontWeight = FontWeight.Bold) },
+                        label = { Text("HTML", fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold) },
                         leadingIcon = { Icon(Icons.Default.Code, contentDescription = null, modifier = Modifier.size(16.dp)) }
                     )
                 }
@@ -347,7 +350,7 @@ fun HtmlContentEditor(
             OutlinedTextField(
                 value = value,
                 onValueChange = onValueChange,
-                label = { Text(tNow("HTML লেখা"), fontFamily = Kalpurush) },
+                label = { Text(tNow("HTML লেখা"), fontFamily = LocalAppFont.current) },
                 minLines = 8,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -361,6 +364,12 @@ fun HtmlContentEditor(
             val outline = MaterialTheme.colorScheme.outline
             val accent = MaterialTheme.colorScheme.primary
             val onAccent = MaterialTheme.colorScheme.onPrimary
+            // The editor's WebView draws in the reader's chosen face too: the
+            // same TTF the app uses, embedded in the page (AppWebFont below).
+            val editorFontRes = AppFontChoice.entries
+                .firstOrNull { it.family() == LocalAppFont.current }
+                ?.fontRes()
+                ?: com.ningshingche.app.R.font.mekholi_regular
             Box {
                 AndroidView(
                     modifier = Modifier
@@ -453,7 +462,7 @@ fun HtmlContentEditor(
                                     onSurface.toArgb(),
                                     accent.toArgb(),
                                     onAccent.toArgb(),
-                                    KalpurushWebFont.css(viewContext),
+                                    AppWebFont.css(viewContext, editorFontRes),
                                     selectionPopup,
                                     placeholder
                                 ),
@@ -488,7 +497,7 @@ fun HtmlContentEditor(
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             CircularProgressIndicator(modifier = Modifier.size(28.dp), strokeWidth = 2.dp)
-                            Text(tNow("ছবি আপলোড হচ্ছে…"), fontFamily = Kalpurush, modifier = Modifier.padding(top = 8.dp))
+                            Text(tNow("ছবি আপলোড হচ্ছে…"), fontFamily = LocalAppFont.current, modifier = Modifier.padding(top = 8.dp))
                         }
                     }
                 }
@@ -523,7 +532,7 @@ fun HtmlContentEditor(
         }
 
         uploadError?.let { error ->
-            Text(error, color = MaterialTheme.colorScheme.error, fontFamily = Kalpurush, style = MaterialTheme.typography.bodySmall)
+            Text(error, color = MaterialTheme.colorScheme.error, fontFamily = LocalAppFont.current, style = MaterialTheme.typography.bodySmall)
         }
 
         if (!compact) {
@@ -641,35 +650,38 @@ open class RichEditorWebView(context: android.content.Context) : WebView(context
 }
 
 
-private object KalpurushWebFont {
+private object AppWebFont {
+    @Volatile private var cachedRes: Int = 0
     @Volatile private var cached: String? = null
 
-    fun css(context: android.content.Context): String {
-        cached?.let { return it }
+    fun css(context: android.content.Context, resId: Int): String {
+        if (cachedRes == resId) cached?.let { return it }
         synchronized(this) {
-            cached?.let { return it }
+            if (cachedRes == resId) cached?.let { return it }
             // Read from res/font, where the same TTF already lives for Compose:
             // shipping a second copy under assets/ cost 314 KB of the APK for
             // bytes the resource table was carrying anyway.
             val bytes = runCatching {
-                context.resources.openRawResource(com.ningshingche.app.R.font.kalpurush)
+                context.resources.openRawResource(resId)
                     .use { it.readBytes() }
             }.getOrNull() ?: return ""
             val b64 = android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
-            // `font-weight: 400` and not a range: Kalpurush ships one weight, and a
-            // face that claims 100–900 tells the browser every weight is covered —
-            // so it draws bold text with the regular glyphs and bold looks like
-            // nothing happened. Declaring the single weight lets the browser
-            // synthesise the bold (and the italic) the reader asked for.
+            // `font-weight: 400` and not a range: the bundled faces ship one
+            // weight, and a face that claims 100–900 tells the browser every
+            // weight is covered — so it draws bold text with the regular
+            // glyphs and bold looks like nothing happened. Declaring the
+            // single weight lets the browser synthesise the bold (and the
+            // italic) the reader asked for.
             val face = """
             @font-face {
-              font-family: 'Kalpurush';
+              font-family: 'AppFont';
               src: url('data:font/truetype;charset=utf-8;base64,$b64') format('truetype');
               font-weight: 400;
               font-style: normal;
               font-display: block;
             }
             """.trimIndent()
+            cachedRes = resId
             cached = face
             return face
         }
@@ -703,13 +715,13 @@ private fun editorHtml(
           <style>
             $fontFaceCss
             html,body { margin:0; padding:0; background:$bg; color:$fg; font-size:${bodyPx}px; height:100%;
-              font-family:'Kalpurush', sans-serif !important;
+              font-family:'AppFont', sans-serif !important;
               -webkit-touch-callout:none; -webkit-user-select:text; user-select:text; }
             body { position:relative; }
             #e { min-height:100%; padding:14px 14px 56px; outline:none; line-height:${APP_LEADING};
-              font-family:'Kalpurush', sans-serif !important;
+              font-family:'AppFont', sans-serif !important;
               -webkit-touch-callout:none; -webkit-user-select:text; user-select:text; }
-            #e:empty:before { content:'${placeholder.replace("'", "")}'; color:#888; font-family:'Kalpurush', sans-serif !important; }
+            #e:empty:before { content:'${placeholder.replace("'", "")}'; color:#888; font-family:'AppFont', sans-serif !important; }
             #e img { max-width:100%; height:auto; border-radius:8px; margin:8px 0; }
             #selbar {
               position:absolute; display:none; z-index:20;

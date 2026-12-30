@@ -45,7 +45,7 @@ import com.ningshingche.app.ui.components.GoogleSignInButton
 import com.ningshingche.app.ui.components.NingshingCheBrandLogo
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.viewmodel.SettingsViewModel
 import com.ningshingche.app.ui.i18n.t
 
@@ -89,7 +89,7 @@ fun LoginScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(t("সাইন ইন"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold) },
+                title = { Text(t("সাইন ইন"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick, enabled = !emailInProgress && !inProgress, modifier = Modifier.testTag("login_back_button")) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = t("ফিরুন"))
@@ -114,7 +114,7 @@ fun LoginScreen(
             Spacer(Modifier.height(16.dp))
             Text(
                 text = t("নিংশিং চে"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(26),
                 lineHeight = leading(26),
@@ -122,7 +122,7 @@ fun LoginScreen(
             )
             Text(
                 text = t("ইমেইল বা Google অ্যাকাউন্ট দিয়ে প্রবেশ করুন"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(14),
                 lineHeight = leading(14),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -188,7 +188,7 @@ fun LoginScreen(
 
                 Text(
                     text = t("অথবা"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(13),
                     lineHeight = leading(13),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -214,7 +214,7 @@ fun LoginScreen(
                 ) {
                     Text(
                         text = t("নতুন অ্যাকাউন্ট খুলুন"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(15),
                         lineHeight = leading(15)

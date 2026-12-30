@@ -67,7 +67,7 @@ import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.components.GenreCombobox
 import com.ningshingche.app.ui.components.TermsConsentDialog
 import com.ningshingche.app.ui.components.WaitingApprovalDialog
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.viewmodel.ReaderWorkspaceViewModel
@@ -160,7 +160,7 @@ fun NewMusicScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text(t("নতুন গান"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold)
+                    Text(t("নতুন গান"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold)
                 },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
@@ -181,9 +181,9 @@ fun NewMusicScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             if (user?.isProfileComplete != true) {
-                Text(t("নতুন গান জমা দিতে আগে প্রোফাইল সম্পূর্ণ করুন।"), fontFamily = Kalpurush)
+                Text(t("নতুন গান জমা দিতে আগে প্রোফাইল সম্পূর্ণ করুন।"), fontFamily = LocalAppFont.current)
                 Button(onClick = onCompleteProfile) {
-                    Text(t("প্রোফাইলে যান"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold)
+                    Text(t("প্রোফাইলে যান"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold)
                 }
                 return@Column
             }
@@ -191,20 +191,20 @@ fun NewMusicScreen(
             OutlinedTextField(
                 value = title,
                 onValueChange = { title = it },
-                label = { Text(t("শিরোনাম"), fontFamily = Kalpurush) },
+                label = { Text(t("শিরোনাম"), fontFamily = LocalAppFont.current) },
                 modifier = Modifier.fillMaxWidth().testTag("music_title"),
                 leadingIcon = { Icon(Icons.Default.LibraryMusic, contentDescription = null) }
             )
             OutlinedTextField(
                 value = artist,
                 onValueChange = { artist = it },
-                label = { Text(t("শিল্পী"), fontFamily = Kalpurush) },
+                label = { Text(t("শিল্পী"), fontFamily = LocalAppFont.current) },
                 modifier = Modifier.fillMaxWidth()
             )
             OutlinedTextField(
                 value = album,
                 onValueChange = { album = it },
-                label = { Text(t("অ্যালবাম"), fontFamily = Kalpurush) },
+                label = { Text(t("অ্যালবাম"), fontFamily = LocalAppFont.current) },
                 modifier = Modifier.fillMaxWidth()
             )
             GenreCombobox(
@@ -221,7 +221,7 @@ fun NewMusicScreen(
                     // song file itself; the language is the same for picking and
                     // re-picking, the card below shows what is chosen.
                     t("এলাহান বরিক"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.SemiBold
                 )
             }
@@ -267,7 +267,7 @@ fun NewMusicScreen(
             )
             Text(
                 t("গান সম্পাদকীয় পর্যালোচনার পর যুক্ত হবে।"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(12),
                 lineHeight = leading(12),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -286,7 +286,7 @@ fun NewMusicScreen(
                 if (saving) {
                     CircularProgressIndicator(modifier = Modifier.height(18.dp), strokeWidth = 2.dp)
                 } else {
-                    Text(t("জমা দিন"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold)
+                    Text(t("জমা দিন"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold)
                 }
             }
             Spacer(Modifier.height(24.dp))
@@ -333,7 +333,7 @@ private fun SongImageField(
     onClear: () -> Unit
 ) {
     OutlinedButton(onClick = onPickClick, modifier = Modifier.fillMaxWidth()) {
-        Text(if (uri == null) pickLabel else changeLabel, fontFamily = Kalpurush)
+        Text(if (uri == null) pickLabel else changeLabel, fontFamily = LocalAppFont.current)
     }
     if (uri != null) {
         Box(
@@ -410,13 +410,13 @@ private fun SongPreview(uri: Uri, name: String, sizeBytes: Long, onClear: () -> 
                 )
             }
             Column(modifier = Modifier.weight(1f)) {
-                Text(name.ifBlank { t("গান") }, fontFamily = Kalpurush, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                Text(name.ifBlank { t("গান") }, fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 Text(
                     listOf(
                         if (durationMs > 0) formatDuration(durationMs) else t("প্রিভিউ"),
                         if (sizeBytes > 0) fileSizeLabel(sizeBytes) else ""
                     ).filter { it.isNotBlank() }.joinToString(" • "),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }

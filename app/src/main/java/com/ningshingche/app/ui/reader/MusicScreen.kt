@@ -79,7 +79,7 @@ import com.ningshingche.app.ui.editorial.EditorialType
 import com.ningshingche.app.ui.editorial.EmptyState
 import com.ningshingche.app.ui.editorial.ErrorState
 import com.ningshingche.app.ui.editorial.LocalEditorialTokens
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import kotlinx.coroutines.launch
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.i18n.tNow
@@ -379,7 +379,7 @@ fun MusicScreen(
     if (creating) {
         AlertDialog(
             onDismissRequest = { creating = false },
-            title = { Text(tNow("নতুন প্লেলিস্ট"), fontFamily = Kalpurush) },
+            title = { Text(tNow("নতুন প্লেলিস্ট"), fontFamily = LocalAppFont.current) },
             text = {
                 OutlinedTextField(
                     value = newName,

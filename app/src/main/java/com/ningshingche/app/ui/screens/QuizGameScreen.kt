@@ -47,7 +47,7 @@ import com.ningshingche.app.games.ManipuriQuestion
 import com.ningshingche.app.games.ManipuriQuiz
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.i18n.t
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
 
@@ -205,7 +205,7 @@ fun QuizGameScreen(
                                 2 -> t("মাঝারি")
                                 else -> t("কঠিন")
                             },
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = textSize(14),
                             lineHeight = leading(14),
@@ -255,7 +255,7 @@ fun QuizGameScreen(
                     ) {
                         Text(
                             text = t("{1}/{2} সঠিক উত্তর", toBengaliNumeral(score), toBengaliNumeral(questions.size)),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = textSize(26),
                             lineHeight = leading(26),
@@ -265,7 +265,7 @@ fun QuizGameScreen(
                         Spacer(Modifier.height(8.dp))
                         Text(
                             text = t("খেলাটি আবার খেলুন"),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(15),
                             lineHeight = leading(15),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -283,7 +283,7 @@ fun QuizGameScreen(
                 ) {
                     Text(
                         text = t("আবার খেলুন"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(15),
                         lineHeight = leading(15)
@@ -307,7 +307,7 @@ fun QuizGameScreen(
                         ) {
                             Text(
                                 text = currentQuestion.category,
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = textSize(12),
                                 lineHeight = leading(12),
@@ -317,7 +317,7 @@ fun QuizGameScreen(
                         Spacer(Modifier.height(12.dp))
                         Text(
                             text = currentQuestion.question,
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = textSize(20),
                             lineHeight = leading(20),
@@ -373,7 +373,7 @@ fun QuizGameScreen(
                             ) {
                                 Text(
                                     text = optionLetters[optionIndex],
-                                    fontFamily = Kalpurush,
+                                    fontFamily = LocalAppFont.current,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = textSize(14),
                                     lineHeight = leading(14),
@@ -382,7 +382,7 @@ fun QuizGameScreen(
                             }
                             Text(
                                 text = optionText,
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontWeight = if (revealed && (isCorrect || isChosen)) FontWeight.Bold else FontWeight.Normal,
                                 fontSize = textSize(16),
                                 lineHeight = leading(16),
@@ -392,7 +392,7 @@ fun QuizGameScreen(
                             if (revealed && isCorrect) {
                                 Text(
                                     text = "✓",
-                                    fontFamily = Kalpurush,
+                                    fontFamily = LocalAppFont.current,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = textSize(17),
                                     lineHeight = leading(17),
@@ -416,7 +416,7 @@ fun QuizGameScreen(
                     ) {
                         Text(
                             text = t("পরের প্রশ্ন"),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = textSize(15),
                             lineHeight = leading(15)
@@ -426,7 +426,7 @@ fun QuizGameScreen(
             } else {
                 Text(
                     text = t("প্রশ্ন লোড করা যায়নি।"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(16),
                     lineHeight = leading(16),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -461,14 +461,14 @@ private fun QuizStatChip(label: String, value: String, tag: String, modifier: Mo
         ) {
             Text(
                 text = label,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(11),
                 lineHeight = leading(11),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = value,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(17),
                 lineHeight = leading(17),

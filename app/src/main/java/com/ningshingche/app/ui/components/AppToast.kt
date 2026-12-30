@@ -31,7 +31,7 @@ import androidx.compose.ui.unit.dp
 import com.ningshingche.app.ui.theme.BrandGoldLight
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -120,7 +120,7 @@ fun BoxScope.AppToastHost(
                     Text(
                         text = toast.message,
                         color = Color.White,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(14),
                         lineHeight = leading(14),
                         modifier = Modifier.weight(1f)
@@ -154,7 +154,7 @@ fun BoxScope.AppToastHost(
                             Text(
                                 text = toast.actionLabel,
                                 color = BrandGoldLight,
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = textSize(13),
                                 lineHeight = leading(13)

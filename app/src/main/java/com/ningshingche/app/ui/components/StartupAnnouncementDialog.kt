@@ -50,7 +50,7 @@ import com.ningshingche.app.ui.editorial.SocialEmbedPlayer
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.theme.BrandGold
 import com.ningshingche.app.ui.theme.BrandGoldLight
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
 
@@ -148,7 +148,7 @@ fun StartupAnnouncementModal(
                         TextButton(onClick = onDismiss) {
                             Text(
                                 text = t("বন্ধ করুন"),
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontSize = textSize(14),
                                 lineHeight = leading(14)
                             )
@@ -230,7 +230,7 @@ fun StartupAnnouncementModal(
                             ) {
                                 Text(
                                     text = kindLabel,
-                                    fontFamily = Kalpurush,
+                                    fontFamily = LocalAppFont.current,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = textSize(11.5),
                                     lineHeight = leading(11.5),
@@ -338,7 +338,7 @@ fun StartupAnnouncementModal(
                         ) {
                             Text(
                                 text = kindLabel,
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = textSize(11.5),
                                 lineHeight = leading(11.5),
@@ -347,7 +347,7 @@ fun StartupAnnouncementModal(
                         }
                         Text(
                             text = announcement.title,
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = textSize(19),
                             lineHeight = leading(26),
@@ -379,7 +379,7 @@ fun StartupAnnouncementModal(
                         if (announcement.body.isNotBlank()) {
                             Text(
                                 text = announcement.body,
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontSize = textSize(14),
                                 lineHeight = leading(21),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -401,7 +401,7 @@ fun StartupAnnouncementModal(
                             TextButton(onClick = onDismiss) {
                                 Text(
                                     text = t("বন্ধ করুন"),
-                                    fontFamily = Kalpurush,
+                                    fontFamily = LocalAppFont.current,
                                     fontSize = textSize(14),
                                     lineHeight = leading(14)
                                 )
@@ -416,7 +416,7 @@ fun StartupAnnouncementModal(
                             ) {
                                 Text(
                                     text = announcement.actionLabel,
-                                    fontFamily = Kalpurush,
+                                    fontFamily = LocalAppFont.current,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = textSize(14),
                                     lineHeight = leading(14)
@@ -434,7 +434,7 @@ fun StartupAnnouncementModal(
                             ) {
                                 Text(
                                     text = t("বন্ধ করুন"),
-                                    fontFamily = Kalpurush,
+                                    fontFamily = LocalAppFont.current,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = textSize(14),
                                     lineHeight = leading(14)

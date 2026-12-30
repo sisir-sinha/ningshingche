@@ -60,7 +60,7 @@ import androidx.compose.ui.unit.dp
 import com.ningshingche.app.games.GameAudio
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.i18n.t
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
 import kotlinx.coroutines.delay
@@ -150,7 +150,7 @@ fun GamesScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(t("খেলা"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold) },
+                title = { Text(t("খেলা"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick, modifier = Modifier.testTag("games_back_button")) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = t("ফিরুন"))
@@ -177,7 +177,7 @@ fun GamesScreen(
             item(span = { GridItemSpan(2) }, key = "games_welcome") {
                 Text(
                     text = t("স্বাগতম, {1}!", userName),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(18),
                     lineHeight = leading(18),
@@ -358,7 +358,7 @@ fun GamesScreen(
                         Spacer(Modifier.height(10.dp))
                         Text(
                             text = game.title,
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = textSize(16),
                             lineHeight = leading(16),
@@ -384,7 +384,7 @@ fun GamesScreen(
                             TextButton(onClick = { loadMore() }) {
                                 Text(
                                     text = t("আরও খেলা লোড করুন"),
-                                    fontFamily = Kalpurush,
+                                    fontFamily = LocalAppFont.current,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = textSize(14),
                                     lineHeight = leading(14)

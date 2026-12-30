@@ -74,7 +74,7 @@ import com.ningshingche.app.ui.navigation.ExploreTab
 import com.ningshingche.app.ui.navigation.Screen
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.BrandGold
 import com.ningshingche.app.ui.theme.BrandGoldLight
 import com.ningshingche.app.ui.editorial.LocalEditorialTokens
@@ -284,7 +284,7 @@ private fun DrawerHeader(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = t("নিংশিং চে"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
                 fontSize = textSize(20),
@@ -294,7 +294,7 @@ private fun DrawerHeader(
             )
             Text(
                 text = t("বিষ্ণুপ্রিয়া মণিপুরি তথ্যকোষ"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 color = tokens.second,
                 fontSize = textSize(12),
                 lineHeight = textSize(16),
@@ -413,7 +413,7 @@ private fun DrawerRow(
         }
         Text(
             text = label,
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = textSize(16),
             lineHeight = leading(16),
             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,

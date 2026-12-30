@@ -58,7 +58,7 @@ import com.ningshingche.app.games.GameScoreStore
 import com.ningshingche.app.games.PuzzleLogic
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.i18n.t
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
 import kotlinx.coroutines.delay
@@ -208,7 +208,7 @@ fun PuzzleGameScreen(
                         ) {
                             Text(
                                 text = "${toBengaliNumeral(option)}×${toBengaliNumeral(option)}",
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = textSize(14),
                                 lineHeight = leading(14),
@@ -220,7 +220,7 @@ fun PuzzleGameScreen(
                 }
                 Text(
                     text = clockText(seconds),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(16),
                     lineHeight = leading(16),
@@ -229,7 +229,7 @@ fun PuzzleGameScreen(
                 )
                 Text(
                     text = t("{1}টি চাল", toBengaliNumeral(moves)),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(14),
                     lineHeight = leading(14),
                     color = muted,
@@ -242,7 +242,7 @@ fun PuzzleGameScreen(
                 ) {
                     Text(
                         text = "${t("স্কোর")} ${toBengaliNumeral(liveScore)}",
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(14),
                         lineHeight = leading(14),
@@ -350,7 +350,7 @@ fun PuzzleGameScreen(
                 ) {
                     Text(
                         text = t("অভিনন্দন! পাজল মিলে গেছে।"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(16),
                         lineHeight = leading(16),
@@ -366,7 +366,7 @@ fun PuzzleGameScreen(
             } else {
                 Text(
                     text = t("পাশের টাইলে চাপ দিলে টাইলটি সরে যাবে।"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(13),
                     lineHeight = leading(13),
                     color = muted,
@@ -388,7 +388,7 @@ fun PuzzleGameScreen(
             ) {
                 Text(
                     text = if (solved) t("আবার খেলুন") else t("নতুন খেলা"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(15),
                     lineHeight = leading(15)

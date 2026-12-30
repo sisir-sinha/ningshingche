@@ -62,7 +62,7 @@ test('the dashboard count opens the follower list modal', () => {
   assert.match(VM, /suspend fun myFollowersList\(\)/, 'view model exposes the list');
 });
 
-test('versionCode is 77', () => {
+test('versionCode is 78', () => {
   const gradle = fs.readFileSync(path.join(__dirname, '..', '..', 'app', 'build.gradle.kts'), 'utf8');
-  assert.match(gradle, /versionCode = 77/);
+  assert.match(gradle, /versionCode = 78/);
 });

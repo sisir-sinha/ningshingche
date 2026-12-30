@@ -37,7 +37,7 @@ import com.ningshingche.app.data.remote.SubmittedMusicRecord
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import java.util.Calendar
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.i18n.tNow
@@ -314,10 +314,10 @@ private fun ChartCard(
         modifier = modifier.fillMaxWidth()
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, fontFamily = Kalpurush, fontWeight = FontWeight.Bold, fontSize = textSize(15), lineHeight = leading(15))
+            Text(title, fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold, fontSize = textSize(15), lineHeight = leading(15))
             Text(
                 subtitle,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(11),
                 lineHeight = leading(11),
                 color = MaterialTheme.colorScheme.primary
@@ -354,7 +354,7 @@ private fun ActivityBars(activity: List<MonthlyActivity>) {
                     }
                 }
                 Spacer(Modifier.height(6.dp))
-                Text(month.label, fontFamily = Kalpurush, fontSize = textSize(10), lineHeight = leading(10), maxLines = 1)
+                Text(month.label, fontFamily = LocalAppFont.current, fontSize = textSize(10), lineHeight = leading(10), maxLines = 1)
             }
         }
     }
@@ -434,7 +434,7 @@ private fun Legend(entries: List<Pair<String, Pair<Int, Color>>>) {
                 )
                 Text(
                     "${label} ${toBengaliNumeral(value)}",
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(11),
                     lineHeight = leading(11)
                 )
@@ -447,7 +447,7 @@ private fun Legend(entries: List<Pair<String, Pair<Int, Color>>>) {
 private fun ChartEmptyHint(text: String) {
     Text(
         text,
-        fontFamily = Kalpurush,
+        fontFamily = LocalAppFont.current,
         fontSize = textSize(12),
         lineHeight = leading(12),
         color = MaterialTheme.colorScheme.onSurfaceVariant

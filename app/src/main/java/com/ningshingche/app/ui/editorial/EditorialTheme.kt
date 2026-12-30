@@ -8,12 +8,15 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.dp
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.bengaliTextStyle
+import com.ningshingche.app.ui.theme.editorialTypography
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
 
@@ -255,12 +258,16 @@ fun EditorialTheme(
     content: @Composable () -> Unit
 ) {
     val side = if (darkTheme) palette.dark else palette.light
+    // The reader's chosen face (Settings) drives the theme's type scale, so a
+    // Text that never names a family still follows the pick.
+    val font = LocalAppFont.current
+    val typography = remember(font) { editorialTypography(font) }
     CompositionLocalProvider(
         LocalEditorialTokens provides palette.tokens(darkTheme)
     ) {
         MaterialTheme(
             colorScheme = schemeOf(side, darkTheme),
-            typography = com.ningshingche.app.ui.theme.EditorialTypography,
+            typography = typography,
             content = content
         )
     }

@@ -51,7 +51,7 @@ import com.ningshingche.app.games.GameScoreStore
 import com.ningshingche.app.games.NumberLogic
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.i18n.t
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
 import kotlinx.coroutines.delay
@@ -283,7 +283,7 @@ fun NumberGameScreen(
 
             Text(
                 text = if (solved) t("সাবাশ! সব সংখ্যা পেয়েছেন।") else t("ছোট থেকে বড় ক্রমে টিপুন"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(16),
                 lineHeight = leading(16),
@@ -310,7 +310,7 @@ fun NumberGameScreen(
             ) {
                 Text(
                     text = if (solved) t("আবার খেলুন") else t("নতুন খেলা"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(15),
                     lineHeight = leading(15)
@@ -344,14 +344,14 @@ private fun NumberStatChip(label: String, value: String, tag: String, modifier: 
         ) {
             Text(
                 text = label,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(11),
                 lineHeight = leading(11),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = value,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(17),
                 lineHeight = leading(17),

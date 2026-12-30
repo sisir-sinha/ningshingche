@@ -51,7 +51,7 @@ import com.ningshingche.app.ui.theme.BrandGold
 import com.ningshingche.app.ui.theme.BrandGoldLight
 import com.ningshingche.app.ui.theme.BrandIndigo
 import com.ningshingche.app.ui.theme.BrandIndigoLight
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
 import kotlinx.coroutines.launch
@@ -138,7 +138,7 @@ fun FeatureWalkthroughScreen(
                 ) {
                     Text(
                         text = t("এড়িয়ে যান"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(14),
                         lineHeight = leading(14)
                     )
@@ -208,7 +208,7 @@ fun FeatureWalkthroughScreen(
                     Spacer(Modifier.height(30.dp))
                     Text(
                         text = item.title,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(26),
                         lineHeight = leading(26),
@@ -218,7 +218,7 @@ fun FeatureWalkthroughScreen(
                     Spacer(Modifier.height(12.dp))
                     Text(
                         text = item.body,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(15),
                         lineHeight = leading(23),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -239,7 +239,7 @@ fun FeatureWalkthroughScreen(
                             ) {
                                 Text(
                                     text = chip,
-                                    fontFamily = Kalpurush,
+                                    fontFamily = LocalAppFont.current,
                                     fontSize = textSize(12),
                                     lineHeight = leading(12),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -285,7 +285,7 @@ fun FeatureWalkthroughScreen(
                     ) {
                         Text(
                             text = t("পেছনে"),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(14),
                             lineHeight = leading(14)
                         )
@@ -308,7 +308,7 @@ fun FeatureWalkthroughScreen(
                 ) {
                     Text(
                         text = if (isLastPage) t("শুরু করুন") else t("পরবর্তী"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(15),
                         lineHeight = leading(15)

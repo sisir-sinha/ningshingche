@@ -59,7 +59,7 @@ import com.ningshingche.app.ui.editorial.cardBorder
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.viewmodel.ReaderMetrics
 import com.ningshingche.app.ui.viewmodel.ReaderWorkspaceViewModel
 import com.ningshingche.app.ui.i18n.t
@@ -108,7 +108,7 @@ private fun ProfileViewsCard(metrics: ReaderMetrics) {
                 )
                 Text(
                     text = if (metrics.viewsAvailable) toBengaliNumeral(metrics.totalViews) else "—",
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(24),
                     lineHeight = leading(24),
@@ -116,7 +116,7 @@ private fun ProfileViewsCard(metrics: ReaderMetrics) {
                 )
                 Text(
                     text = t("মোট ভিউ"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(13),
                     lineHeight = leading(13),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -132,7 +132,7 @@ private fun ProfileViewsCard(metrics: ReaderMetrics) {
                     t("আলোচনা {1}", toBengaliNumeral(metrics.forumViews)),
                     t("পাঠক {1}", toBengaliNumeral(metrics.visitors))
                 ).joinToString("  ·  "),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(11.5),
                 lineHeight = leading(11.5),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -142,7 +142,7 @@ private fun ProfileViewsCard(metrics: ReaderMetrics) {
             if (metrics.viewsAvailable && metrics.minutesListened > 0L) {
                 Text(
                     text = t("শোনা {1} মিনিট", toBengaliNumeral(metrics.minutesListened)),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(11.5),
                     lineHeight = leading(11.5),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -212,7 +212,7 @@ fun UserProfileScreen(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
-                title = { Text(t("প্রোফাইল"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold) },
+                title = { Text(t("প্রোফাইল"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBackClick, modifier = Modifier.testTag("profile_back_button")) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = t("ফিরুন"))
@@ -224,7 +224,7 @@ fun UserProfileScreen(
     ) { padding ->
         if (signedIn == null) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                Text(t("সাইন ইন করা নেই।"), fontFamily = Kalpurush)
+                Text(t("সাইন ইন করা নেই।"), fontFamily = LocalAppFont.current)
             }
             return@Scaffold
         }
@@ -247,7 +247,7 @@ fun UserProfileScreen(
                 ) {
                     Text(
                         text = t("ড্যাশবোর্ড ও নতুন প্রবন্ধ ব্যবহার করতে প্রোফাইলের সব আবশ্যক ঘর পূরণ করুন।"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         modifier = Modifier.padding(12.dp)
                     )
                 }
@@ -279,12 +279,12 @@ fun UserProfileScreen(
                     }
                 }
             }
-            Text(t("প্রোফাইল ছবি"), fontFamily = Kalpurush, fontSize = textSize(12), lineHeight = leading(12), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(t("প্রোফাইল ছবি"), fontFamily = LocalAppFont.current, fontSize = textSize(12), lineHeight = leading(12), color = MaterialTheme.colorScheme.onSurfaceVariant)
             val followers = followerCount
             if (followers != null) {
                 Text(
                     text = tNow("{1} অনুসারী", toBengaliNumeral(followers)),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(13),
                     lineHeight = leading(13),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -299,13 +299,13 @@ fun UserProfileScreen(
             OutlinedTextField(
                 value = firstName,
                 onValueChange = { firstName = it },
-                label = { Text(t("নামের প্রথম অংশ"), fontFamily = Kalpurush) },
+                label = { Text(t("নামের প্রথম অংশ"), fontFamily = LocalAppFont.current) },
                 modifier = Modifier.fillMaxWidth().testTag("profile_first_name")
             )
             OutlinedTextField(
                 value = lastName,
                 onValueChange = { lastName = it },
-                label = { Text(t("নামের শেষ অংশ"), fontFamily = Kalpurush) },
+                label = { Text(t("নামের শেষ অংশ"), fontFamily = LocalAppFont.current) },
                 modifier = Modifier.fillMaxWidth().testTag("profile_last_name")
             )
             OutlinedTextField(
@@ -313,58 +313,58 @@ fun UserProfileScreen(
                 onValueChange = {},
                 readOnly = true,
                 enabled = false,
-                label = { Text(t("ইমেইল (পরিবর্তন করা যায় না)"), fontFamily = Kalpurush) },
+                label = { Text(t("ইমেইল (পরিবর্তন করা যায় না)"), fontFamily = LocalAppFont.current) },
                 modifier = Modifier.fillMaxWidth()
             )
             OutlinedTextField(
                 value = designation,
                 onValueChange = { designation = it },
-                label = { Text(t("পদবি / পরিচয় (আবশ্যক)"), fontFamily = Kalpurush) },
+                label = { Text(t("পদবি / পরিচয় (আবশ্যক)"), fontFamily = LocalAppFont.current) },
                 modifier = Modifier.fillMaxWidth().testTag("profile_designation")
             )
             OutlinedTextField(
                 value = about,
                 onValueChange = { about = it },
-                label = { Text(t("নিজের সম্পর্কে"), fontFamily = Kalpurush) },
+                label = { Text(t("নিজের সম্পর্কে"), fontFamily = LocalAppFont.current) },
                 minLines = 3,
                 modifier = Modifier.fillMaxWidth().testTag("profile_about")
             )
             OutlinedTextField(
                 value = phone,
                 onValueChange = { phone = it },
-                label = { Text(t("ফোন নম্বর"), fontFamily = Kalpurush) },
+                label = { Text(t("ফোন নম্বর"), fontFamily = LocalAppFont.current) },
                 modifier = Modifier.fillMaxWidth().testTag("profile_phone")
             )
             OutlinedTextField(
                 value = address,
                 onValueChange = { address = it },
-                label = { Text(t("ঠিকানা"), fontFamily = Kalpurush) },
+                label = { Text(t("ঠিকানা"), fontFamily = LocalAppFont.current) },
                 minLines = 2,
                 modifier = Modifier.fillMaxWidth().testTag("profile_address")
             )
             OutlinedTextField(
                 value = facebook,
                 onValueChange = { facebook = it },
-                label = { Text(t("Facebook আইডি / লিংক (ঐচ্ছিক)"), fontFamily = Kalpurush) },
+                label = { Text(t("Facebook আইডি / লিংক (ঐচ্ছিক)"), fontFamily = LocalAppFont.current) },
                 modifier = Modifier.fillMaxWidth().testTag("profile_facebook")
             )
             OutlinedTextField(
                 value = location,
                 onValueChange = { location = it },
-                label = { Text(t("জেলা / দেশ (ঐচ্ছিক)"), fontFamily = Kalpurush) },
+                label = { Text(t("জেলা / দেশ (ঐচ্ছিক)"), fontFamily = LocalAppFont.current) },
                 modifier = Modifier.fillMaxWidth()
             )
             OutlinedTextField(
                 value = website,
                 onValueChange = { website = it },
-                label = { Text(t("ওয়েবসাইট (ঐচ্ছিক)"), fontFamily = Kalpurush) },
+                label = { Text(t("ওয়েবসাইট (ঐচ্ছিক)"), fontFamily = LocalAppFont.current) },
                 modifier = Modifier.fillMaxWidth()
             )
 
             if (!message.isNullOrBlank()) {
                 Text(
                     text = message.orEmpty(),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -393,7 +393,7 @@ fun UserProfileScreen(
                 if (saving) {
                     CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                 } else {
-                    Text(t("প্রোফাইল সংরক্ষণ করুন"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold)
+                    Text(t("প্রোফাইল সংরক্ষণ করুন"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold)
                 }
             }
             Spacer(Modifier.height(24.dp))

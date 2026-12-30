@@ -59,7 +59,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.i18n.tNow
 
 /**
@@ -83,7 +83,7 @@ fun HtmlFormattedText(
 
     Text(
         text = annotatedString,
-        fontFamily = Kalpurush,
+        fontFamily = LocalAppFont.current,
         fontSize = fontSize,
         lineHeight = lineHeight,
         color = baseTextColor,
@@ -200,7 +200,7 @@ fun MarkdownFormattedText(
                     }
                     Text(
                         text = parseInlineMarkdown(block.text, baseTextColor, linkColor, onLinkClick),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = headFontSize,
                         lineHeight = textSize(headFontSize.value + 6f),
@@ -211,7 +211,7 @@ fun MarkdownFormattedText(
                 is MarkdownBlock.Paragraph -> {
                     Text(
                         text = parseInlineMarkdown(block.text, baseTextColor, linkColor, onLinkClick),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = fontSize,
                         lineHeight = lineHeight,
                         color = baseTextColor
@@ -254,7 +254,7 @@ fun MarkdownFormattedText(
                         )
                         Text(
                             text = parseInlineMarkdown(block.text, baseTextColor, linkColor, onLinkClick),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = fontSize,
                             lineHeight = lineHeight,
                             color = baseTextColor,
@@ -272,14 +272,14 @@ fun MarkdownFormattedText(
                     ) {
                         Text(
                             text = "${block.number}.",
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = fontSize,
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
                             text = parseInlineMarkdown(block.text, baseTextColor, linkColor, onLinkClick),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = fontSize,
                             lineHeight = lineHeight,
                             color = baseTextColor,
@@ -301,7 +301,7 @@ fun MarkdownFormattedText(
                         )
                         Text(
                             text = parseInlineMarkdown(block.text, baseTextColor, linkColor, onLinkClick),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontStyle = FontStyle.Italic,
                             fontSize = fontSize,
                             lineHeight = lineHeight,
@@ -404,7 +404,7 @@ private fun MarkdownTable(
                                     linkColor,
                                     onLinkClick
                                 ),
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = fontSize,
                                 textAlign = alignment,
@@ -446,7 +446,7 @@ private fun MarkdownTable(
                                         linkColor,
                                         onLinkClick
                                     ),
-                                    fontFamily = Kalpurush,
+                                    fontFamily = LocalAppFont.current,
                                     fontSize = fontSize,
                                     lineHeight = textSize(fontSize.value + 6f),
                                     textAlign = alignment,

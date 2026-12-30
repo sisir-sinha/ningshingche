@@ -30,7 +30,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ningshingche.app.ui.i18n.t
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.data.auth.PasswordCredentialStore
@@ -95,7 +95,7 @@ fun EmailAuthSection(
         if (message != null) {
             Text(
                 text = message,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(13),
                 lineHeight = leading(13),
                 color = MaterialTheme.colorScheme.error,
@@ -112,7 +112,7 @@ fun EmailAuthSection(
             passwordResetActive -> {
                 Text(
                     text = t("নতুন পাসওয়ার্ড দিন"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(16),
                     lineHeight = leading(16),
@@ -148,7 +148,7 @@ fun EmailAuthSection(
             recovering -> {
                 Text(
                     text = if (resetCodeSent) t("মেইলে আসা কোডটি দিন") else t("পাসওয়ার্ড ভুলে গেছেন?"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(16),
                     lineHeight = leading(16),
@@ -166,7 +166,7 @@ fun EmailAuthSection(
                     OutlinedTextField(
                         value = code,
                         onValueChange = { code = it.filter { ch -> ch.isDigit() }.take(CODE_LENGTH) },
-                        label = { Text(t("৬ সংখ্যার কোড"), fontFamily = Kalpurush) },
+                        label = { Text(t("৬ সংখ্যার কোড"), fontFamily = LocalAppFont.current) },
                         singleLine = true,
                         enabled = editable,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -196,7 +196,7 @@ fun EmailAuthSection(
                 ) {
                     Text(
                         text = t("সাইন ইনে ফিরুন"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(13),
                         lineHeight = leading(13)
                     )
@@ -236,7 +236,7 @@ fun EmailAuthSection(
                 ) {
                     Text(
                         text = t("পাসওয়ার্ড ভুলে গেছেন?"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(13),
                         lineHeight = leading(13),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -266,7 +266,7 @@ private fun EmailField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(t("ইমেইল"), fontFamily = Kalpurush) },
+        label = { Text(t("ইমেইল"), fontFamily = LocalAppFont.current) },
         singleLine = true,
         enabled = enabled,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -287,7 +287,7 @@ private fun PasswordField(
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        label = { Text(label, fontFamily = Kalpurush) },
+        label = { Text(label, fontFamily = LocalAppFont.current) },
         singleLine = true,
         enabled = enabled,
         visualTransformation = PasswordVisualTransformation(),
@@ -324,7 +324,7 @@ private fun SubmitButton(
         } else {
             Text(
                 text = label,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(15),
                 lineHeight = leading(15)

@@ -40,7 +40,7 @@ import androidx.compose.ui.unit.dp
 import com.ningshingche.app.data.portal.PortalError
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.i18n.tNow
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
 import kotlinx.coroutines.launch
@@ -126,8 +126,8 @@ fun ContentReportDialog(
     if (confirmBlock && onBlock != null) {
         AlertDialog(
             onDismissRequest = { if (!busy) confirmBlock = false },
-            title = { Text(t("এই লেখককে ব্লক করুন"), fontFamily = Kalpurush) },
-            text = { Text(t("ব্লক করা হলেও এখনো সব জায়গায় এই ব্যবহারকারীর কনটেন্ট লুকানো হয় না। আপনি কি নিশ্চিত?"), fontFamily = Kalpurush) },
+            title = { Text(t("এই লেখককে ব্লক করুন"), fontFamily = LocalAppFont.current) },
+            text = { Text(t("ব্লক করা হলেও এখনো সব জায়গায় এই ব্যবহারকারীর কনটেন্ট লুকানো হয় না। আপনি কি নিশ্চিত?"), fontFamily = LocalAppFont.current) },
             confirmButton = {
                 TextButton(enabled = !busy, onClick = {
                     if (!busy) {
@@ -143,7 +143,7 @@ fun ContentReportDialog(
                             confirmBlock = false
                         }
                     }
-                }) { Text(t("ব্লক করুন"), fontFamily = Kalpurush) }
+                }) { Text(t("ব্লক করুন"), fontFamily = LocalAppFont.current) }
             },
             dismissButton = { TextButton(enabled = !busy, onClick = { confirmBlock = false }) { Text(t("বাতিল")) } }
         )
@@ -162,7 +162,7 @@ fun ContentReportDialog(
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = if (sent) t("রিপোর্ট জমা হয়েছে") else title,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(16),
                     lineHeight = leading(16)
@@ -175,7 +175,7 @@ fun ContentReportDialog(
                     text = t(
                         "আপনার রিপোর্টটি জমা হয়েছে। আমাদের মডারেশন টিম বিষয়টি পর্যালোচনা করবে।"
                     ),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(14),
                     lineHeight = leading(14),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -187,7 +187,7 @@ fun ContentReportDialog(
                 ) {
                     Text(
                         text = t("কী সমস্যা?"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(13),
                         lineHeight = leading(13),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -215,7 +215,7 @@ fun ContentReportDialog(
                             ) {
                                 Text(
                                     text = reasonLabel(code),
-                                    fontFamily = Kalpurush,
+                                    fontFamily = LocalAppFont.current,
                                     fontSize = textSize(14),
                                     lineHeight = leading(14),
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
@@ -236,7 +236,7 @@ fun ContentReportDialog(
                         OutlinedTextField(
                             value = note,
                             onValueChange = { note = it.take(1000) },
-                            label = { Text(t("বিস্তারিত (ঐচ্ছিক)"), fontFamily = Kalpurush) },
+                            label = { Text(t("বিস্তারিত (ঐচ্ছিক)"), fontFamily = LocalAppFont.current) },
                             enabled = !busy,
                             modifier = Modifier.fillMaxWidth().testTag("report_note")
                         )
@@ -264,7 +264,7 @@ fun ContentReportDialog(
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 text = t("এই লেখককে ব্লক করুন"),
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontSize = textSize(13),
                                 lineHeight = leading(13)
                             )
@@ -273,7 +273,7 @@ fun ContentReportDialog(
                     if (blocked) {
                         Text(
                             text = t("ব্লক সংরক্ষিত হয়েছে।"),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(12),
                             lineHeight = leading(12),
                             color = MaterialTheme.colorScheme.primary
@@ -371,7 +371,7 @@ fun ContentSafetyRow(
         Spacer(Modifier.width(4.dp))
         Text(
             text = t("রিপোর্ট"),
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = textSize(11),
             lineHeight = leading(11),
             color = MaterialTheme.colorScheme.onSurfaceVariant

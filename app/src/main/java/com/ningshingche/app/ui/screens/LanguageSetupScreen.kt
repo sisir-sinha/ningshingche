@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.ningshingche.app.data.model.ContentLanguage
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.i18n.tNow
 
@@ -94,7 +94,7 @@ fun LanguageSetupScreen(
             Spacer(Modifier.height(20.dp))
             Text(
                 text = t("ভাষা বাছাই করুন"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(24),
                 lineHeight = leading(24),
@@ -135,7 +135,7 @@ fun LanguageSetupScreen(
                 Spacer(Modifier.width(10.dp))
                 Text(
                     text = continueLabel,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(16),
                     lineHeight = leading(16)
@@ -184,7 +184,7 @@ private fun LanguageChoiceCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(18),
                     lineHeight = leading(18),

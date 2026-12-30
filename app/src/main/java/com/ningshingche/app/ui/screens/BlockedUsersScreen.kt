@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.ningshingche.app.data.portal.PortalRepository
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.i18n.tNow
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import kotlinx.coroutines.launch
 
 /** Account-scoped list. Failed reads and writes are never presented as success. */
@@ -54,8 +54,8 @@ fun BlockedUsersScreen(repository: PortalRepository, onBack: () -> Unit) {
     confirm?.let { id ->
         AlertDialog(
             onDismissRequest = { if (!busy) confirm = null },
-            title = { Text(t("ব্লক খুলুন?"), fontFamily = Kalpurush) },
-            text = { Text(users[id].orEmpty(), fontFamily = Kalpurush) },
+            title = { Text(t("ব্লক খুলুন?"), fontFamily = LocalAppFont.current) },
+            text = { Text(users[id].orEmpty(), fontFamily = LocalAppFont.current) },
             confirmButton = {
                 TextButton(enabled = !busy, onClick = {
                     busy = true
@@ -67,29 +67,29 @@ fun BlockedUsersScreen(repository: PortalRepository, onBack: () -> Unit) {
                         busy = false
                         confirm = null
                     }
-                }) { Text(t("ব্লক খুলুন"), fontFamily = Kalpurush) }
+                }) { Text(t("ব্লক খুলুন"), fontFamily = LocalAppFont.current) }
             },
             dismissButton = { TextButton(enabled = !busy, onClick = { confirm = null }) { Text(t("বাতিল")) } }
         )
     }
     Scaffold(topBar = {
-        TopAppBar(title = { Text(t("ব্লক করা ব্যবহারকারী"), fontFamily = Kalpurush) },
+        TopAppBar(title = { Text(t("ব্লক করা ব্যবহারকারী"), fontFamily = LocalAppFont.current) },
             navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = t("পেছনে")) } })
     }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().padding(16.dp)) {
             if (loading) CircularProgressIndicator()
             if (error != null) {
-                Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, fontFamily = Kalpurush)
-                TextButton(onClick = { refresh++ }) { Text(t("আবার চেষ্টা করুন"), fontFamily = Kalpurush) }
+                Text(error.orEmpty(), color = MaterialTheme.colorScheme.error, fontFamily = LocalAppFont.current)
+                TextButton(onClick = { refresh++ }) { Text(t("আবার চেষ্টা করুন"), fontFamily = LocalAppFont.current) }
             } else if (!loading && users.isEmpty()) {
-                Text(t("কাউকে ব্লক করা নেই।"), fontFamily = Kalpurush)
+                Text(t("কাউকে ব্লক করা নেই।"), fontFamily = LocalAppFont.current)
             }
             LazyColumn {
                 items(users.keys.toList(), key = { it }) { id ->
                     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(users[id].orEmpty(), modifier = Modifier.weight(1f), fontFamily = Kalpurush)
+                        Text(users[id].orEmpty(), modifier = Modifier.weight(1f), fontFamily = LocalAppFont.current)
                         TextButton(onClick = { confirm = id }, modifier = Modifier.testTag("unblock_user")) {
-                            Text(t("ব্লক খুলুন"), fontFamily = Kalpurush)
+                            Text(t("ব্লক খুলুন"), fontFamily = LocalAppFont.current)
                         }
                     }
                 }

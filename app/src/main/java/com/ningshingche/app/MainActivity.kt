@@ -25,6 +25,8 @@ import com.ningshingche.app.games.GameAudio
 import com.ningshingche.app.notifications.PushMessagingService
 import com.ningshingche.app.notifications.routeFromLaunchIntent
 import com.ningshingche.app.ui.editorial.EditorialTheme
+import com.ningshingche.app.ui.theme.LocalAppFont
+import com.ningshingche.app.ui.theme.family
 import com.ningshingche.app.ui.i18n.LocalTranslations
 import com.ningshingche.app.ui.i18n.Translations
 import com.ningshingche.app.ui.i18n.TranslationTable
@@ -130,7 +132,10 @@ class MainActivity : ComponentActivity() {
             // The table reaches every screen from here, so no screen has to read
             // preferences or the repository itself.
             CompositionLocalProvider(
-                LocalTranslations provides table
+                LocalTranslations provides table,
+                // The reader's chosen text face (Settings; Mekholi by default),
+                // read by every Text that names its family.
+                LocalAppFont provides preferences.appFont.family()
             ) {
                 EditorialTheme(palette = palette, darkTheme = darkTheme) {
                     if (stored == null) return@EditorialTheme // first frame only

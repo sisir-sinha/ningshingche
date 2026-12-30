@@ -49,7 +49,7 @@ import com.ningshingche.app.games.GameScoreStore
 import com.ningshingche.app.games.WordLogic
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.i18n.t
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
 import kotlinx.coroutines.delay
@@ -237,7 +237,7 @@ fun WordGameScreen(
                                 2 -> t("মাঝারি")
                                 else -> t("কঠিন")
                             },
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = textSize(14),
                             lineHeight = leading(14),
@@ -308,7 +308,7 @@ fun WordGameScreen(
                         if (filled) {
                             Text(
                                 text = tiles[tileIndex!!],
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = textSize(slotTextSize),
                                 lineHeight = leading(slotTextSize),
@@ -334,7 +334,7 @@ fun WordGameScreen(
                 ) {
                     Text(
                         text = entry.category,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(12),
                         lineHeight = leading(12),
@@ -343,7 +343,7 @@ fun WordGameScreen(
                 }
                 Text(
                     text = entry.hint,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(15),
                     lineHeight = leading(15),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -378,7 +378,7 @@ fun WordGameScreen(
                     ) {
                         Text(
                             text = cluster,
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = textSize(slotTextSize),
                             lineHeight = leading(slotTextSize),
@@ -397,7 +397,7 @@ fun WordGameScreen(
                     2 -> t("ভুল হলো, আবার চেষ্টা করুন")
                     else -> t("অক্ষর সাজিয়ে শব্দ বানান")
                 },
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(16),
                 lineHeight = leading(16),
@@ -427,7 +427,7 @@ fun WordGameScreen(
             ) {
                 Text(
                     text = t("নতুন শব্দ"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(15),
                     lineHeight = leading(15)
@@ -452,14 +452,14 @@ private fun WordStatChip(label: String, value: String, tag: String, modifier: Mo
         ) {
             Text(
                 text = label,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(11),
                 lineHeight = leading(11),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
                 text = value,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(17),
                 lineHeight = leading(17),

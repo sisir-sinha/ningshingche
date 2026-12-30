@@ -181,7 +181,7 @@ import com.ningshingche.app.ui.reader.KeyboardHold
 import com.ningshingche.app.ui.reader.RichHtmlArticleBody
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.ningshingche.app.ui.i18n.t
@@ -359,7 +359,7 @@ private object ForumCover {
         ) {
             Text(
                 text = initial(title),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = glyphSize,
                 color = GLYPH_INK
@@ -731,7 +731,7 @@ fun ForumHomeScreen(
             ExtendedFloatingActionButton(
                 onClick = onNewDiscussion,
                 icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                text = { Text(tNow("নতুন আলোচনা"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold) },
+                text = { Text(tNow("নতুন আলোচনা"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold) },
                 containerColor = tokens.accent,
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier
@@ -742,7 +742,7 @@ fun ForumHomeScreen(
             ExtendedFloatingActionButton(
                 onClick = onSignInClick,
                 icon = { Icon(Icons.Default.Lock, contentDescription = null) },
-                text = { Text(tNow("সাইন ইন করুন"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold) },
+                text = { Text(tNow("সাইন ইন করুন"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold) },
                 modifier = Modifier
                     .testTag("forum_sign_in")
                     .spotlightAnchor("create", forumTutorialTargets)
@@ -805,7 +805,7 @@ private fun ForumRoomsSection(
         ) {
             Text(
                 text = t("বিভাগসমূহ ({1})", toBengaliNumeral(categories.size)),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 // Scaled up, with every other heading on the page: the owner
                 // asked the forum to grow a size rather than stay the one screen
@@ -904,7 +904,7 @@ private fun ForumOrderChip(
     FilterChip(
         selected = selected,
         onClick = onClick,
-        label = { Text(label, fontFamily = Kalpurush, fontWeight = FontWeight.SemiBold) },
+        label = { Text(label, fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold) },
         leadingIcon = {
             Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
         },
@@ -941,7 +941,7 @@ private fun ForumRoomChip(category: ForumCategory, onClick: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = category.title,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(16),
                     lineHeight = leading(16),
@@ -963,7 +963,7 @@ private fun ForumRoomChip(category: ForumCategory, onClick: () -> Unit) {
             // reads as a row of one size. `minLines` is what holds the space.
             Text(
                 text = category.description,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(12.5),
                 lineHeight = textSize(15),
                 color = tokens.inkMuted,
@@ -1101,7 +1101,7 @@ fun ForumCategoryScreen(
                         isSignedIn -> tNow("নতুন আলোচনা")
                         else -> tNow("সাইন ইন করুন")
                     },
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold
                 )
             },
@@ -1966,14 +1966,14 @@ private fun ForumAnswerOrderChips(selected: String, onSelect: (String) -> Unit) 
         FilterChip(
             selected = selected == ForumThread.ANSWER_TOP,
             onClick = { onSelect(ForumThread.ANSWER_TOP) },
-            label = { Text(t("শীর্ষ উত্তর"), fontFamily = Kalpurush, fontWeight = FontWeight.SemiBold) },
+            label = { Text(t("শীর্ষ উত্তর"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold) },
             leadingIcon = { Icon(Icons.Default.TrendingUp, contentDescription = null, modifier = Modifier.size(16.dp)) },
             modifier = Modifier.testTag("forum_answers_top")
         )
         FilterChip(
             selected = selected == ForumThread.ANSWER_RECENT,
             onClick = { onSelect(ForumThread.ANSWER_RECENT) },
-            label = { Text(t("সাম্প্রতিক"), fontFamily = Kalpurush, fontWeight = FontWeight.SemiBold) },
+            label = { Text(t("সাম্প্রতিক"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold) },
             leadingIcon = { Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp)) },
             modifier = Modifier.testTag("forum_answers_recent")
         )
@@ -2024,7 +2024,7 @@ private fun ForumLiveNotice(
             )
             Text(
                 text = forumLiveNoticeText(notice),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(13.5),
                 lineHeight = leading(13.5),
                 color = Color.White,
@@ -2073,7 +2073,7 @@ private fun ForumDeletedAnswer(name: String, modifier: Modifier = Modifier) {
             )
             Text(
                 text = t("{1} উত্তর মুছে ফেলেছেন।", name),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(12.5),
                 lineHeight = leading(12.5),
                 color = tokens.inkMuted
@@ -2258,7 +2258,7 @@ private fun ForumAnswerCard(
                 if (hidden > 0) {
                     Text(
                         text = tNow("আরও {1} টি উত্তর — সব উত্তর দেখুন চাপুন", toBengaliNumeral(hidden)),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(11.5),
                         lineHeight = leading(11.5),
                         color = tokens.inkMuted,
@@ -2494,7 +2494,7 @@ private fun ForumAnswerActions(
         if (confirming) {
             Text(
                 text = t("মুছে ফেলবেন?"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(12.5),
                 lineHeight = leading(12.5),
                 color = tokens.inkMuted,
@@ -2516,7 +2516,7 @@ private fun ForumAnswerActions(
         } else {
             Text(
                 text = t("আপনার উত্তর"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(12.5),
                 lineHeight = leading(12.5),
                 color = tokens.inkMuted,
@@ -2578,7 +2578,7 @@ private fun ForumInlineAction(
         }
         Text(
             text = label,
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontWeight = FontWeight.SemiBold,
             fontSize = textSize(13),
             lineHeight = leading(13),
@@ -2672,7 +2672,7 @@ private fun ForumReactionCount(
         Spacer(Modifier.width(3.dp))
         Text(
             text = toBengaliNumeral(count),
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = textSize(if (small) 12f else 12.5f),
             lineHeight = leading(if (small) 12f else 12.5f),
             fontWeight = if (mine) FontWeight.Bold else FontWeight.Normal,
@@ -2737,7 +2737,7 @@ internal fun HomeForumBlock(
                 Spacer(Modifier.width(EditorialSpace.xs))
                 Text(
                     text = t("সাম্প্রতিক আলোচনা"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(17),
                     lineHeight = leading(17),
@@ -2745,7 +2745,7 @@ internal fun HomeForumBlock(
                 )
                 Text(
                     text = t("সব দেখুন"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = textSize(12.5),
                     lineHeight = leading(12.5),
@@ -2778,7 +2778,7 @@ internal fun HomeForumBlock(
                 ) {
                     Text(
                         text = error,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(12.5),
                         lineHeight = leading(12.5),
                         color = tokens.inkMuted,
@@ -2788,7 +2788,7 @@ internal fun HomeForumBlock(
                     )
                     Text(
                         text = t("আবার"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = textSize(12.5),
                         lineHeight = leading(12.5),
@@ -2803,7 +2803,7 @@ internal fun HomeForumBlock(
 
                 discussions.isEmpty() -> Text(
                     text = t("ফোরামে এখনো কোনো আলোচনা নেই।"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(12.5),
                     lineHeight = leading(12.5),
                     color = tokens.inkMuted,
@@ -2883,7 +2883,7 @@ private fun HomeForumRow(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = discussion.title,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(14.5),
                 lineHeight = textSize(17.5),
@@ -2896,7 +2896,7 @@ private fun HomeForumRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = discussion.categoryTitle,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = textSize(11.5),
                     lineHeight = leading(11.5),
@@ -2916,7 +2916,7 @@ private fun HomeForumRow(
             Spacer(Modifier.height(1.dp))
             Text(
                 text = formatBengaliDate(discussion.lastActivityAt),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(10.5),
                 lineHeight = leading(10.5),
                 color = tokens.inkMuted,
@@ -3085,7 +3085,7 @@ fun NewDiscussionScreen(
                     rooms == null && categoriesError == null -> ForumInlineLoading()
                     categoriesError != null -> Text(
                         text = categoriesError.orEmpty(),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(12),
                         lineHeight = leading(12),
                         color = MaterialTheme.colorScheme.error
@@ -3102,7 +3102,7 @@ fun NewDiscussionScreen(
                                 selected = room.slug == categorySlug,
                                 onClick = { categorySlug = room.slug },
                                 label = {
-                                    Text(room.title, fontFamily = Kalpurush, fontWeight = FontWeight.SemiBold)
+                                    Text(room.title, fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
                                 },
                                 enabled = !room.isLocked,
                                 modifier = Modifier.testTag("forum_new_category_${room.slug}")
@@ -3116,12 +3116,12 @@ fun NewDiscussionScreen(
                 OutlinedTextField(
                     value = title,
                     onValueChange = { title = it },
-                    label = { Text(tNow("শিরোনাম"), fontFamily = Kalpurush) },
+                    label = { Text(tNow("শিরোনাম"), fontFamily = LocalAppFont.current) },
                     isError = title.isNotBlank() && titleProblem != null,
                     supportingText = {
                         Text(
                             text = titleProblem ?: tNow("{1} অক্ষর", toBengaliNumeral(ForumText.units(title))),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(11),
                             lineHeight = leading(11)
                         )
@@ -3149,7 +3149,7 @@ fun NewDiscussionScreen(
             item {
                 Text(
                     text = tNow("আলোচনার কথা *"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = textSize(13),
                     lineHeight = leading(13)
@@ -3182,7 +3182,7 @@ fun NewDiscussionScreen(
                 attachError?.let { message ->
                     Text(
                         text = message,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(11.5),
                         lineHeight = leading(11.5),
                         color = MaterialTheme.colorScheme.error,
@@ -3192,7 +3192,7 @@ fun NewDiscussionScreen(
                 if (bodyProblem != null && forumHasText(body)) {
                     Text(
                         text = bodyProblem,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(11),
                         lineHeight = leading(11),
                         color = MaterialTheme.colorScheme.error,
@@ -3205,7 +3205,7 @@ fun NewDiscussionScreen(
                 item {
                     Text(
                         text = message,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(12),
                         lineHeight = leading(12),
                         color = MaterialTheme.colorScheme.error,
@@ -3217,7 +3217,7 @@ fun NewDiscussionScreen(
                 item {
                     Text(
                         text = message,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(12),
                         lineHeight = leading(12),
                         color = MaterialTheme.colorScheme.primary,
@@ -3288,7 +3288,7 @@ fun NewDiscussionScreen(
                         Spacer(Modifier.width(EditorialSpace.xs))
                         Text(
                             text = tNow("পর্যালোচনার জন্য পাঠান"),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -3302,7 +3302,7 @@ fun NewDiscussionScreen(
             item {
                 Text(
                     text = tNow("লেখা জমা না হওয়া পর্যন্ত এখানে সংরক্ষিত থাকে — ফিরে এলে যা লিখেছিলেন তাই পাবেন।"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(11),
                     lineHeight = leading(11),
                     color = tokens.inkMuted
@@ -3363,7 +3363,7 @@ private fun ForumCoverPicker(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = t("কভার ছবি (ঐচ্ছিক)"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = textSize(13),
                 lineHeight = leading(13),
@@ -3374,7 +3374,7 @@ private fun ForumCoverPicker(
                 Spacer(Modifier.width(EditorialSpace.xxs))
                 Text(
                     text = if (coverUrl.isBlank()) t("ছবি যোগ করুন") else t("ছবি বদলান"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = textSize(12.5),
                     lineHeight = leading(12.5)
@@ -3382,7 +3382,7 @@ private fun ForumCoverPicker(
             }
             if (coverUrl.isNotBlank()) {
                 TextButton(onClick = onRemove, modifier = Modifier.testTag("forum_cover_remove")) {
-                    Text(t("সরান"), fontFamily = Kalpurush, fontSize = textSize(12.5), lineHeight = leading(12.5), color = tokens.inkMuted)
+                    Text(t("সরান"), fontFamily = LocalAppFont.current, fontSize = textSize(12.5), lineHeight = leading(12.5), color = tokens.inkMuted)
                 }
             }
         }
@@ -3406,7 +3406,7 @@ private fun ForumCoverPicker(
             }
             else -> Text(
                 text = error ?: t("ছবি আপলোড হবে; না দিলেও আলোচনা খোলা যাবে।"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(11),
                 lineHeight = leading(11),
                 color = if (error != null) MaterialTheme.colorScheme.error else tokens.inkMuted
@@ -3457,7 +3457,7 @@ private fun ForumScaffold(
                         Column(Modifier.padding(vertical = EditorialSpace.xxs)) {
                             Text(
                                 text = title,
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = textSize(17),
                                 lineHeight = leading(17),
@@ -3466,7 +3466,7 @@ private fun ForumScaffold(
                             )
                             Text(
                                 text = subtitle,
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontSize = textSize(11.5),
                                 lineHeight = leading(11.5),
                                 color = tokens.inkMuted,
@@ -3567,7 +3567,7 @@ private fun ForumSectionTitle(title: String, count: Int? = null, modifier: Modif
     ) {
         Text(
             text = if (count == null) title else "$title (${toBengaliNumeral(count)})",
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontWeight = FontWeight.Bold,
             fontSize = textSize(17),
             lineHeight = leading(17),
@@ -3613,7 +3613,7 @@ private fun ForumSearchField(
             OutlinedTextField(
                 value = value,
                 onValueChange = onValueChange,
-                placeholder = { Text(t("আলোচনা খুঁজুন"), fontFamily = Kalpurush, fontSize = textSize(13), lineHeight = leading(13)) },
+                placeholder = { Text(t("আলোচনা খুঁজুন"), fontFamily = LocalAppFont.current, fontSize = textSize(13), lineHeight = leading(13)) },
                 trailingIcon = {
                     when {
                         searching -> CircularProgressIndicator(
@@ -3630,7 +3630,7 @@ private fun ForumSearchField(
                     }
                 },
                 singleLine = true,
-                textStyle = TextStyle(fontFamily = Kalpurush, fontSize = textSize(13), lineHeight = leading(13)),
+                textStyle = TextStyle(fontFamily = LocalAppFont.current, fontSize = textSize(13), lineHeight = leading(13)),
                 shape = RoundedCornerShape(EditorialShape.chip),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -3795,7 +3795,7 @@ private fun ForumDiscussionCard(
                 // no `Row` to share itself between one.
                 Text(
                     text = discussion.categoryTitle,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(12),
                     lineHeight = textSize(14),
                     fontWeight = FontWeight.SemiBold,
@@ -3808,7 +3808,7 @@ private fun ForumDiscussionCard(
 
                 Text(
                     text = discussion.title,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     // One size and one line height for every card now: with a
                     // cover column on all of them, they all have the same width for
@@ -3827,7 +3827,7 @@ private fun ForumDiscussionCard(
                 if (excerpt.isNotBlank()) {
                     Text(
                         text = excerpt,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(13),
                         lineHeight = textSize(15.5),
                         color = tokens.inkMuted,
@@ -3883,7 +3883,7 @@ private fun AdminBadge(modifier: Modifier = Modifier) {
         Spacer(Modifier.width(3.dp))
         Text(
             text = t("অ্যাডমিন"),
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = textSize(10.5),
             lineHeight = leading(10.5),
             fontWeight = FontWeight.Bold,
@@ -3997,7 +3997,7 @@ private fun ForumCounter(
         Spacer(Modifier.width(3.dp))
         Text(
             text = toBengaliNumeral(value),
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = textSize(12.5),
             lineHeight = leading(12.5),
             color = tint
@@ -4026,7 +4026,7 @@ private fun ForumAvatar(url: String, name: String, size: Int) {
         } else {
             Text(
                 text = name.trim().take(1).ifBlank { "ন" },
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(size / 2f),
                 lineHeight = leading(size / 2f),
@@ -4084,7 +4084,7 @@ private fun ForumAuthorRow(
         ) {
             Text(
                 text = name,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = nameSize,
                 lineHeight = nameSize * 1.15f,
@@ -4094,7 +4094,7 @@ private fun ForumAuthorRow(
             if (shownStamp.isNotBlank()) {
                 Text(
                     text = shownStamp,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(10.5),
                     lineHeight = textSize(12),
                     color = tokens.inkMuted,
@@ -4181,7 +4181,7 @@ private fun ForumBody(
             // that, and a boxed button would shout over the text it is hiding.
             Text(
                 text = if (expanded) t("কম দেখান") else t("আরও দেখুন"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(13.5),
                 lineHeight = leading(13.5),
@@ -4230,7 +4230,7 @@ private fun ForumAttachmentPreview(file: ForumAttachment, onClick: (ForumAttachm
                 Spacer(Modifier.width(EditorialSpace.xs))
                 Text(
                     text = file.label,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(12),
                     lineHeight = leading(12),
                     maxLines = 1,
@@ -4362,7 +4362,7 @@ private fun ForumOpeningPost(
                 ) {
                     Text(
                         text = discussion.categoryTitle,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(12),
                         lineHeight = textSize(14),
                         fontWeight = FontWeight.Bold,
@@ -4372,7 +4372,7 @@ private fun ForumOpeningPost(
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text = discussion.title,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(19),
                         lineHeight = textSize(22),
@@ -4495,7 +4495,7 @@ private fun ForumReplyLauncher(onClick: () -> Unit) {
             Spacer(Modifier.width(EditorialSpace.xs))
             Text(
                 text = t("উত্তর যোগ করুন"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(13.5),
                 lineHeight = leading(13.5)
@@ -4564,7 +4564,7 @@ private fun ForumReplyComposer(
                         targetName != null -> tNow("{1} কে উত্তর", targetName)
                         else -> tNow("নতুন উত্তর")
                     },
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(12),
                     lineHeight = leading(12),
@@ -4580,7 +4580,7 @@ private fun ForumReplyComposer(
                         onClick = onClearTarget,
                         modifier = Modifier.testTag("forum_reply_target_clear")
                     ) {
-                        Text(tNow("বাতিল"), fontFamily = Kalpurush, fontSize = textSize(12), lineHeight = leading(12), color = tokens.inkMuted)
+                        Text(tNow("বাতিল"), fontFamily = LocalAppFont.current, fontSize = textSize(12), lineHeight = leading(12), color = tokens.inkMuted)
                     }
                 }
                 IconButton(
@@ -4623,7 +4623,7 @@ private fun ForumReplyComposer(
             error?.let { message ->
                 Text(
                     text = message,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(11.5),
                     lineHeight = leading(11.5),
                     color = MaterialTheme.colorScheme.error,
@@ -4660,7 +4660,7 @@ private fun ForumReplyComposer(
                         Spacer(Modifier.width(EditorialSpace.xxs))
                         Text(
                             text = tNow("পাঠান"),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold
                         )
                     }
@@ -4742,7 +4742,7 @@ private fun ForumAttachmentRow(
                         Spacer(Modifier.width(6.dp))
                         Text(
                             text = file.label,
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(11.5),
                             lineHeight = leading(11.5),
                             maxLines = 1,
@@ -4801,14 +4801,14 @@ private fun ForumSignInPrompt(onSignInClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(
                     text = t("উত্তর দিতে সাইন ইন করুন"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(14),
                     lineHeight = leading(14)
                 )
                 Text(
                     text = t("পড়া যায় সবার — লেখা যায় নিজের নামে।"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(11.5),
                     lineHeight = leading(11.5),
                     color = tokens.inkSoft
@@ -4821,7 +4821,7 @@ private fun ForumSignInPrompt(onSignInClick: () -> Unit) {
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 )
             ) {
-                Text(t("সাইন ইন করুন"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold)
+                Text(t("সাইন ইন করুন"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold)
             }
         }
     }
@@ -4839,7 +4839,7 @@ private fun ForumInlineLoading() {
     Row(verticalAlignment = Alignment.CenterVertically) {
         CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
         Spacer(Modifier.width(EditorialSpace.xs))
-        Text(t("লোড হচ্ছে…"), fontFamily = Kalpurush, fontSize = textSize(12), lineHeight = leading(12))
+        Text(t("লোড হচ্ছে…"), fontFamily = LocalAppFont.current, fontSize = textSize(12), lineHeight = leading(12))
     }
 }
 
@@ -4870,7 +4870,7 @@ fun ForumActivityBlock(
         if (!activity.hasAnything) {
             Text(
                 text = t("এখনো ফোরামে কিছু লেখা হয়নি।"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(12),
                 lineHeight = leading(12),
                 color = tokens.inkMuted
@@ -4893,7 +4893,7 @@ fun ForumActivityBlock(
                 ) {
                     Text(
                         text = thread.title,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = textSize(13.5),
                         lineHeight = leading(13.5),
@@ -4902,7 +4902,7 @@ fun ForumActivityBlock(
                     )
                     Text(
                         text = "${thread.categoryTitle} · ${formatBengaliDate(thread.createdAt)}",
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(10.5),
                         lineHeight = leading(10.5),
                         color = tokens.inkMuted
@@ -4933,7 +4933,7 @@ fun ForumActivityBlock(
                 ) {
                     Text(
                         text = answer.discussionTitle,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = textSize(13),
                         lineHeight = leading(13),
@@ -4942,7 +4942,7 @@ fun ForumActivityBlock(
                     )
                     Text(
                         text = answer.excerpt,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(12),
                         lineHeight = leading(12),
                         color = tokens.inkMuted,
@@ -4954,7 +4954,7 @@ fun ForumActivityBlock(
                             t("একমত {1} ·", toBengaliNumeral(answer.agrees)) +
                             t("অপছন্দ {1} ·", toBengaliNumeral(answer.dislikes)) +
                             formatBengaliDateTime(answer.createdAt),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(10.5),
                         lineHeight = leading(10.5),
                         color = tokens.inkMuted
@@ -5004,7 +5004,7 @@ fun ForumCard(
                 Spacer(Modifier.width(EditorialSpace.xs))
                 Text(
                     text = tNow("ফোরামে আপনার কাজ"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(15),
                     lineHeight = leading(15),
@@ -5013,7 +5013,7 @@ fun ForumCard(
                 TextButton(onClick = onOpenForum, modifier = Modifier.testTag("dashboard_forum_open")) {
                     Text(
                         text = tNow("ফোরামে যান"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = textSize(12.5),
                         lineHeight = leading(12.5),
@@ -5025,7 +5025,7 @@ fun ForumCard(
             if (activity == null) {
                 Text(
                     text = tNow("ফোরামের হিসাব লোড হচ্ছে…"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(12),
                     lineHeight = leading(12),
                     color = tokens.inkMuted
@@ -5055,7 +5055,7 @@ fun ForumCard(
                         } else {
                             Text(
                                 text = tNow("আরও লোড করুন"),
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = textSize(12.5),
                                 lineHeight = leading(12.5),
@@ -5084,7 +5084,7 @@ private fun ForumActivityCount(label: String, value: Int, modifier: Modifier = M
         ) {
             Text(
                 text = toBengaliNumeral(value),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(16),
                 lineHeight = leading(16),
@@ -5092,7 +5092,7 @@ private fun ForumActivityCount(label: String, value: Int, modifier: Modifier = M
             )
             Text(
                 text = label,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(10.5),
                 lineHeight = leading(10.5),
                 color = tokens.inkMuted

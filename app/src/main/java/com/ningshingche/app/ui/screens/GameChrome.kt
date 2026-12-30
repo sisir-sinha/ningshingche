@@ -60,7 +60,7 @@ import com.ningshingche.app.games.GameAudio
 import com.ningshingche.app.games.GameScoreStore
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.i18n.t
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.theme.textSize
 import kotlin.math.sin
@@ -114,7 +114,7 @@ fun GameTopBar(
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(18),
                 lineHeight = leading(18),
@@ -123,7 +123,7 @@ fun GameTopBar(
             )
             Text(
                 text = t("স্বাগতম, {1}!", userName),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(13),
                 lineHeight = leading(13),
                 color = MaterialTheme.colorScheme.primary,
@@ -148,7 +148,7 @@ fun GameTopBar(
                 Spacer(Modifier.width(4.dp))
                 Text(
                     text = t("সেরা স্কোর {1}", toBengaliNumeral(best)),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(13),
                     lineHeight = leading(13),
@@ -249,7 +249,7 @@ fun GameCompletionModal(
                     Spacer(Modifier.height(16.dp))
                     Text(
                         text = title,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(26),
                         lineHeight = leading(26),
@@ -260,7 +260,7 @@ fun GameCompletionModal(
                         Spacer(Modifier.height(8.dp))
                         Text(
                             text = message,
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(15),
                             lineHeight = leading(15),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -270,7 +270,7 @@ fun GameCompletionModal(
                     Spacer(Modifier.height(16.dp))
                     Text(
                         text = t("স্কোর"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(14),
                         lineHeight = leading(14),
@@ -278,7 +278,7 @@ fun GameCompletionModal(
                     )
                     Text(
                         text = toBengaliNumeral(score),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(44),
                         lineHeight = leading(44),
@@ -288,7 +288,7 @@ fun GameCompletionModal(
                     if (bestScore > 0) {
                         Text(
                             text = t("সেরা স্কোর {1}", toBengaliNumeral(bestScore)),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(15),
                             lineHeight = leading(15),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -310,7 +310,7 @@ fun GameCompletionModal(
                         ) {
                             Text(
                                 text = t("আবার খেলুন"),
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = textSize(16),
                                 lineHeight = leading(16)
@@ -329,7 +329,7 @@ fun GameCompletionModal(
                         ) {
                             Text(
                                 text = t("বন্ধ করুন"),
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = textSize(16),
                                 lineHeight = leading(16)
@@ -441,7 +441,7 @@ fun GameLoginGate(onLoginClick: () -> Unit) {
         Spacer(Modifier.size(16.dp))
         Text(
             text = t("খেলা খেলতে লগইন করুন"),
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontWeight = FontWeight.Bold,
             fontSize = textSize(20),
             lineHeight = leading(20),
@@ -452,7 +452,7 @@ fun GameLoginGate(onLoginClick: () -> Unit) {
         Spacer(Modifier.size(8.dp))
         Text(
             text = t("শুধু নিবন্ধিত ব্যবহারকারীরা খেলা খেলতে পারবেন।"),
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = textSize(15),
             lineHeight = leading(15),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -466,7 +466,7 @@ fun GameLoginGate(onLoginClick: () -> Unit) {
         ) {
             Text(
                 text = t("লগইন করুন"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(16),
                 lineHeight = leading(16)

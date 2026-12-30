@@ -164,7 +164,7 @@ import com.ningshingche.app.ui.reader.RichHtmlArticleBody
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
 import androidx.compose.material3.CircularProgressIndicator
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.viewmodel.ReaderMetrics
 import com.ningshingche.app.ui.viewmodel.ReaderWorkspaceViewModel
 import kotlinx.coroutines.delay
@@ -407,7 +407,7 @@ fun UserDashboardScreen(
                         Icon(Icons.Default.Dashboard, contentDescription = null)
                         Text(
                             tNow("আমার ড্যাশবোর্ড"),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -603,7 +603,7 @@ private fun SpeedDialItem(label: String, icon: ImageVector, onClick: () -> Unit)
         Surface(shape = RoundedCornerShape(8.dp), tonalElevation = 3.dp) {
             Text(
                 label,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
             )
@@ -625,27 +625,27 @@ private fun DashboardBottomBar(
             selected = selected == TAB_HOME,
             onClick = { onSelect(TAB_HOME) },
             icon = { Icon(Icons.Default.Home, contentDescription = null) },
-            label = { Text(t("ঘর"), fontFamily = Kalpurush, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            label = { Text(t("ঘর"), fontFamily = LocalAppFont.current, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         )
         NavigationBarItem(
             selected = selected == TAB_MESSAGES,
             onClick = { onSelect(TAB_MESSAGES) },
             icon = { Icon(Icons.Default.Mail, contentDescription = null) },
-            label = { Text(t("বার্তা"), fontFamily = Kalpurush, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            label = { Text(t("বার্তা"), fontFamily = LocalAppFont.current, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         )
         NavigationBarItem(
             selected = selected == TAB_CONTENT,
             onClick = { onSelect(TAB_CONTENT) },
             modifier = Modifier.spotlightAnchor("nav_content", guideTargets),
             icon = { Icon(Icons.AutoMirrored.Filled.Article, contentDescription = null) },
-            label = { Text(t("কন্টেন্ট"), fontFamily = Kalpurush, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            label = { Text(t("কন্টেন্ট"), fontFamily = LocalAppFont.current, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         )
         NavigationBarItem(
             selected = selected == TAB_COMMENTS,
             onClick = { onSelect(TAB_COMMENTS) },
             modifier = Modifier.spotlightAnchor("nav_comments", guideTargets),
             icon = { Icon(Icons.Default.Comment, contentDescription = null) },
-            label = { Text(t("মন্তব্য"), fontFamily = Kalpurush, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            label = { Text(t("মন্তব্য"), fontFamily = LocalAppFont.current, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         )
     }
 }
@@ -728,7 +728,7 @@ private fun HomeSectionTabs(
                 selected = entry == selected,
                 onClick = { onSelect(entry) },
                 label = {
-                    Text(entry.label, fontFamily = Kalpurush, fontWeight = FontWeight.SemiBold)
+                    Text(entry.label, fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
                 },
                 modifier = Modifier.testTag("dashboard_section_${entry.name.lowercase()}")
             )
@@ -811,7 +811,7 @@ private fun ViewSplit(metrics: ReaderMetrics) {
             )
         }
         Text(t("আপনার গানে শ্রোতাদের মোট শোনার সময় (মিনিট)"),
-            fontFamily = Kalpurush, fontSize = textSize(11), lineHeight = leading(11),
+            fontFamily = LocalAppFont.current, fontSize = textSize(11), lineHeight = leading(11),
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -858,7 +858,7 @@ private fun ArticleAnalyticsList(
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 text = t("প্রবন্ধ বিশ্লেষণ"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(15),
                 lineHeight = leading(15)
@@ -875,7 +875,7 @@ private fun ArticleAnalyticsList(
                     Column(Modifier.weight(1f)) {
                         Text(
                             text = article.title,
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = textSize(13.5),
                             lineHeight = leading(13.5),
@@ -892,7 +892,7 @@ private fun ArticleAnalyticsList(
                                     append(tNow(" মন্তব্য"))
                                 }
                             },
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(10.5),
                             lineHeight = leading(10.5),
                             color = tokens.inkMuted
@@ -909,7 +909,7 @@ private fun ArticleAnalyticsList(
                         .fillMaxWidth()
                         .testTag("dashboard_analytics_more")
                 ) {
-                    Text(t("আরও দেখুন"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold)
+                    Text(t("আরও দেখুন"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -965,10 +965,10 @@ private fun HomePane(
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
                         tNow("প্রোফাইল অসম্পূর্ণ। নতুন প্রবন্ধ বা গান জমা দিতে আগে প্রোফাইল পূরণ করুন।"),
-                        fontFamily = Kalpurush
+                        fontFamily = LocalAppFont.current
                     )
                     Button(onClick = onEditProfile, modifier = Modifier.testTag("complete_profile_cta")) {
-                        Text(tNow("প্রোফাইল সম্পাদনা"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold)
+                        Text(tNow("প্রোফাইল সম্পাদনা"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -977,7 +977,7 @@ private fun HomePane(
         if (!loading && (!metrics.articlesAvailable || !metrics.commentsAvailable ||
                     !metrics.songsAvailable || !metrics.viewsAvailable)) {
             Text(t("কিছু তথ্য লোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।"),
-                color = MaterialTheme.colorScheme.error, fontFamily = Kalpurush,
+                color = MaterialTheme.colorScheme.error, fontFamily = LocalAppFont.current,
                 fontSize = textSize(12), lineHeight = leading(12))
         }
 
@@ -1058,7 +1058,7 @@ private fun NoticePane(
                         onClick = { limit = (limit + PAGE_SIZE).coerceAtMost(notifications.size) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(t("আরও দেখুন"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold)
+                        Text(t("আরও দেখুন"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -1153,12 +1153,12 @@ private fun ContentPane(
                 FilterChip(
                     selected = filter == ContentFilter.All,
                     onClick = { filter = ContentFilter.All; limit = PAGE_SIZE },
-                    label = { Text(t("সব"), fontFamily = Kalpurush) }
+                    label = { Text(t("সব"), fontFamily = LocalAppFont.current) }
                 )
                 FilterChip(
                     selected = filter == ContentFilter.Articles,
                     onClick = { filter = ContentFilter.Articles; limit = PAGE_SIZE },
-                    label = { Text(t("প্রবন্ধ"), fontFamily = Kalpurush) },
+                    label = { Text(t("প্রবন্ধ"), fontFamily = LocalAppFont.current) },
                     leadingIcon = {
                         Icon(Icons.AutoMirrored.Filled.Article, contentDescription = null, modifier = Modifier.size(16.dp))
                     }
@@ -1166,7 +1166,7 @@ private fun ContentPane(
                 FilterChip(
                     selected = filter == ContentFilter.Songs,
                     onClick = { filter = ContentFilter.Songs; limit = PAGE_SIZE },
-                    label = { Text(t("গান"), fontFamily = Kalpurush) },
+                    label = { Text(t("গান"), fontFamily = LocalAppFont.current) },
                     leadingIcon = {
                         Icon(Icons.Default.MusicNote, contentDescription = null, modifier = Modifier.size(16.dp))
                     }
@@ -1174,7 +1174,7 @@ private fun ContentPane(
                 FilterChip(
                     selected = filter == ContentFilter.Books,
                     onClick = { filter = ContentFilter.Books; limit = PAGE_SIZE },
-                    label = { Text(t("বই"), fontFamily = Kalpurush) },
+                    label = { Text(t("বই"), fontFamily = LocalAppFont.current) },
                     leadingIcon = {
                         Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(16.dp))
                     }
@@ -1182,7 +1182,7 @@ private fun ContentPane(
             }
         }
         if (filter == ContentFilter.All && bookLoadError) {
-            item { Text(t("কিছু তথ্য লোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।"), color = MaterialTheme.colorScheme.error, fontFamily = Kalpurush) }
+            item { Text(t("কিছু তথ্য লোড হয়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।"), color = MaterialTheme.colorScheme.error, fontFamily = LocalAppFont.current) }
         }
         if (filter == ContentFilter.Books && books.isNullOrEmpty()) {
             item {
@@ -1194,7 +1194,7 @@ private fun ContentPane(
         }
         if ((filter == ContentFilter.All || filter == ContentFilter.Books) && !books.isNullOrEmpty()) {
             if (filter == ContentFilter.All) {
-                item { Text(t("বই"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold) }
+                item { Text(t("বই"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold) }
             }
             items(books, key = { "book_" + it.id }) { book ->
                 BookRowCard(book)
@@ -1251,7 +1251,7 @@ private fun ContentPane(
                         onClick = { limit = (limit + PAGE_SIZE).coerceAtMost(rows.size) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(t("আরও দেখুন"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold)
+                        Text(t("আরও দেখুন"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -1270,11 +1270,11 @@ private fun BookRowCard(book: SupabaseClient.ReaderBookSummary) {
     Surface(shape = RoundedCornerShape(14.dp), tonalElevation = 1.dp, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Column(Modifier.weight(1f)) {
-                Text(book.title, fontFamily = Kalpurush)
+                Text(book.title, fontFamily = LocalAppFont.current)
                 if (book.createdAt.length >= 10) {
                     Text(
                         book.createdAt.take(10),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(11),
                         lineHeight = leading(11),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1313,7 +1313,7 @@ private fun ArticlePreviewDialog(article: SubmittedBlogRecord, onDismiss: () -> 
                 ) {
                     Text(
                         text = t("এভাবে প্রকাশিত হবে"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(15),
                         lineHeight = leading(15),
@@ -1345,7 +1345,7 @@ private fun ArticlePreviewDialog(article: SubmittedBlogRecord, onDismiss: () -> 
                     }
                     Text(
                         text = article.title.ifBlank { tNow("শিরোনামহীন") },
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(21),
                         lineHeight = leading(21)
@@ -1353,7 +1353,7 @@ private fun ArticlePreviewDialog(article: SubmittedBlogRecord, onDismiss: () -> 
                     if (article.contentTitle.isNotBlank()) {
                         Text(
                             text = article.contentTitle,
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(15),
                             lineHeight = leading(15),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1363,7 +1363,7 @@ private fun ArticlePreviewDialog(article: SubmittedBlogRecord, onDismiss: () -> 
                         text = listOf(article.writerName, article.writerDesignation)
                             .filter { it.isNotBlank() }
                             .joinToString(" · "),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(13),
                         lineHeight = leading(13),
                         color = MaterialTheme.colorScheme.primary
@@ -1471,7 +1471,7 @@ private fun CommentPane(
                         onClick = { limit = (limit + PAGE_SIZE).coerceAtMost(comments.size) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(t("আরও দেখুন"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold)
+                        Text(t("আরও দেখুন"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -1548,7 +1548,7 @@ private fun MessagePane(
                             onClick = { window = (window + MESSAGE_WINDOW).coerceAtMost(ordered.size) },
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text(t("আগের বার্তা লোড করুন"), fontFamily = Kalpurush)
+                            Text(t("আগের বার্তা লোড করুন"), fontFamily = LocalAppFont.current)
                         }
                     }
                 }
@@ -1624,7 +1624,7 @@ private fun MessagePane(
             OutlinedTextField(
                 value = body,
                 onValueChange = { body = it },
-                label = { Text(t("বার্তা"), fontFamily = Kalpurush) },
+                label = { Text(t("বার্তা"), fontFamily = LocalAppFont.current) },
                 minLines = 1,
                 maxLines = 4,
                 modifier = Modifier.weight(1f).testTag("dashboard_admin_message_body")
@@ -1775,13 +1775,13 @@ private fun ChatBubble(item: AdminMessageRecord, onOpenImage: (String) -> Unit) 
             Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(
                     if (fromAdmin) t("অ্যাডমিন") else t("আপনি"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(11),
                     lineHeight = leading(11)
                 )
                 if (text.isNotBlank()) {
-                    Text(text, fontFamily = Kalpurush, fontSize = textSize(15), lineHeight = leading(15))
+                    Text(text, fontFamily = LocalAppFont.current, fontSize = textSize(15), lineHeight = leading(15))
                 }
                 images.forEach { url ->
                     AsyncImage(
@@ -1803,7 +1803,7 @@ private fun ChatBubble(item: AdminMessageRecord, onOpenImage: (String) -> Unit) 
                     if (item.createdAt.isNotBlank()) {
                         Text(
                             formatBengaliDateTime(item.createdAt),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(10),
                             lineHeight = leading(10),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1854,7 +1854,7 @@ private fun FollowerListDialog(
                         } else {
                             tNow("{1} অনুসারী", toBengaliNumeral(followers.size))
                         },
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(18),
                         lineHeight = leading(18)
@@ -1877,7 +1877,7 @@ private fun FollowerListDialog(
                     followers.isEmpty() -> {
                         Text(
                             text = t("এখনো কোনো অনুসারী নেই"),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(14),
                             lineHeight = leading(14),
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1919,7 +1919,7 @@ private fun FollowerListDialog(
                                     Column(Modifier.weight(1f)) {
                                         Text(
                                             text = follower.fullName.ifBlank { tNow("পাঠক") },
-                                            fontFamily = Kalpurush,
+                                            fontFamily = LocalAppFont.current,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = textSize(15),
                                             lineHeight = leading(15),
@@ -1929,7 +1929,7 @@ private fun FollowerListDialog(
                                         if (follower.designation.isNotBlank()) {
                                             Text(
                                                 text = follower.designation,
-                                                fontFamily = Kalpurush,
+                                                fontFamily = LocalAppFont.current,
                                                 fontSize = textSize(12),
                                                 lineHeight = leading(12),
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1985,10 +1985,10 @@ private fun UserInfoCard(
                 }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(name, fontFamily = Kalpurush, fontWeight = FontWeight.Bold, fontSize = textSize(20), lineHeight = leading(20))
+                Text(name, fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold, fontSize = textSize(20), lineHeight = leading(20))
                 Text(
                     designation,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(13),
                     lineHeight = leading(13),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1996,7 +1996,7 @@ private fun UserInfoCard(
                 if (followerCount != null) {
                     Text(
                         text = tNow("{1} অনুসারী", toBengaliNumeral(followerCount)),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(12),
                         lineHeight = leading(12),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2092,7 +2092,7 @@ private fun MetricsGrid(
             )
         }
         Text(t("আপনার গানে শ্রোতাদের মোট শোনার সময় (মিনিট)"),
-            fontFamily = Kalpurush, fontSize = textSize(11), lineHeight = leading(11),
+            fontFamily = LocalAppFont.current, fontSize = textSize(11), lineHeight = leading(11),
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -2127,7 +2127,7 @@ private fun ContributorPointsCard(score: ContributorScore, modifier: Modifier = 
                 Spacer(Modifier.width(6.dp))
                 Text(
                     text = t("অবদান পয়েন্ট"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(15),
                     lineHeight = leading(15)
@@ -2135,7 +2135,7 @@ private fun ContributorPointsCard(score: ContributorScore, modifier: Modifier = 
                 Spacer(Modifier.weight(1f))
                 Text(
                     text = t("{1} পয়েন্ট", toBengaliNumeral(score.lifetime.points)),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(18),
                     lineHeight = leading(18),
@@ -2144,7 +2144,7 @@ private fun ContributorPointsCard(score: ContributorScore, modifier: Modifier = 
             }
             Text(
                 text = t("{1} মাসে {2} পয়েন্ট", monthLabel(score.monthKey), toBengaliNumeral(score.month.points)),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(12),
                 lineHeight = leading(12),
                 color = tokens.inkMuted
@@ -2184,12 +2184,12 @@ private fun BreakdownItem(
         Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(15.dp))
         Text(
             text = toBengaliNumeral(value),
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontWeight = FontWeight.Bold,
             fontSize = textSize(13),
             lineHeight = leading(13)
         )
-        Text(text = label, fontFamily = Kalpurush, fontSize = textSize(10), lineHeight = leading(10), color = tint)
+        Text(text = label, fontFamily = LocalAppFont.current, fontSize = textSize(10), lineHeight = leading(10), color = tint)
     }
 }
 
@@ -2203,7 +2203,7 @@ private fun MetricCard(label: String, value: String, icon: ImageVector, modifier
         tonalElevation = 1.dp
     ) {
         Column(Modifier.padding(horizontal = 10.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(value, fontFamily = Kalpurush, fontWeight = FontWeight.Bold, fontSize = textSize(20), lineHeight = leading(20))
+            Text(value, fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold, fontSize = textSize(20), lineHeight = leading(20))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -2216,7 +2216,7 @@ private fun MetricCard(label: String, value: String, icon: ImageVector, modifier
                 )
                 Text(
                     label,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(12),
                     lineHeight = leading(12),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -2230,7 +2230,7 @@ private fun MetricCard(label: String, value: String, icon: ImageVector, modifier
 
 @Composable
 private fun EmptyHint(text: String) {
-    Text(text, fontFamily = Kalpurush, modifier = Modifier.padding(vertical = 8.dp))
+    Text(text, fontFamily = LocalAppFont.current, modifier = Modifier.padding(vertical = 8.dp))
 }
 
 @Composable
@@ -2261,11 +2261,11 @@ private fun NotificationCard(
             Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
                 Text(
                     text = if (notice.isLiveKind) liveNotificationText(notice) else notice.title,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold
                 )
                 if (notice.body.isNotBlank()) {
-                    Text(notice.body, fontFamily = Kalpurush, fontSize = textSize(13), lineHeight = leading(13), maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Text(notice.body, fontFamily = LocalAppFont.current, fontSize = textSize(13), lineHeight = leading(13), maxLines = 3, overflow = TextOverflow.Ellipsis)
                 }
                 Text(
                     when {
@@ -2280,7 +2280,7 @@ private fun NotificationCard(
                         notice.isArticle -> t("প্রবন্ধ")
                         else -> notice.kind
                     },
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(11),
                     lineHeight = leading(11),
                     color = MaterialTheme.colorScheme.primary
@@ -2336,10 +2336,10 @@ private fun ContentCard(row: ContentRow, highlighted: Boolean = false, onOpen: (
                 }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(row.title, fontFamily = Kalpurush, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(row.title, fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
                     if (row.isMusic) t("গান · {1}", row.subtitle) else row.subtitle,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(12),
                     lineHeight = leading(12),
                     color = MaterialTheme.colorScheme.primary,
@@ -2382,7 +2382,7 @@ private fun ContentStatusChip(status: String, modifier: Modifier = Modifier) {
     ) {
         Text(
             text = label,
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = textSize(11),
             lineHeight = leading(11),
             fontWeight = FontWeight.Bold,
@@ -2410,12 +2410,12 @@ private fun CommentStatusCard(comment: CommentRecord, highlighted: Boolean = fal
             Icon(Icons.Default.Comment, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
                 if (comment.blogTitle.isNotBlank()) {
-                    Text(comment.blogTitle, fontFamily = Kalpurush, fontWeight = FontWeight.Bold, fontSize = textSize(13), lineHeight = leading(13))
+                    Text(comment.blogTitle, fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold, fontSize = textSize(13), lineHeight = leading(13))
                 }
-                Text(comment.content, fontFamily = Kalpurush, fontSize = textSize(14), lineHeight = leading(14), maxLines = 4, overflow = TextOverflow.Ellipsis)
+                Text(comment.content, fontFamily = LocalAppFont.current, fontSize = textSize(14), lineHeight = leading(14), maxLines = 4, overflow = TextOverflow.Ellipsis)
                 Text(
                     if (comment.isPublished) t("প্রকাশিত") else t("পর্যালোচনায়"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(12),
                     lineHeight = leading(12),
                     color = MaterialTheme.colorScheme.primary

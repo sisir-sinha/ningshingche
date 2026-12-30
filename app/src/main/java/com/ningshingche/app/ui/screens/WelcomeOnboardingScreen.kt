@@ -57,7 +57,7 @@ import com.ningshingche.app.ui.components.RegistrationProfileWarning
 import com.ningshingche.app.ui.components.NingshingCheBrandLogo
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.viewmodel.SettingsViewModel
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.i18n.tNow
@@ -106,7 +106,7 @@ fun WelcomeLoginScreen(
         Spacer(Modifier.height(20.dp))
         Text(
             text = t("নিংশিং চে"),
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontWeight = FontWeight.Bold,
             fontSize = textSize(30),
             lineHeight = leading(30),
@@ -114,7 +114,7 @@ fun WelcomeLoginScreen(
         )
         Text(
             text = t("স্বাগতম। সাইন ইন করুন অথবা Google দিয়ে প্রবেশ করুন।"),
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = textSize(15),
             lineHeight = leading(15),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -123,7 +123,7 @@ fun WelcomeLoginScreen(
         )
         Text(
             text = t("প্রথমবার খুললে সাইন-ইন প্রয়োজন। তারপর বিজ্ঞপ্তি চালু করতে পারবেন।"),
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = textSize(13),
             lineHeight = leading(13),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -161,7 +161,7 @@ fun WelcomeLoginScreen(
         ) {
             Text(
                 text = t("সাইন ইন করুন"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(15),
                 lineHeight = leading(15)
@@ -185,7 +185,7 @@ fun WelcomeLoginScreen(
         ) {
             Text(
                 text = skipLabel,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(14),
                 lineHeight = leading(14),
                 color = MaterialTheme.colorScheme.primary
@@ -256,7 +256,7 @@ fun WelcomeNotificationsScreen(
         Spacer(Modifier.height(20.dp))
         Text(
             text = t("বিজ্ঞপ্তি চালু করুন"),
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontWeight = FontWeight.Bold,
             fontSize = textSize(26),
             lineHeight = leading(26),
@@ -265,7 +265,7 @@ fun WelcomeNotificationsScreen(
         )
         Text(
             text = t("নতুন কিছু প্রকাশিত হলে অ্যান্ড্রয়েড নোটিফিকেশনে জানানো হবে।"),
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = textSize(14),
             lineHeight = leading(14),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -306,7 +306,7 @@ fun WelcomeNotificationsScreen(
         ) {
             Text(
                 text = finishLabel,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(16),
                 lineHeight = leading(16)
@@ -321,7 +321,7 @@ fun WelcomeNotificationsScreen(
         ) {
             Text(
                 text = t("এখন নয়"),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(14),
                 lineHeight = leading(14),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -342,7 +342,7 @@ private fun NoticeRow(icon: ImageVector, label: String) {
         Spacer(Modifier.width(12.dp))
         Text(
             text = label,
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = textSize(15),
             lineHeight = leading(15),
             fontWeight = FontWeight.Medium,

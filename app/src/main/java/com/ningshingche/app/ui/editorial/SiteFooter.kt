@@ -35,7 +35,7 @@ import com.ningshingche.app.ui.theme.BrandGoldLight
 import com.ningshingche.app.ui.theme.BrandIndigo
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.PanelDeep
 import com.ningshingche.app.ui.theme.PanelInk
 import com.ningshingche.app.ui.theme.PanelInkMuted
@@ -145,7 +145,7 @@ fun EditorialFooter(
             Column {
                 Text(
                     text = settings.title,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(20),
                     lineHeight = leading(20),
                     fontWeight = FontWeight.Bold,
@@ -153,7 +153,7 @@ fun EditorialFooter(
                 )
                 Text(
                     text = SiteContact.TAGLINE,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(13),
                     lineHeight = textSize(18),
                     color = FooterAccent
@@ -242,7 +242,7 @@ fun EditorialFooter(
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = "Play Store",
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(14),
                     lineHeight = leading(14),
                     fontWeight = FontWeight.Bold,
@@ -263,7 +263,7 @@ fun EditorialFooter(
         ) {
             Text(
                 text = t("© ২০২৬ {1} | সাইট উন্নয়ন", settings.title),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(12),
                 lineHeight = leading(12),
                 color = FooterMuted,
@@ -271,7 +271,7 @@ fun EditorialFooter(
             )
             Text(
                 text = SiteContact.DEVELOPER_NAME,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(12),
                 lineHeight = leading(12),
                 fontWeight = FontWeight.SemiBold,
@@ -306,7 +306,7 @@ private fun ContactRow(
         }
         Text(
             text = text,
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = textSize(14),
             lineHeight = leading(14),
             color = FooterMuted
@@ -318,7 +318,7 @@ private fun ContactRow(
 private fun FooterHeading(text: String) {
     Text(
         text = text,
-        fontFamily = Kalpurush,
+        fontFamily = LocalAppFont.current,
         fontSize = textSize(15),
         lineHeight = leading(15),
         fontWeight = FontWeight.Bold,
@@ -344,7 +344,7 @@ private fun FooterLink(label: String, onClick: () -> Unit) {
         Spacer(Modifier.width(6.dp))
         Text(
             text = label,
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = textSize(14),
             lineHeight = leading(14),
             color = FooterMuted

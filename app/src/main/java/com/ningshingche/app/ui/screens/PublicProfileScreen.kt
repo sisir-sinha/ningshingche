@@ -95,7 +95,7 @@ import com.ningshingche.app.ui.editorial.formatBengaliDate
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.i18n.tNow
 
@@ -257,7 +257,7 @@ fun PublicProfileScreen(
                 title = {
                     Text(
                         text = profile?.name ?: tNow("ব্যবহারকারীর পাতা"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(17),
                         lineHeight = leading(17),
@@ -372,7 +372,7 @@ fun PublicProfileScreen(
                                         text = {
                                             Text(
                                                 text = "$label (${toBengaliNumeral(count)})",
-                                                fontFamily = Kalpurush,
+                                                fontFamily = LocalAppFont.current,
                                                 fontWeight = if (index == activeTab) {
                                                     FontWeight.Bold
                                                 } else {
@@ -502,7 +502,7 @@ fun PublicProfileScreen(
                                     } else {
                                         Text(
                                             text = tNow("আরও দেখুন ({1})", toBengaliNumeral(page.total - page.loaded)),
-                                            fontFamily = Kalpurush,
+                                            fontFamily = LocalAppFont.current,
                                             fontWeight = FontWeight.SemiBold,
                                             fontSize = textSize(13),
                                             lineHeight = leading(13),
@@ -548,7 +548,7 @@ private fun ProfileThreadRow(thread: ForumActivityThread, onClick: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = thread.categoryTitle,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = textSize(11),
                     lineHeight = leading(11),
@@ -559,7 +559,7 @@ private fun ProfileThreadRow(thread: ForumActivityThread, onClick: () -> Unit) {
                 )
                 Text(
                     text = formatBengaliDate(thread.createdAt),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(11),
                     lineHeight = leading(11),
                     color = tokens.inkMuted,
@@ -569,7 +569,7 @@ private fun ProfileThreadRow(thread: ForumActivityThread, onClick: () -> Unit) {
             }
             Text(
                 text = thread.title,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(15.5),
                 lineHeight = leading(15.5),
@@ -582,7 +582,7 @@ private fun ProfileThreadRow(thread: ForumActivityThread, onClick: () -> Unit) {
             if (words.isNotBlank()) {
                 Text(
                     text = words,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(12.5),
                     lineHeight = textSize(17),
                     color = tokens.inkMuted,
@@ -615,7 +615,7 @@ private fun ProfileAnswerRow(answer: ForumActivityAnswer, onClick: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = answer.discussionTitle,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = textSize(13),
                     lineHeight = leading(13),
@@ -626,7 +626,7 @@ private fun ProfileAnswerRow(answer: ForumActivityAnswer, onClick: () -> Unit) {
                 )
                 Text(
                     text = formatBengaliDate(answer.createdAt),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(11),
                     lineHeight = leading(11),
                     color = tokens.inkMuted,
@@ -637,7 +637,7 @@ private fun ProfileAnswerRow(answer: ForumActivityAnswer, onClick: () -> Unit) {
             val words = profileExcerpt(answer.excerpt)
             Text(
                 text = words,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(12.5),
                 lineHeight = textSize(17),
                 color = tokens.inkMuted,
@@ -681,7 +681,7 @@ private fun ProfileReactionCount(
         Spacer(Modifier.width(3.dp))
         Text(
             text = toBengaliNumeral(count),
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = textSize(11.5),
             lineHeight = leading(11.5),
             color = tokens.inkMuted
@@ -707,7 +707,7 @@ private fun ProfileForumCounters(views: Long, replies: Int, answered: Boolean) {
             Spacer(Modifier.width(3.dp))
             Text(
                 text = toBengaliNumeral(views),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(11.5),
                 lineHeight = leading(11.5),
                 color = tokens.inkMuted
@@ -723,7 +723,7 @@ private fun ProfileForumCounters(views: Long, replies: Int, answered: Boolean) {
             Spacer(Modifier.width(3.dp))
             Text(
                 text = toBengaliNumeral(replies),
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(11.5),
                 lineHeight = leading(11.5),
                 color = if (answered) tokens.accent else tokens.inkMuted
@@ -747,7 +747,7 @@ private fun ProfileForumChip(
         label = {
             Text(
                 text = "$label (${toBengaliNumeral(count)})",
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.SemiBold
             )
         },
@@ -829,7 +829,7 @@ private fun ProfileHeader(
                 } else {
                     Text(
                         text = profile.name.trim().take(1).ifBlank { "ন" },
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(34),
                         lineHeight = leading(34),
                         fontWeight = FontWeight.Bold,
@@ -841,7 +841,7 @@ private fun ProfileHeader(
             Spacer(Modifier.height(EditorialSpace.sm))
             Text(
                 text = profile.name,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(20),
                 lineHeight = leading(20),
@@ -911,7 +911,7 @@ private fun ProfileHeader(
                             Spacer(Modifier.width(6.dp))
                             Text(
                                 text = tNow("রিপোর্ট"),
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontSize = textSize(13),
                                 lineHeight = leading(13)
                             )
@@ -941,7 +941,7 @@ private fun ProfileDetailLine(
         Spacer(Modifier.width(5.dp))
         Text(
             text = text,
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = textSize(13),
             lineHeight = leading(13),
             color = if (muted) tokens.inkMuted else tokens.inkSoft,
@@ -1033,7 +1033,7 @@ private fun ProfileViewBreakdown(profile: PublicProfile) {
     }
     Text(
         text = parts.joinToString("  ·  "),
-        fontFamily = Kalpurush,
+        fontFamily = LocalAppFont.current,
         fontSize = textSize(11.5),
         lineHeight = leading(11.5),
         color = tokens.inkMuted,
@@ -1066,7 +1066,7 @@ private fun StatisticTile(
         Spacer(Modifier.height(4.dp))
         Text(
             text = toBengaliNumeral(value),
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontWeight = FontWeight.Bold,
             fontSize = textSize(18),
             lineHeight = leading(18),
@@ -1078,7 +1078,7 @@ private fun StatisticTile(
             // "এই মাসের পয়েন্ট" is the longest label on the row: two lines are
             // allowed rather than letting it push the numbers apart.
             text = label,
-            fontFamily = Kalpurush,
+            fontFamily = LocalAppFont.current,
             fontSize = textSize(11.5),
             lineHeight = leading(11.5),
             color = LocalEditorialTokens.current.inkMuted,
@@ -1145,7 +1145,7 @@ private fun PublicArticleCard(article: PublicArticle, onOpen: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(
                     text = article.title,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = textSize(15),
                     lineHeight = leading(15),
@@ -1192,7 +1192,7 @@ private fun PublicSongCard(track: MusicTrack, onPlay: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(
                     text = track.title,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = textSize(15),
                     lineHeight = leading(15),
@@ -1237,7 +1237,7 @@ private fun ArticleFactRow(
         if (meta.isNotBlank()) {
             Text(
                 text = meta,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(12),
                 lineHeight = leading(12),
                 color = tokens.inkMuted,
@@ -1255,7 +1255,7 @@ private fun ArticleFactRow(
             Spacer(Modifier.width(4.dp))
             Text(
                 text = "${toBengaliNumeral(views)} $viewsLabel",
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontSize = textSize(12),
                 lineHeight = leading(12),
                 color = tokens.inkSoft

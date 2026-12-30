@@ -135,7 +135,7 @@ import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.APP_LEADING
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import kotlinx.coroutines.launch
 import com.ningshingche.app.ui.i18n.t
 import com.ningshingche.app.ui.i18n.tNow
@@ -157,7 +157,7 @@ private val READER_SP_RANGE = 16f..34f
  * Article Reading Screen for NingshingChe Reader.
  *
  * Features:
- * - Kalpurush font definition applied across all titles, buttons, links, and content
+ * - The app font (the reader's Settings face) applied across all titles, buttons, links, and content
  * - Interactive Font Size and Line Spacing control
  * - Voice Synthesis (Text-to-Speech) player bar
  * - Small author image + 2-row layout (Row 1: Author name & designation, Row 2: Date)
@@ -689,7 +689,7 @@ private fun ArticleReaderContent(
                             )
                             Text(
                                 text = formatBengaliDate(article.summary.publishedDate).ifBlank { article.summary.publishedDate },
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontSize = textSize(12),
                                 lineHeight = leading(12),
                                 fontWeight = FontWeight.Medium,
@@ -704,7 +704,7 @@ private fun ArticleReaderContent(
                 // Headline
                 Text(
                     text = article.title,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(26),
                     lineHeight = leading(26),
@@ -716,7 +716,7 @@ private fun ArticleReaderContent(
                     Spacer(Modifier.height(EditorialSpace.xs))
                     Text(
                         text = article.summary.subTitle,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(17),
                         lineHeight = leading(17),
                         color = tokens.inkSoft
@@ -738,7 +738,7 @@ private fun ArticleReaderContent(
                         )
                         Text(
                             text = tNow("{1} বার পঠিত", toBengaliNumeral(article.summary.viewsCount.toInt())),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(12),
                             lineHeight = leading(12),
                             color = tokens.inkMuted
@@ -788,7 +788,7 @@ private fun ArticleReaderContent(
                 ) {
                     Text(
                         text = tNow("ট্যাগসমূহ"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(14),
                         lineHeight = leading(14),
@@ -815,7 +815,7 @@ private fun ArticleReaderContent(
                             ) {
                                 Text(
                                     text = "#$tag",
-                                    fontFamily = Kalpurush,
+                                    fontFamily = LocalAppFont.current,
                                     fontWeight = FontWeight.Medium,
                                     fontSize = textSize(13),
                                     lineHeight = leading(13),
@@ -845,7 +845,7 @@ private fun ArticleReaderContent(
                         ) {
                             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(tNow("ভিডিও দেখুন"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold)
+                            Text(tNow("ভিডিও দেখুন"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold)
                         }
                     }
                     if (article.pdfLink.isNotBlank()) {
@@ -855,7 +855,7 @@ private fun ArticleReaderContent(
                         ) {
                             Icon(Icons.Default.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(tNow("পিডিএফ বই"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold)
+                            Text(tNow("পিডিএফ বই"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -894,7 +894,7 @@ private fun ArticleReaderContent(
                         Spacer(Modifier.height(6.dp))
                         Text(
                             text = tNow("প্রথম মন্তব্যটি আপনিই লিখুন।"),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = textSize(15),
                             lineHeight = leading(15),
@@ -902,7 +902,7 @@ private fun ArticleReaderContent(
                         )
                         Text(
                             text = tNow("আপনার নতুন মন্তব্য এখানেই প্রকাশিত হবে।"),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(13),
                             lineHeight = leading(13),
                             color = tokens.inkMuted
@@ -997,7 +997,7 @@ fun ArticleCategoryPill(
             Spacer(Modifier.width(7.dp))
             Text(
                 text = categoryTitle,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 fontWeight = FontWeight.Bold,
                 fontSize = textSize(13),
                 lineHeight = leading(13),
@@ -1069,7 +1069,7 @@ fun ArticleAuthorMetaCard(
                 ) {
                     Text(
                         text = authorName,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(16),
                         lineHeight = leading(16),
@@ -1087,7 +1087,7 @@ fun ArticleAuthorMetaCard(
                 val designationText = authorDesignation.ifBlank { tNow("লেখক • নিংশিং চে") }
                 Text(
                     text = designationText,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(13),
                     lineHeight = leading(13),
                     color = tokens.accent,
@@ -1108,17 +1108,17 @@ internal fun CommentSignInPrompt(onSignInClick: () -> Unit) {
             .testTag("comment_sign_in_prompt")
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(t("মন্তব্য করতে সাইন ইন করুন।"), fontFamily = Kalpurush,
+            Text(t("মন্তব্য করতে সাইন ইন করুন।"), fontFamily = LocalAppFont.current,
                 fontSize = textSize(15), lineHeight = leading(15))
             Button(onClick = onSignInClick, modifier = Modifier.testTag("comment_sign_in_button")) {
-                Text(t("সাইন ইন"), fontFamily = Kalpurush, fontSize = textSize(15), lineHeight = leading(15))
+                Text(t("সাইন ইন"), fontFamily = LocalAppFont.current, fontSize = textSize(15), lineHeight = leading(15))
             }
         }
     }
 }
 
 /**
- * Modern Highlighted Comment Card with left accent strip, user avatar badge, Kalpurush typography, and clean contrast.
+ * Modern Highlighted Comment Card with left accent strip, user avatar badge, app-font typography, and clean contrast.
  */
 @Composable
 private fun ModernCommentCard(
@@ -1151,7 +1151,7 @@ private fun ModernCommentCard(
                 CommenterAvatar(name = comment.name, avatarUrl = comment.avatarUrl, size = 36.dp)
                 Text(
                     text = t("{1} মন্তব্য মুছে ফেলেছেন।", comment.name),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(13),
                     lineHeight = leading(13),
                     color = tokens.inkMuted
@@ -1223,7 +1223,7 @@ private fun ModernCommentCard(
                         Column {
                             Text(
                                 text = comment.name,
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = textSize(15),
                                 lineHeight = leading(15),
@@ -1232,7 +1232,7 @@ private fun ModernCommentCard(
                             if (comment.address.isNotBlank()) {
                                 Text(
                                     text = comment.address,
-                                    fontFamily = Kalpurush,
+                                    fontFamily = LocalAppFont.current,
                                     fontSize = textSize(12),
                                     lineHeight = leading(12),
                                     color = tokens.inkMuted
@@ -1249,7 +1249,7 @@ private fun ModernCommentCard(
                         ) {
                             Text(
                                 text = (formatBengaliDate(comment.createdAt) + if (comment.isEdited) " · " + tNow("সম্পাদিত") else ""),
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontSize = textSize(11.5),
                                 lineHeight = leading(11.5),
                                 color = tokens.inkMuted,
@@ -1263,7 +1263,7 @@ private fun ModernCommentCard(
 
                 Text(
                     text = comment.content,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(14.5),
                     lineHeight = leading(14.5),
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.95f)
@@ -1281,7 +1281,7 @@ private fun ModernCommentCard(
                         if (confirmingDelete) {
                             Text(
                                 text = t("মুছে ফেলবেন?"),
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontSize = textSize(12.5),
                                 lineHeight = leading(12.5),
                                 color = tokens.inkMuted,
@@ -1300,7 +1300,7 @@ private fun ModernCommentCard(
                                 ) {
                                     Text(
                                         t("হ্যাঁ"),
-                                        fontFamily = Kalpurush,
+                                        fontFamily = LocalAppFont.current,
                                         fontSize = textSize(13),
                                         lineHeight = leading(13),
                                         color = MaterialTheme.colorScheme.error
@@ -1312,7 +1312,7 @@ private fun ModernCommentCard(
                                 ) {
                                     Text(
                                         "না",
-                                        fontFamily = Kalpurush,
+                                        fontFamily = LocalAppFont.current,
                                         fontSize = textSize(13),
                                         lineHeight = leading(13),
                                         color = tokens.inkMuted
@@ -1335,7 +1335,7 @@ private fun ModernCommentCard(
                                 Spacer(Modifier.width(6.dp))
                                 Text(
                                     t("মুছে ফেলুন"),
-                                    fontFamily = Kalpurush,
+                                    fontFamily = LocalAppFont.current,
                                     fontSize = textSize(13),
                                     lineHeight = leading(13),
                                     color = MaterialTheme.colorScheme.error
@@ -1384,7 +1384,7 @@ fun FontSizeControlBottomSheet(
             ) {
                 Text(
                     text = t("পঠন সেটিংস (Font & Spacing)"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(18),
                     lineHeight = leading(18),
@@ -1409,14 +1409,14 @@ fun FontSizeControlBottomSheet(
             ) {
                 Text(
                     text = t("অক্ষরের আকার"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = textSize(15),
                     lineHeight = leading(15)
                 )
                 Text(
                     text = "${fontSizeSp.toInt()} sp",
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(14),
                     lineHeight = leading(14),
@@ -1465,14 +1465,14 @@ fun FontSizeControlBottomSheet(
             ) {
                 Text(
                     text = t("লাইনের ফাঁক (Line Spacing)"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = textSize(15),
                     lineHeight = leading(15)
                 )
                 Text(
                     text = String.format("%.1fx", lineSpacing),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(14),
                     lineHeight = leading(14),
@@ -1503,7 +1503,7 @@ fun FontSizeControlBottomSheet(
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text(
                         text = t("লাইভ প্রিভিউ (কালপুরুষ ফন্ট):"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(12),
                         lineHeight = leading(12),
                         color = tokens.inkMuted
@@ -1511,7 +1511,7 @@ fun FontSizeControlBottomSheet(
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = t("বিষ্ণুপ্রিয়া মণিপুরি ভাষা ও সংস্কৃতির ডিজিটাল সংকলন — নিংশিং চে।"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = fontSizeSp.sp,
                         lineHeight = (fontSizeSp * lineSpacing).sp,
                         color = MaterialTheme.colorScheme.onSurface

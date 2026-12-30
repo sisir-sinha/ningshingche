@@ -138,7 +138,7 @@ import com.ningshingche.app.ui.theme.BrandGoldLight
 import com.ningshingche.app.ui.theme.BrandIndigo
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.Panel
 import com.ningshingche.app.ui.theme.PanelDeep
 import androidx.compose.runtime.snapshotFlow
@@ -277,7 +277,7 @@ private fun MiniMusicPlayer(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = track.title,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(14),
                         lineHeight = leading(14),
@@ -287,7 +287,7 @@ private fun MiniMusicPlayer(
                     )
                     Text(
                         text = track.artist.ifBlank { tNow("নিংশিং চে") },
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(11),
                         lineHeight = leading(11),
                         maxLines = 1,
@@ -510,7 +510,7 @@ private fun FullMusicPlayer(
                     Spacer(Modifier.weight(1f))
                     Text(
                         text = t("এখন বাজছে"),
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         color = BrandGoldLight,
                         fontSize = textSize(13),
                         lineHeight = leading(13),
@@ -552,7 +552,7 @@ private fun FullMusicPlayer(
                         var titleOverflows by remember(pageTrack.id, pageTrack.title) { mutableStateOf(false) }
                         Text(
                             text = pageTrack.title,
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = textSize(22),
                             lineHeight = leading(22),
@@ -574,7 +574,7 @@ private fun FullMusicPlayer(
                         // label and no icon — and a link to their page.
                         Text(
                             text = pageTrack.artist.ifBlank { tNow("নিংশিং চে") },
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(15),
                             lineHeight = leading(15),
                             color = BrandGoldLight,
@@ -606,7 +606,7 @@ private fun FullMusicPlayer(
                         if (pageTrack.album.isNotBlank()) {
                             Text(
                                 text = pageTrack.album,
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontSize = textSize(13),
                                 lineHeight = leading(13),
                                 color = Color.White,
@@ -641,7 +641,7 @@ private fun FullMusicPlayer(
                             Spacer(Modifier.width(5.dp))
                             Text(
                                 text = t("{1} বার শোনা হয়েছে", toBengaliNumeral(viewsForPage)),
-                                fontFamily = Kalpurush,
+                                fontFamily = LocalAppFont.current,
                                 fontSize = textSize(12),
                                 lineHeight = leading(12),
                                 color = Color.White.copy(alpha = 0.8f),
@@ -902,7 +902,7 @@ private fun PlayerHud(volume: Float, minimize: Boolean, modifier: Modifier = Mod
                 )
                 Text(
                     text = t("ছেড়ে দিলে ছোট হয়ে যাবে"),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     color = Color.White,
                     fontSize = textSize(13),
                     lineHeight = leading(13)
@@ -910,7 +910,7 @@ private fun PlayerHud(volume: Float, minimize: Boolean, modifier: Modifier = Mod
             } else {
                 Text(
                     text = t("ভলিউম {1}%", toBengaliNumeral((level * 100f).roundToInt().toLong())),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     color = Color.White,
                     fontSize = textSize(13),
                     lineHeight = leading(13),
@@ -954,7 +954,7 @@ private fun SleepTimerControl(untilMs: Long?, onClick: () -> Unit) {
                 fontSize = textSize(10),
                 lineHeight = leading(10),
                 fontWeight = FontWeight.Bold,
-                fontFamily = Kalpurush
+                fontFamily = LocalAppFont.current
             )
         }
         IconButton(onClick = onClick, modifier = Modifier.size(44.dp)) {
@@ -1034,7 +1034,7 @@ private fun QueueSidebar(
                             .background(Color.White.copy(alpha = 0.28f))
                     )
                     Spacer(Modifier.height(12.dp))
-                    Text(t("তালিকা"), fontFamily = Kalpurush, fontWeight = FontWeight.Bold, color = Color.White, fontSize = textSize(18), lineHeight = leading(18))
+                    Text(t("তালিকা"), fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold, color = Color.White, fontSize = textSize(18), lineHeight = leading(18))
                     Spacer(Modifier.height(10.dp))
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
                         items(queue, key = { it.id }) { item ->
@@ -1112,7 +1112,7 @@ private fun PlayerSheets(
                         SheetRow(Icons.Default.Timer, t("স্লিপ টাইমার")) { onOpen(PlayerSheet.Sleep) }
                     }
                     PlayerSheet.Playlist -> {
-                        Text(t("প্লেলিস্টে যোগ করুন"), fontFamily = Kalpurush, color = Color.White, fontWeight = FontWeight.Bold)
+                        Text(t("প্লেলিস্টে যোগ করুন"), fontFamily = LocalAppFont.current, color = Color.White, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(10.dp))
                         playlists.filter { !it.isLoved }.forEach { playlist ->
                             SheetRow(Icons.Default.MusicNote, playlist.title) {
@@ -1123,12 +1123,12 @@ private fun PlayerSheets(
                         SheetRow(Icons.Default.PlaylistAdd, t("নতুন প্লেলিস্ট")) { onOpen(PlayerSheet.NewPlaylist) }
                     }
                     PlayerSheet.NewPlaylist -> {
-                        Text(t("নতুন প্লেলিস্ট"), fontFamily = Kalpurush, color = Color.White, fontWeight = FontWeight.Bold)
+                        Text(t("নতুন প্লেলিস্ট"), fontFamily = LocalAppFont.current, color = Color.White, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(10.dp))
                         OutlinedTextField(
                             value = newTitle,
                             onValueChange = { newTitle = it },
-                            placeholder = { Text(t("নাম লিখুন"), fontFamily = Kalpurush) },
+                            placeholder = { Text(t("নাম লিখুন"), fontFamily = LocalAppFont.current) },
                             singleLine = true,
                             colors = OutlinedTextFieldDefaults.colors(
                                 focusedTextColor = Color.White,
@@ -1145,7 +1145,7 @@ private fun PlayerSheets(
                                 onClose()
                             }
                         }) {
-                            Text(t("তৈরি করুন"), fontFamily = Kalpurush, color = BrandGoldLight)
+                            Text(t("তৈরি করুন"), fontFamily = LocalAppFont.current, color = BrandGoldLight)
                         }
                     }
                     PlayerSheet.Details -> {
@@ -1158,7 +1158,7 @@ private fun PlayerSheets(
                                 .heightIn(max = 520.dp)
                                 .verticalScroll(rememberScrollState())
                         ) {
-                            Text(track.title, fontFamily = Kalpurush, color = Color.White, fontWeight = FontWeight.Bold, fontSize = textSize(20), lineHeight = leading(20))
+                            Text(track.title, fontFamily = LocalAppFont.current, color = Color.White, fontWeight = FontWeight.Bold, fontSize = textSize(20), lineHeight = leading(20))
                             Spacer(Modifier.height(8.dp))
                             if (track.artist.isNotBlank()) {
                                 DetailLine(t("শিল্পী"), track.artist, onClick = {
@@ -1179,7 +1179,7 @@ private fun PlayerSheets(
                             if (track.genre.isNotBlank()) {
                                 Text(
                                     t("ধরন"),
-                                    fontFamily = Kalpurush,
+                                    fontFamily = LocalAppFont.current,
                                     color = BrandGoldLight,
                                     fontSize = textSize(14),
                                     lineHeight = leading(14),
@@ -1204,7 +1204,7 @@ private fun PlayerSheets(
                                             ) {
                                                 Text(
                                                     genre,
-                                                    fontFamily = Kalpurush,
+                                                    fontFamily = LocalAppFont.current,
                                                     color = Color.White,
                                                     fontSize = textSize(13),
                                                     lineHeight = leading(13),
@@ -1218,12 +1218,12 @@ private fun PlayerSheets(
                             if (track.durationSeconds > 0) DetailLine(t("সময়"), formatMs(track.durationSeconds * 1000L))
                             if (track.description.isNotBlank()) {
                                 Spacer(Modifier.height(8.dp))
-                                Text(track.description, fontFamily = Kalpurush, color = Color.White.copy(alpha = 0.8f), fontSize = textSize(14), lineHeight = leading(14))
+                                Text(track.description, fontFamily = LocalAppFont.current, color = Color.White.copy(alpha = 0.8f), fontSize = textSize(14), lineHeight = leading(14))
                             }
                         }
                     }
                     PlayerSheet.Sleep -> {
-                        Text(t("স্লিপ টাইমার"), fontFamily = Kalpurush, color = Color.White, fontWeight = FontWeight.Bold)
+                        Text(t("স্লিপ টাইমার"), fontFamily = LocalAppFont.current, color = Color.White, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(8.dp))
                         listOf(5, 15, 30, 45, 60).forEach { minutes ->
                             SheetRow(Icons.Default.Timer, t("{1} মিনিট", minutes)) {
@@ -1255,7 +1255,7 @@ private fun SheetRow(icon: ImageVector, label: String, onClick: () -> Unit) {
     ) {
         Icon(icon, contentDescription = null, tint = BrandGoldLight, modifier = Modifier.size(22.dp))
         Spacer(Modifier.width(14.dp))
-        Text(label, fontFamily = Kalpurush, color = Color.White, fontSize = textSize(16), lineHeight = leading(16))
+        Text(label, fontFamily = LocalAppFont.current, color = Color.White, fontSize = textSize(16), lineHeight = leading(16))
     }
 }
 
@@ -1263,7 +1263,7 @@ private fun SheetRow(icon: ImageVector, label: String, onClick: () -> Unit) {
 private fun DetailLine(label: String, value: String, onClick: (() -> Unit)? = null) {
     Text(
         text = "$label · $value",
-        fontFamily = Kalpurush,
+        fontFamily = LocalAppFont.current,
         color = if (onClick != null) BrandGoldLight else Color.White.copy(alpha = 0.82f),
         fontSize = textSize(14),
         lineHeight = leading(14),
@@ -1308,7 +1308,7 @@ private fun QueueRow(
         Column(Modifier.weight(1f)) {
             Text(
                 text = item.title,
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -1316,7 +1316,7 @@ private fun QueueRow(
             )
             Text(
                 text = item.artist.ifBlank { tNow("নিংশিং চে") },
-                fontFamily = Kalpurush,
+                fontFamily = LocalAppFont.current,
                 color = Color.White.copy(alpha = 0.65f),
                 fontSize = textSize(12),
                 lineHeight = leading(12),
@@ -1461,7 +1461,7 @@ private fun TrackCoverCanvas(
                 ) {
                     Text(
                         text = pageTrack.lyrics.ifBlank { tNow("এই গানের লিরিক এখনো যোগ করা হয়নি।") },
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         color = Color.White,
                         fontSize = textSize(16),
                         lineHeight = leading(16),
@@ -1514,7 +1514,7 @@ private fun TrackCoverCanvas(
                 Text(
                     text = hint,
                     color = Color.White,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(16),
                     lineHeight = leading(16),
@@ -1836,7 +1836,7 @@ private fun PlayerTutorialOverlay(
             Column(modifier = Modifier.padding(18.dp)) {
                 Text(
                     text = t("ধাপ {1} / {2}", (stepIndex + 1).toString(), stepCount.toString()),
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(11.5),
                     lineHeight = leading(11.5),
@@ -1845,7 +1845,7 @@ private fun PlayerTutorialOverlay(
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = step.title,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.Bold,
                     fontSize = textSize(17),
                     lineHeight = leading(17),
@@ -1854,7 +1854,7 @@ private fun PlayerTutorialOverlay(
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = step.body,
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(13.5),
                     lineHeight = leading(20),
                     color = Color.White.copy(alpha = 0.82f)
@@ -1868,7 +1868,7 @@ private fun PlayerTutorialOverlay(
                     TextButton(onClick = onSkip) {
                         Text(
                             text = t("এড়িয়ে যান"),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(13.5),
                             lineHeight = leading(13.5),
                             color = Color.White.copy(alpha = 0.8f)
@@ -1878,7 +1878,7 @@ private fun PlayerTutorialOverlay(
                     Button(onClick = onNext) {
                         Text(
                             text = if (stepIndex >= stepCount - 1) t("শেষ করুন") else t("পরবর্তী"),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = textSize(13.5),
                             lineHeight = leading(13.5)

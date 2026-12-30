@@ -74,7 +74,7 @@ import com.ningshingche.app.ui.reader.ExploreUiState
 import com.ningshingche.app.ui.reader.ExploreViewModel
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.viewmodel.HomeViewModel
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
 import com.ningshingche.app.ui.i18n.t
@@ -145,7 +145,7 @@ fun FeaturedScreen(
                     title = {
                         Text(
                             text = t("ফিচার্ড প্রবন্ধসমূহ"),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Bold,
                             fontSize = textSize(18),
                             lineHeight = leading(18),
@@ -210,7 +210,7 @@ fun FeaturedScreen(
                                         )
                                         Text(
                                             text = if (tab.key == "all") t("সব") else tab.title,
-                                            fontFamily = Kalpurush,
+                                            fontFamily = LocalAppFont.current,
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                             color = tint,
                                             fontSize = textSize(14),
@@ -220,7 +220,7 @@ fun FeaturedScreen(
                                         if (tab.key != "all") {
                                             Text(
                                                 text = toBengaliNumeral(tab.articles.size),
-                                                fontFamily = Kalpurush,
+                                                fontFamily = LocalAppFont.current,
                                                 fontSize = textSize(11),
                                                 lineHeight = leading(11),
                                                 color = tint.copy(alpha = 0.8f)
@@ -289,7 +289,7 @@ private fun PortalPageScaffold(
                 title = {
                     Text(
                         text = title,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(18),
                         lineHeight = leading(18),
@@ -389,7 +389,7 @@ private fun AuthorDirectoryRow(facet: AuthorFacet, onClick: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = author.name,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.Bold,
                         fontSize = textSize(15),
                         lineHeight = leading(15),
@@ -406,7 +406,7 @@ private fun AuthorDirectoryRow(facet: AuthorFacet, onClick: () -> Unit) {
                 if (author.designation.isNotBlank()) {
                     Text(
                         text = author.designation,
-                        fontFamily = Kalpurush,
+                        fontFamily = LocalAppFont.current,
                         fontSize = textSize(12),
                         lineHeight = leading(12),
                         color = MaterialTheme.colorScheme.primary,
@@ -417,7 +417,7 @@ private fun AuthorDirectoryRow(facet: AuthorFacet, onClick: () -> Unit) {
                 Text(
                     text = t("{1}টি প্রবন্ধ", toBengaliNumeral(facet.articleCount)) +
                         if (author.location.isNotBlank()) " • ${author.location}" else "",
-                    fontFamily = Kalpurush,
+                    fontFamily = LocalAppFont.current,
                     fontSize = textSize(11),
                     lineHeight = leading(11),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -451,16 +451,16 @@ fun AboutScreen(onBackClick: () -> Unit) {
                     Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
                             t("নিংশিং চে বিষ্ণুপ্রিয়া মণিপুরি ভাষা, সাহিত্য, ইতিহাস ও সংস্কৃতির ডিজিটাল তথ্যকোষ। পোর্টালটি তিলকপুর, কমলগঞ্জ, মৌলভীবাজার, সিলেট থেকে পরিচালিত।"),
-                            fontFamily = Kalpurush,
+                            fontFamily = LocalAppFont.current,
                             fontSize = textSize(16),
                             lineHeight = leading(16),
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        Text(t("ঠিকানা: তিলকপুর, কমলগঞ্জ, মৌলভীবাজার, সিলেট"), fontFamily = Kalpurush, fontSize = textSize(15), lineHeight = leading(15))
-                        Text(t("ফোন: +880 9638-781890"), fontFamily = Kalpurush, fontSize = textSize(15), lineHeight = leading(15))
+                        Text(t("ঠিকানা: তিলকপুর, কমলগঞ্জ, মৌলভীবাজার, সিলেট"), fontFamily = LocalAppFont.current, fontSize = textSize(15), lineHeight = leading(15))
+                        Text(t("ফোন: +880 9638-781890"), fontFamily = LocalAppFont.current, fontSize = textSize(15), lineHeight = leading(15))
                         TextButton(onClick = { uri.openUri("https://ningshingche.com/about-us") }) {
                             Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null)
-                            Text("  ningshingche.com/about-us", fontFamily = Kalpurush)
+                            Text("  ningshingche.com/about-us", fontFamily = LocalAppFont.current)
                         }
                     }
                 }
@@ -482,9 +482,9 @@ private fun PageIntro(title: String, subtitle: String) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Star, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Text(title, fontFamily = Kalpurush, fontWeight = FontWeight.Bold, fontSize = textSize(22), lineHeight = leading(22))
+                Text(title, fontFamily = LocalAppFont.current, fontWeight = FontWeight.Bold, fontSize = textSize(22), lineHeight = leading(22))
             }
-            Text(subtitle, fontFamily = Kalpurush, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = textSize(14), lineHeight = leading(14))
+            Text(subtitle, fontFamily = LocalAppFont.current, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = textSize(14), lineHeight = leading(14))
         }
     }
 }

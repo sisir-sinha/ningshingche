@@ -118,9 +118,12 @@ test('the scale is real arithmetic, and it lifts the small end', () => {
 
 test('the theme’s own scales go through it too', () => {
   // Material's typography: fifteen styles, every one of them a dial reading.
-  const typeSizes = TYPE.match(/bengaliTextStyle\(FontWeight\.\w+, textSize\([0-9.]+\)/g) || [];
+  // They are built through the local `style` helper in editorialTypography(font)
+  // (the reader's chosen face), which forwards to bengaliTextStyle.
+  const typeSizes = TYPE.match(/style\(FontWeight\.\w+, textSize\([0-9.]+\)/g) || [];
   assert.equal(typeSizes.length, 15, 'display/headline/title/body/label, all through the dial');
   assert.ok(!/bengaliTextStyle\(FontWeight\.\w+, [0-9.]+\.sp/.test(TYPE), 'none left behind');
+  assert.ok(!/style\(FontWeight\.\w+, [0-9.]+\.sp/.test(TYPE), 'none left behind in the helper either');
   for (const style of ['Masthead', 'Display', 'Headline', 'Title', 'Subtitle', 'Body', 'BodySmall',
     'Caption', 'Eyebrow', 'Lede']) {
     assert.match(EDITORIAL_THEME, new RegExp(`val ${style} = bengaliTextStyle\\(FontWeight\\.\\w+, textSize\\(`),

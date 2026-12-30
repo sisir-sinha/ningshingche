@@ -92,7 +92,7 @@ import com.ningshingche.app.ui.editorial.ErrorState
 import com.ningshingche.app.ui.editorial.Hairline
 import com.ningshingche.app.ui.editorial.LocalEditorialTokens
 import com.ningshingche.app.ui.editorial.toBengaliNumeral
-import com.ningshingche.app.ui.theme.Kalpurush
+import com.ningshingche.app.ui.theme.LocalAppFont
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
 import com.ningshingche.app.ui.i18n.t
@@ -120,7 +120,7 @@ internal fun MusicSearchField(
                 }
             }
         },
-        placeholder = { Text(placeholder, fontFamily = Kalpurush) },
+        placeholder = { Text(placeholder, fontFamily = LocalAppFont.current) },
         modifier = modifier.fillMaxWidth().then(
             if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier
         )
@@ -303,7 +303,7 @@ internal fun MusicShelfGrid(
                             style = EditorialType.Title,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            fontFamily = Kalpurush
+                            fontFamily = LocalAppFont.current
                         )
                         Text(
                             text = t("{1}টি গান", shelf.trackCount),
@@ -663,7 +663,7 @@ fun MusicEntityScreen(
                             }) {
                                 Icon(Icons.Default.PlayArrow, contentDescription = null)
                                 Spacer(Modifier.width(8.dp))
-                                Text(t("সব চালান"), fontFamily = Kalpurush)
+                                Text(t("সব চালান"), fontFamily = LocalAppFont.current)
                             }
                             Spacer(Modifier.height(EditorialSpace.md))
                             Hairline()
