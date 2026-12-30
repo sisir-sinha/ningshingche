@@ -246,7 +246,7 @@ test('games carry synthesized music and sound effects', () => {
   for (const name of ['tap', 'select', 'flip', 'move', 'capture', 'check', 'correct', 'wrong', 'intro', 'complete', 'lose']) {
     assert.ok(AUDIO.includes(`"${name}"`), `the ${name} effect is wired`);
   }
-  for (const f of ['game_tap.wav', 'game_select.wav', 'game_flip.wav', 'game_move.wav', 'game_capture.wav', 'game_check.wav', 'game_correct.wav', 'game_wrong.wav', 'game_intro.wav', 'game_complete.wav', 'game_lose.wav', 'game_music.wav']) {
+  for (const f of ['game_tap.ogg', 'game_select.ogg', 'game_flip.ogg', 'game_move.ogg', 'game_capture.ogg', 'game_check.ogg', 'game_correct.ogg', 'game_wrong.ogg', 'game_intro.ogg', 'game_complete.ogg', 'game_lose.ogg', 'game_music.ogg']) {
     assert.ok(fs.existsSync(path.join(RAW_DIR, f)), `${f} exists`);
     assert.ok(fs.statSync(path.join(RAW_DIR, f)).size > 1000, `${f} is non-trivial`);
   }
@@ -367,7 +367,7 @@ test('a wrong move or wrong key press plays the error sound', () => {
 
 test('each game plays its own background music', () => {
   for (const key of ['game_music_word', 'game_music_puzzle', 'game_music_chess', 'game_music_memory', 'game_music_numbers', 'game_music_quiz']) {
-    assert.ok(fs.existsSync(path.join(RAW_DIR, key + '.wav')), `${key}.wav exists`);
+    assert.ok(fs.existsSync(path.join(RAW_DIR, key + '.ogg')), `${key}.ogg exists`);
     assert.match(AUDIO, new RegExp(`R\\.raw\\.${key}`), `${key} is wired into GameAudio`);
   }
   assert.match(AUDIO, /fun startMusic\(context: Context, game: String\?/, 'startMusic takes the game key');
