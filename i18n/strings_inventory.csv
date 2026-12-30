@@ -98,6 +98,7 @@ Google সাইন-ইন সময় শেষ হয়েছে। আব�
 খেলা শেষ!,,ui,3,0,"ChessGameScreen.kt, QuizGameScreen.kt"
 গবেষণা ও ভাষা আন্দোলন,,content,3,0,NinghsingCheContentData.kt
 ঘর,,ui,3,0,"PortalDrawer.kt, ReaderBottomNavigation.kt, UserDashboardScreen.kt"
+ঘোষণা,,ui,3,0,"AppNotificationManager.kt, ContentNotice.kt, StartupAnnouncementDialog.kt"
 জমা দিন,,ui,3,0,"NewArticleScreen.kt, NewBookScreen.kt, NewMusicScreen.kt"
 জুন,,ui,3,0,"ContributorScreen.kt, LocalizedFormatting.kt, UserDashboardCharts.kt"
 জুলাই,,ui,3,0,"ContributorScreen.kt, LocalizedFormatting.kt, UserDashboardCharts.kt"
@@ -190,7 +191,6 @@ Google সাইন-ইন খোলার জন্য অ্যাপ স্�
 গান জমা হয়েছে। সম্পাদকীয় পর্যালোচনার পর যুক্ত হবে।,,ui,2,0,ReaderWorkspaceViewModel.kt
 গান ভিউ,,ui,2,0,UserDashboardScreen.kt
 "গান, শিল্পী, অ্যালবাম, ধরন…",,ui,2,0,"MusicBrowseScreens.kt, MusicScreen.kt"
-ঘোষণা,,ui,2,0,"AppNotificationManager.kt, StartupAnnouncementDialog.kt"
 ছবি আপলোড হয়নি।,,ui,2,0,"ForumScreens.kt, HtmlContentEditor.kt"
 ছবি ঘর,,ui,2,0,EditorialComponents.kt
 ছবি শেয়ার করুন,,ui,2,0,"HomeScreen.kt, HtmlArticleRenderer.kt"
@@ -344,6 +344,7 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 {1}-এর তালিকা,,ui,1,0,ContributorScreen.kt
 {1}টি,,ui,1,0,ExploreScreen.kt
 {1}টি আলোচনার খবর,,ui,1,0,ContentNotice.kt
+{1}টি ঘোষণা,,ui,1,0,ContentNotice.kt
 {1}টি চাল,,ui,1,0,PuzzleGameScreen.kt
 {1}টি নতুন PDF বই,,ui,1,0,ContentNotice.kt
 {1}টি নতুন ছবি,,ui,1,0,ContentNotice.kt

@@ -99,6 +99,7 @@ object ContentUpdatePolicy {
         NotificationKind.MESSAGE -> tNow("অ্যাডমিনের বার্তা")
         NotificationKind.DISCUSSION -> tNow("আলোচনার খবর")
         NotificationKind.COMMENT -> tNow("মন্তব্যের খবর")
+        NotificationKind.ANNOUNCEMENT -> tNow("ঘোষণা")
     }
 
     fun summaryTitle(kind: NotificationKind, count: Int): String = when (kind) {
@@ -111,6 +112,7 @@ object ContentUpdatePolicy {
         NotificationKind.MESSAGE -> tNow("{1}টি নতুন বার্তা", count)
         NotificationKind.DISCUSSION -> tNow("{1}টি আলোচনার খবর", count)
         NotificationKind.COMMENT -> tNow("{1}টি মন্তব্যের খবর", count)
+        NotificationKind.ANNOUNCEMENT -> tNow("{1}টি ঘোষণা", count)
     }
 
     fun notificationId(kind: NotificationKind, key: String): Int {

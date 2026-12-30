@@ -79,6 +79,15 @@ test('the new logo replaced the SVG everywhere', () => {
   assert.match(adaptive, /@drawable\/ic_launcher_foreground/, 'adaptive icon points at the new foreground');
 });
 
+test('every NotificationKind has a title (the whens are exhaustive)', () => {
+  // ANNOUNCEMENT joined the enum in vc75; the two title whens in
+  // ContentNotice were never taught it, which the compiler (rightly)
+  // refuses. Both now name it, so a future kind fails here first.
+  const NOTICE = read('notifications/ContentNotice.kt');
+  assert.match(NOTICE, /NotificationKind\.ANNOUNCEMENT -> tNow\("ঘোষণা"\)/, 'itemTitle covers ANNOUNCEMENT');
+  assert.match(NOTICE, /NotificationKind\.ANNOUNCEMENT -> tNow\("\{1\}টি ঘোষণা", count\)/, 'summaryTitle covers ANNOUNCEMENT');
+});
+
 test('versionCode is 78', () => {
   const gradle = fs.readFileSync(path.join(ROOT, 'app', 'build.gradle.kts'), 'utf8');
   assert.match(gradle, /versionCode = 78/);
