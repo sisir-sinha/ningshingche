@@ -769,8 +769,15 @@ class ArticleViewModel(
                     _commentStatus.value = tNow("মন্তব্য প্রকাশিত হয়েছে।")
                     val refreshedComments = repository.comments(current.article.id).getOrNull()
                     _state.update { state ->
-                        (state as? ArticleUiState.Ready)?.takeIf { it.article.id == current.article.id }
-                            ?.copy(commentPosted = true, comments = refreshedComments ?: it.comments) ?: state
+                        val readyNow = state as? ArticleUiState.Ready
+                        if (readyNow == null || readyNow.article.id != current.article.id) {
+                            state
+                        } else {
+                            readyNow.copy(
+                                commentPosted = true,
+                                comments = refreshedComments ?: readyNow.comments
+                            )
+                        }
                     }
                     // The shared bottom toast (with Undo) every database deed
                     // raises: undoing removes the comment just posted.
@@ -882,8 +889,12 @@ class ArticleViewModel(
                 if (currentUser.value?.id != account.id) return@onSuccess
                 val refreshedComments = repository.comments(current.article.id).getOrNull()
                 _state.update { state ->
-                    (state as? ArticleUiState.Ready)?.takeIf { it.article.id == current.article.id }
-                        ?.copy(comments = refreshedComments ?: it.comments) ?: state
+                    val readyNow = state as? ArticleUiState.Ready
+                    if (readyNow == null || readyNow.article.id != current.article.id) {
+                        state
+                    } else {
+                        readyNow.copy(comments = refreshedComments ?: readyNow.comments)
+                    }
                 }
                 PortalProvider.refreshPublicCacheSoon()
             }

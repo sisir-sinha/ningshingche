@@ -393,7 +393,7 @@ fun ChessGameScreen(
                         .testTag("chess_board")
                         .pointerInput(boardState, flipped, thinking, resultKind) {
                             detectTapGestures { offset ->
-                                val boardPx = this.size.minDimension
+                                val boardPx = minOf(this.size.width, this.size.height).toFloat()
                                 val framePad = boardPx * 0.045f
                                 val cell = (boardPx - framePad * 2) / 8f
                                 var col = ((offset.x - framePad) / cell).toInt()

@@ -587,9 +587,10 @@ fun AuthorScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val author by viewModel.author.collectAsState()
-    var followerCount by remember(author.id) { mutableStateOf<Int?>(null) }
-    LaunchedEffect(author.id) {
-        loadFollowerCount(author.id).onSuccess { followerCount = it }
+    var followerCount by remember(author?.id) { mutableStateOf<Int?>(null) }
+    LaunchedEffect(author?.id) {
+        val authorId = author?.id ?: return@LaunchedEffect
+        loadFollowerCount(authorId).onSuccess { followerCount = it }
     }
     // The counter answers the tap at once, ahead of the database echo:
     // following adds one, unfollowing takes one away, never below zero.
@@ -626,7 +627,12 @@ fun AuthorScreen(
             onRetry = { viewModel.load() },
             modifier = Modifier.padding(padding)
         ) {
-            AuthorHeader(author = author, following = following, onToggleFollow = toggleFollowNow)
+            AuthorHeader(
+                author = author,
+                following = following,
+                onToggleFollow = toggleFollowNow,
+                followerCount = followerCount
+            )
         }
     }
 }
@@ -635,7 +641,8 @@ fun AuthorScreen(
 private fun AuthorHeader(
     author: AuthorRef?,
     following: Boolean = false,
-    onToggleFollow: (() -> Unit)? = null
+    onToggleFollow: (() -> Unit)? = null,
+    followerCount: Int? = null
 ) {
     if (author == null) return
     val isVerified = com.ningshingche.app.data.remote.AuthorProfiles.isOfficial(author.imageUrl) || author.isVerified

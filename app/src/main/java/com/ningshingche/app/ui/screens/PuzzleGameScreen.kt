@@ -271,7 +271,7 @@ fun PuzzleGameScreen(
                         .testTag("puzzle_board")
                         .pointerInput(board, size, slidingTile) {
                             detectTapGestures { offset ->
-                                val cell = this.size.minDimension / size.toFloat()
+                                val cell = minOf(this.size.width, this.size.height).toFloat() / size.toFloat()
                                 val col = (offset.x / cell).toInt()
                                 val row = (offset.y / cell).toInt()
                                 if (col in 0 until size && row in 0 until size) {

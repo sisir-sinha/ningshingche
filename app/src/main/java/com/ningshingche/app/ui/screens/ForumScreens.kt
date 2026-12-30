@@ -1560,12 +1560,12 @@ fun ForumThreadScreen(
     // try to open a profile that does not exist.
     val openAuthor: (String) -> Unit = { id -> if (id.isNotBlank()) onAuthorClick(id) }
 
-    val reactTo: (ForumReply, String) -> Unit = { reply, kind ->
+    fun reactTo(reply: ForumReply, kind: String) {
         // A reaction is a database deed: a guest gets the gate modal
         // (sign-in door) instead of a refused call and an error toast.
         if (!isSignedIn) {
             GatePrompts.guest()
-            return@reactTo
+            return
         }
         scope.launch {
             react(reply.id, kind)

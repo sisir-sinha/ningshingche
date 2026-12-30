@@ -43,7 +43,8 @@ class PushMessagingService : FirebaseMessagingService() {
             reactionKind = data["reaction"].orEmpty()
         )
         val app = application as? NinghsingCheApp ?: return
-        val pending = goAsync()
+        // The work runs fire-and-forget here; anything it misses is
+        // recovered by the next poll ingest.
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val seenStore = SeenContentStore(this@PushMessagingService)
@@ -87,8 +88,6 @@ class PushMessagingService : FirebaseMessagingService() {
             } catch (_: Exception) {
                 // A missed push body is recovered by the next poll/worker
                 // ingest; never crash from a message callback.
-            } finally {
-                pending.finish()
             }
         }
     }
@@ -96,14 +95,11 @@ class PushMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
         runCatching { PushRegistrar.storeToken(this, token) }
         val app = application as? NinghsingCheApp ?: return
-        val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 app.supabaseClient.registerDeviceToken(token)
             } catch (_: Exception) {
                 // Signed out right now: the sign-in hook registers it then.
-            } finally {
-                pending.finish()
             }
         }
     }

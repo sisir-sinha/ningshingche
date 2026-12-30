@@ -774,7 +774,6 @@ fun EditorialReaderApp(
                     onDashboardClick = { navController.navigate(ReaderRoute.UserDashboard) },
                     onProfileClick = { navController.navigate(ReaderRoute.UserProfile) },
                     onNotificationsClick = { navController.navigate(ReaderRoute.dashboard("notices")) },
-                    unreadCount = unreadCount,
                     liveNotifications = notificationCenter.unseen,
                     onLiveNotificationOpen = openNotification,
                     followingAuthorIds = followController.followingAuthors,
@@ -1297,7 +1296,8 @@ fun EditorialReaderApp(
             // Explore: categories, authors, annual issues, popular
             composable(
                 enterTransition = navEnter,
-                exitTropEnter,
+                exitTransition = navExit,
+                popEnterTransition = navPopEnter,
                 popExitTransition = navPopExit,
                 route = ReaderRoute.ExplorePattern,
                 arguments = listOf(

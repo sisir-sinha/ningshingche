@@ -221,7 +221,7 @@ fun NumberGameScreen(
                         .testTag("numbers_board")
                         .pointerInput(grid, nextNumber, solved) {
                             detectTapGestures { offset ->
-                                val cell = this.size.minDimension / NUMBERS_SIDE.toFloat()
+                                val cell = minOf(this.size.width, this.size.height).toFloat() / NUMBERS_SIDE.toFloat()
                                 val col = (offset.x / cell).toInt().coerceIn(0, NUMBERS_SIDE - 1)
                                 val row = (offset.y / cell).toInt().coerceIn(0, NUMBERS_SIDE - 1)
                                 tapCell(row * NUMBERS_SIDE + col)

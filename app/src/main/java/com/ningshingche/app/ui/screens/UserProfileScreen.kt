@@ -280,9 +280,10 @@ fun UserProfileScreen(
                 }
             }
             Text(t("প্রোফাইল ছবি"), fontFamily = Kalpurush, fontSize = textSize(12), lineHeight = leading(12), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (followerCount != null) {
+            val followers = followerCount
+            if (followers != null) {
                 Text(
-                    text = tNow("{1} অনুসারী", toBengaliNumeral(followerCount)),
+                    text = tNow("{1} অনুসারী", toBengaliNumeral(followers)),
                     fontFamily = Kalpurush,
                     fontSize = textSize(13),
                     lineHeight = leading(13),

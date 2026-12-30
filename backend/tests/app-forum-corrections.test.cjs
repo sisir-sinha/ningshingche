@@ -461,7 +461,7 @@ test('one tap on a reaction counts it', async (t) => {
     assert.ok(!/reactionTarget/.test(FORUM_SCREENS), 'and the state that held the target');
     assert.ok(!/import androidx\.compose\.ui\.window\.Dialog/.test(FORUM_SCREENS),
       'and the dialog import');
-    assert.match(FORUM_SCREENS, /val reactTo: \(ForumReply, String\) -> Unit = \{ reply, kind ->[\s\S]*?scope\.launch \{/,
+    assert.match(FORUM_SCREENS, /fun reactTo\(reply: ForumReply, kind: String\) \{[\s\S]*?scope\.launch \{/,
       'the handler goes straight to the call, behind the guest gate');
     assert.match(FORUM_SCREENS, /if \(!isSignedIn\) \{\s*GatePrompts\.guest\(\)/,
       'and a guest is asked to sign in instead of being refused by the database');

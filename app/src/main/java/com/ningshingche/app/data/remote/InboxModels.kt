@@ -18,7 +18,7 @@ data class UserNotificationRecord(
     /** The discussion or article the notice points at (060+); related_id carries it on older rows. */
     val targetId: String = "",
     /** The answer, reply or comment itself (060+); related_id's second part on older rows. */
-    val subjectId: String = ""
+    val subjectId: String = "",
     /** Which forum reaction this was (067): like / agree / dislike. */
     val reactionKind: String = ""
 ) {

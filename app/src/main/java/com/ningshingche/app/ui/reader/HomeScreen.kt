@@ -193,7 +193,7 @@ fun HomeScreen(
 
     // Follower totals for the writers rail (063): one batch read paints a
     // counter on every card, and a tap on a card's follow icon moves its own
-    // counter at once (the wrapper lives with the rail in HomeContent).
+    // counter at once. The wrapper lives here, where the counts state is.
     var authorFollowerCounts by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     LaunchedEffect(state) {
         val ready = state as? HomeUiState.Ready ?: return@LaunchedEffect
@@ -201,6 +201,15 @@ fun HomeScreen(
         if (ids.isNotEmpty()) {
             authorFollowerCounts =
                 runCatching { loadAuthorFollowerCounts(ids) }.getOrDefault(emptyMap())
+        }
+    }
+    val toggleAuthorFollowNow: ((String) -> Unit)? = onToggleAuthorFollow?.let { toggle ->
+        { id ->
+            val wasFollowing = id in followingAuthorIds
+            toggle(id)
+            val base = authorFollowerCounts[id] ?: 0
+            authorFollowerCounts = authorFollowerCounts +
+                (id to (base + if (wasFollowing) -1 else 1).coerceAtLeast(0))
         }
     }
 
@@ -441,6 +450,12 @@ fun HomeScreen(
                     onSeeAllSpecial = onSeeAllSpecial,
                     onSeeAllVideos = onSeeAllVideos,
                     onSeeAllMusic = onSeeAllMusic,
+                    followingAuthorIds = followingAuthorIds,
+                    onToggleAuthorFollow = toggleAuthorFollowNow,
+                    authorFollowerCounts = authorFollowerCounts,
+                    followingUserIds = followingUserIds,
+                    onToggleUserFollow = onToggleUserFollow,
+                    currentUserId = currentUserId,
                     onNavigate = onNavigate,
                     onOpenLink = onOpenLink,
                     tutorialTargets = homeTutorialTargets
@@ -560,6 +575,12 @@ private fun HomeContent(
     onSeeAllSpecial: (() -> Unit)? = null,
     onSeeAllVideos: () -> Unit,
     onSeeAllMusic: () -> Unit,
+    followingAuthorIds: Set<String> = emptySet(),
+    onToggleAuthorFollow: ((String) -> Unit)? = null,
+    authorFollowerCounts: Map<String, Int> = emptyMap(),
+    followingUserIds: Set<String> = emptySet(),
+    onToggleUserFollow: ((String) -> Unit)? = null,
+    currentUserId: String? = null,
     onNavigate: (String) -> Unit = {},
     onOpenLink: (String) -> Unit = {},
     tutorialTargets: MutableMap<String, Rect>
@@ -568,18 +589,6 @@ private fun HomeContent(
     val musicController = LocalMusicController.current
     LaunchedEffect(feed.music) {
         if (feed.music.isNotEmpty()) musicController.prefetchCatalog(feed.music)
-    }
-    // The rail's counter answers the tap at once: following adds one,
-    // unfollowing takes one away, never below zero — the database echo,
-    // and FollowController's rollback if the write is refused, follow behind.
-    val toggleAuthorFollowNow: ((String) -> Unit)? = onToggleAuthorFollow?.let { toggle ->
-        { id ->
-            val wasFollowing = id in followingAuthorIds
-            toggle(id)
-            val base = authorFollowerCounts[id] ?: 0
-            authorFollowerCounts = authorFollowerCounts +
-                (id to (base + if (wasFollowing) -1 else 1).coerceAtLeast(0))
-        }
     }
     // Index (not the item) so the viewer can page through the whole gallery.
     var selectedGalleryIndex by remember { mutableStateOf<Int?>(null) }
@@ -856,7 +865,7 @@ private fun HomeContent(
                     onAuthorClick = onAuthorClick,
                     onSeeAll = onSeeAllAuthors,
                     followingAuthorIds = followingAuthorIds,
-                    onToggleAuthorFollow = toggleAuthorFollowNow,
+                    onToggleAuthorFollow = onToggleAuthorFollow,
                     followerCounts = authorFollowerCounts
                 )
             }
