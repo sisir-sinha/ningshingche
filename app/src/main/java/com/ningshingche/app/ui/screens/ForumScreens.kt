@@ -3316,7 +3316,7 @@ private fun ForumCoverPicker(
                 )
             }
             else -> Text(
-                text = error ?: t("ছবি ImgBB-তে আপলোড হবে; না দিলেও আলোচনা খোলা যাবে।"),
+                text = error ?: t("ছবি আপলোড হবে; না দিলেও আলোচনা খোলা যাবে।"),
                 fontFamily = Kalpurush,
                 fontSize = textSize(11),
                 lineHeight = leading(11),

@@ -55,7 +55,7 @@ object BookPdfUploader {
                         val n = stream.read(bytes)
                         if (n < 0) break
                         total += n
-                        if (total >= BookPdfPolicy.IMGBB_THRESHOLD) throw IOException("PDF grew beyond ImgBB threshold")
+                        if (total >= BookPdfPolicy.IMGBB_THRESHOLD) throw IOException("PDF grew beyond the photo size limit")
                         sink.write(bytes, 0, n)
                     }
                 }

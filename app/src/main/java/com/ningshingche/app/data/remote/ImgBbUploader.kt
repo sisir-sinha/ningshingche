@@ -111,7 +111,7 @@ object ImgBbUploader {
         try {
             val apiKey = SupabaseConfig.imgbbApiKey
             if (apiKey.isBlank() || apiKey.startsWith("MY_")) {
-                return@withContext Result.failure(IllegalStateException("ImgBB API Key পাওয়া যায়নি। সেটিংস বা এনভায়রনমেন্ট কনফিগারেশন চেক করুন।"))
+                return@withContext Result.failure(IllegalStateException("ছবি আপলোড করা যাচ্ছে না। অ্যাপ সেটিংস চেক করুন।"))
             }
 
             val base64Image = Base64.encodeToString(bytes, Base64.NO_WRAP)
@@ -145,15 +145,15 @@ object ImgBbUploader {
                     JSONObject(responseBody).optJSONObject("error")?.optInt("code", 0)
                 }.getOrNull() == 103
                 val friendly = if (blocked) {
-                    "এই কী-টি ইমেজবিবি ব্লক করেছে (অ্যাকাউন্ট নিষিদ্ধ)। api.imgbb.com থেকে নতুন কী নিয়ে .env-এ দিন।"
+                    "ছবি আপলোড পরিষেবা সাময়িকভাবে ব্লক আছে। পরে আবার চেষ্টা করুন।"
                 } else errorMsg
-                return@withContext Result.failure(Exception("ImgBB আপলোড ব্যর্থ হয়েছে: $friendly"))
+                return@withContext Result.failure(Exception("ছবি আপলোড ব্যর্থ হয়েছে: $friendly"))
             }
 
             val json = JSONObject(responseBody)
             if (!json.optBoolean("success", false)) {
                 val err = json.optJSONObject("error")?.optString("message") ?: "অজানা ত্রুটি"
-                return@withContext Result.failure(Exception("ImgBB ত্রুটি: $err"))
+                return@withContext Result.failure(Exception("ছবি আপলোডে ত্রুটি: $err"))
             }
 
             val data = json.getJSONObject("data")

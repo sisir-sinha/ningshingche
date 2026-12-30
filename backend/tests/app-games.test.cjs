@@ -37,6 +37,9 @@ const WORD_UI = read('ui/screens/WordGameScreen.kt');
 const MEMORY_UI = read('ui/screens/MemoryGameScreen.kt');
 const NUMBERS_UI = read('ui/screens/NumberGameScreen.kt');
 const QUIZ_UI = read('ui/screens/QuizGameScreen.kt');
+const UPLOADER = read('data/remote/ImgBbUploader.kt');
+const FORUM_SCREENS = read('ui/screens/ForumScreens.kt');
+const PROFILE_UI = read('ui/screens/UserProfileScreen.kt');
 const INVENTORY = fs.readFileSync(path.join(__dirname, '..', '..', 'i18n', 'strings_inventory.csv'), 'utf8');
 const HOST = read('ui/reader/ReaderNavHost.kt');
 const DRAWER = read('ui/components/PortalDrawer.kt');
@@ -450,4 +453,14 @@ test('the chess board spans the full width and takes the spare height', () => {
   assert.match(CHESS_UI, /\.weight\(1f\)/, 'the board area takes the height the chrome leaves behind');
   assert.match(CHESS_UI, /minOf\(maxWidth, maxHeight\)/, 'the square board fits the smaller side whole');
   assert.doesNotMatch(CHESS_UI, /padding\(horizontal = 16\.dp, vertical = 12\.dp\)/, 'no screen-edge inset keeps the board from the edges');
+});
+
+test('no user-visible text names the image host', () => {
+  // The host's name (and any talk of API keys) must never reach the
+  // screen: upload errors, the forum cover hint and the profile photo
+  // label all speak plainly about "the photo" instead.
+  assert.doesNotMatch(UPLOADER, /ImgBB আপলোড|ImgBB ত্রুটি|ImgBB API Key|ইমেজবিবি/, 'uploader errors stay brand-free');
+  assert.doesNotMatch(FORUM_SCREENS, /ছবি ImgBB/, 'the forum cover hint stays brand-free');
+  assert.doesNotMatch(PROFILE_UI, /প্রোফাইল ছবি \(ImgBB\)/, 'the profile photo label stays brand-free');
+  assert.match(UPLOADER, /ছবি আপলোড ব্যর্থ হয়েছে/, 'upload failures still explain themselves');
 });

@@ -279,7 +279,7 @@ fun UserProfileScreen(
                     }
                 }
             }
-            Text(t("প্রোফাইল ছবি (ImgBB)"), fontFamily = Kalpurush, fontSize = textSize(12), lineHeight = leading(12), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(t("প্রোফাইল ছবি"), fontFamily = Kalpurush, fontSize = textSize(12), lineHeight = leading(12), color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (followerCount != null) {
                 Text(
                     text = tNow("{1} অনুসারী", toBengaliNumeral(followerCount)),

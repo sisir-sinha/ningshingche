@@ -11,9 +11,6 @@ Google দিয়ে প্রবেশ করা যায়নি। অন
 Google সাইন-ইন খোলার জন্য অ্যাপ স্ক্রিন প্রয়োজন। আবার চেষ্টা করুন।,Google sign-in needs the app to be on screen. Try again.
 Google সাইন-ইন সময় শেষ হয়েছে। আবার চেষ্টা করুন।,The Google sign-in timed out. Try again.
 HTML লেখা,Write HTML
-ImgBB API Key পাওয়া যায়নি। সেটিংস বা এনভায়রনমেন্ট কনফিগারেশন চেক করুন।,ImgBB API key not found. Check the settings or the environment configuration.
-ImgBB আপলোড ব্যর্থ হয়েছে: {1},ImgBB upload failed: {1}
-ImgBB ত্রুটি: {1},ImgBB error: {1}
 PDF আর্কাইভ,PDF archive
 PDF প্রকাশনা শেয়ার করুন,Share the PDF publication
 PDF ফাইল নির্বাচন করুন,Choose a PDF file
@@ -272,7 +269,6 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 এই ইমেইল ঠিকানাটি সঠিক মনে হচ্ছে না। আসল ইমেইল ঠিকানা দিন।,This email address does not look genuine. Please use a real email address.
 এই ইমেইলে আগেই অ্যাকাউন্ট আছে। সাইন ইন করুন।,An account already exists for this email. Sign in.
 এই উত্তরটি রিপোর্ট করুন,Report this answer
-এই কী-টি ইমেজবিবি ব্লক করেছে (অ্যাকাউন্ট নিষিদ্ধ)। api.imgbb.com থেকে নতুন কী নিয়ে .env-এ দিন।,This key has been blocked by ImgBB (the account is banned). Get a new key at api.imgbb.com and put it in .env.
 এই গানের অডিও ফাইল নেই।,This song has no audio file.
 এই গানের ভিডিও থাকলে এই বাটনে ভিডিও চালু হবে; আবার চাপলে অডিওতে ফিরবেন।,"If this song has a video, this button plays it; press again to return to audio."
 এই গানের লিরিক এখনো যোগ করা হয়নি।,The lyrics of this song have not been added yet.
@@ -453,11 +449,15 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 চেক!,Check!
 চোখে-আরাম,Eye comfort
 ছবি,Photos
-ছবি ImgBB-তে আপলোড হবে; না দিলেও আলোচনা খোলা যাবে।,The photo uploads to ImgBB; you can still open the discussion without one.
 ছবি আপডেট,Update the photo
+ছবি আপলোড করা যাচ্ছে না। অ্যাপ সেটিংস চেক করুন।,The photo could not be uploaded. Check the app settings.
+ছবি আপলোড পরিষেবা সাময়িকভাবে ব্লক আছে। পরে আবার চেষ্টা করুন।,The photo upload service is temporarily blocked. Please try again later.
+ছবি আপলোড ব্যর্থ হয়েছে: {1},Photo upload failed: {1}
 ছবি আপলোড যায়নি।,The photo could not be uploaded.
 ছবি আপলোড হচ্ছে…,Uploading the photo…
+ছবি আপলোড হবে; না দিলেও আলোচনা খোলা যাবে।,The photo will be uploaded; you can still open the discussion without one.
 ছবি আপলোড হয়নি।,The photo was not uploaded.
+ছবি আপলোডে ত্রুটি: {1},Photo upload error: {1}
 ছবি ঘর,Photo gallery
 ছবি বদলাতে চাপুন,Tap to change the photo
 ছবি বদলান,Change the photo
@@ -744,7 +744,6 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 প্রোফাইল,Profile
 প্রোফাইল অসম্পূর্ণ। নতুন প্রবন্ধ বা গান জমা দিতে আগে প্রোফাইল পূরণ করুন।,The profile is incomplete. Fill it in before submitting a new article or song.
 প্রোফাইল ছবি,Profile photo
-প্রোফাইল ছবি (ImgBB),Profile photo (ImgBB)
 প্রোফাইল ছবি (ঐচ্ছিক),Profile photo (optional)
 প্রোফাইল ছবি আপডেট হয়েছে।,The profile photo was updated.
 প্রোফাইল ছবি আপলোড করুন।,Upload a profile photo.

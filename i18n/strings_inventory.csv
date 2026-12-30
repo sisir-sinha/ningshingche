@@ -64,6 +64,7 @@ bengali,bishnupriya,kind,uses,slots,screens
 পর্যালোচনা,,ui,4,0,"EditorialComponents.kt, NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
 পৌরাণিক কাহিনী,,ui,4,0,"NinghsingCheContentData.kt, NingshingCheWebsiteClient.kt"
 প্রকাশিত,,ui,4,0,"UserDashboardCharts.kt, UserDashboardScreen.kt"
+প্রোফাইল ছবি,,ui,4,0,"RegisterForm.kt, UserDashboardScreen.kt, UserProfileScreen.kt"
 বার্ষিক সংখ্যা,,ui,4,0,"NinghsingCheContentData.kt, PortalDrawer.kt, ReaderNavHost.kt, Screen.kt"
 ভাষা আন্দোলন,,content,4,0,NinghsingCheContentData.kt
 শিরোনাম,,ui,4,0,"ForumScreens.kt, NewArticleScreen.kt, NewBookScreen.kt, NewMusicScreen.kt"
@@ -106,7 +107,6 @@ Google সাইন-ইন সময় শেষ হয়েছে। আব�
 পরের গান,,ui,3,0,MusicPlayer.kt
 পিডিএফ খোলা যায়নি।,,ui,3,0,"MainViewModels.kt, PdfViewerScreen.kt"
 পৌ,,ui,3,0,"EditorialComponents.kt, NingshingCheWebsiteClient.kt"
-প্রোফাইল ছবি,,ui,3,0,"RegisterForm.kt, UserDashboardScreen.kt, UserProfileScreen.kt"
 প্রোফাইলে যান,,ui,3,0,"NewArticleScreen.kt, NewBookScreen.kt, NewMusicScreen.kt"
 ফিচার্ড,,ui,3,0,"ExploreScreen.kt, HomeScreen.kt, PortalDrawer.kt"
 বার্তা,,ui,3,0,UserDashboardScreen.kt
@@ -305,9 +305,6 @@ Google ও Supabase-এ Web Client ID মিলছে না। Dashboard → Au
 Google কনসোলে এই অ্যাপের প্যাকেজ নাম (com.ningshingche.app) ও সাইনিং SHA-1 মিলছে না। Debug ও Release দুই SHA-1 Android OAuth ক্লায়েন্টে যোগ করুন।,,ui,1,0,GoogleAuthMapper.kt
 Google দিয়ে চালিয়ে যান,,ui,1,0,GoogleSignInButton.kt
 HTML লেখা,,ui,1,0,HtmlContentEditor.kt
-ImgBB API Key পাওয়া যায়নি। সেটিংস বা এনভায়রনমেন্ট কনফিগারেশন চেক করুন।,,ui,1,0,ImgBbUploader.kt
-ImgBB আপলোড ব্যর্থ হয়েছে: {1},,ui,1,1,ImgBbUploader.kt
-ImgBB ত্রুটি: {1},,ui,1,1,ImgBbUploader.kt
 PDF আর্কাইভ,,ui,1,0,PortalDrawer.kt
 PDF প্রকাশনা শেয়ার করুন,,ui,1,0,PdfHelper.kt
 PDF ফাইল নির্বাচন করুন,,ui,1,0,NewBookScreen.kt
@@ -540,7 +537,6 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 এই ইমেইল ঠিকানাটি সঠিক মনে হচ্ছে না। আসল ইমেইল ঠিকানা দিন।,,ui,1,0,RegisterForm.kt
 এই ইমেইলে আগেই অ্যাকাউন্ট আছে। সাইন ইন করুন।,,ui,1,0,EmailAuth.kt
 এই উত্তরটি রিপোর্ট করুন,,ui,1,0,ForumScreens.kt
-এই কী-টি ইমেজবিবি ব্লক করেছে (অ্যাকাউন্ট নিষিদ্ধ)। api.imgbb.com থেকে নতুন কী নিয়ে .env-এ দিন।,,ui,1,0,ImgBbUploader.kt
 এই গানের ভিডিও থাকলে এই বাটনে ভিডিও চালু হবে; আবার চাপলে অডিওতে ফিরবেন।,,ui,1,0,MusicPlayer.kt
 এই গানের লিরিক এখনো যোগ করা হয়নি।,,ui,1,0,MusicPlayer.kt
 "এই ট্যাবগুলো বদলালে নিচের অংশ বদলে যাবে: পয়েন্টে আপনার অবদানের পয়েন্ট, ফোরামে আপনার আলোচনার খবর, ভিউতে দৈনিক ভিউয়ের গ্রাফ ও পাঠক-অতিথির হিসাব, কার্যক্রমে আপনার জমার ইতিহাস, আর বিশ্লেষণে প্রতিটি প্রবন্ধের অবস্থা।",,ui,1,0,UserDashboardScreen.kt
@@ -713,9 +709,13 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 চৈত্র সংক্রান্তি ও বৈশাখের মিলনে উদযাপিত বিষ্ণুপ্রিয়া মণিপুরিদের ঐতিহ্যবাহী 'বিশু' উৎসবের পুণ্য আচার ও সামাজিক মিলনমেলা।,,content,1,0,NinghsingCheContentData.kt
 চোখে-আরাম,,ui,1,0,EditorialPalettes.kt
 ছন্দে লেখা মনের কথা,,content,1,0,WordLogic.kt
-ছবি ImgBB-তে আপলোড হবে; না দিলেও আলোচনা খোলা যাবে।,,ui,1,0,ForumScreens.kt
 ছবি আপডেট,,ui,1,0,UserProfileScreen.kt
+ছবি আপলোড করা যাচ্ছে না। অ্যাপ সেটিংস চেক করুন।,,ui,1,0,ImgBbUploader.kt
+ছবি আপলোড পরিষেবা সাময়িকভাবে ব্লক আছে। পরে আবার চেষ্টা করুন।,,ui,1,0,ImgBbUploader.kt
+ছবি আপলোড ব্যর্থ হয়েছে: {1},,ui,1,1,ImgBbUploader.kt
 ছবি আপলোড হচ্ছে…,,ui,1,0,HtmlContentEditor.kt
+ছবি আপলোড হবে; না দিলেও আলোচনা খোলা যাবে।,,ui,1,0,ForumScreens.kt
+ছবি আপলোডে ত্রুটি: {1},,ui,1,1,ImgBbUploader.kt
 ছবি বদলাতে চাপুন,,ui,1,0,RegisterForm.kt
 ছবি বদলান,,ui,1,0,ForumScreens.kt
 ছবি বা পিডিএফ,,ui,1,0,UserDashboardScreen.kt
@@ -992,7 +992,6 @@ ningshingche.com ওয়েবসাইটে যান,,ui,1,0,SettingsScreen
 প্রিভিউ,,ui,1,0,NewMusicScreen.kt
 প্রেম,,ui,1,0,MusicGenres.kt
 প্রোফাইল অসম্পূর্ণ। নতুন প্রবন্ধ বা গান জমা দিতে আগে প্রোফাইল পূরণ করুন।,,ui,1,0,UserDashboardScreen.kt
-প্রোফাইল ছবি (ImgBB),,ui,1,0,UserProfileScreen.kt
 প্রোফাইল ছবি (ঐচ্ছিক),,ui,1,0,RegisterForm.kt
 প্রোফাইল ছবি আপডেট হয়েছে।,,ui,1,0,ReaderWorkspaceViewModel.kt
 প্রোফাইল ছবি আপলোড করুন।,,ui,1,0,ReaderWorkspaceViewModel.kt
