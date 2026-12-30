@@ -46,6 +46,10 @@ data class UserNotificationRecord(
     val isFollowedArticle: Boolean
         get() = kind == KIND_FOLLOWED_ARTICLE
 
+    /** A reader just started following this one (077): the notice opens the follower's page. */
+    val isNewFollower: Boolean
+        get() = kind == KIND_NEW_FOLLOWER
+
     /** This reader's own discussion was approved and published (072). */
     val isForumPublished: Boolean
         get() = kind == KIND_FORUM_PUBLISHED
@@ -63,7 +67,7 @@ data class UserNotificationRecord(
 
     /** Kinds that raise a live toast (and a tray notice) the moment they land. */
     val isLiveKind: Boolean
-        get() = isForumLive || isArticleLive || isFollowedArticle || isAdminMessage ||
+        get() = isForumLive || isArticleLive || isFollowedArticle || isNewFollower || isAdminMessage ||
             isForumPublished || isMusicPublished || isReengageMusic || isReengageForum ||
             kind == "staff_notice"
 
@@ -116,6 +120,9 @@ data class UserNotificationRecord(
 
         /** Someone this reader follows published a new article (063). */
         const val KIND_FOLLOWED_ARTICLE = "followed_article"
+
+        /** A reader started following this one (077); target is the follower. */
+        const val KIND_NEW_FOLLOWER = "new_follower"
 
         /** This reader's own work went public (072): approval of a discussion,
          *  a song, or a submitted article. `related_id` is the published id. */

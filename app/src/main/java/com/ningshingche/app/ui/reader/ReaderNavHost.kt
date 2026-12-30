@@ -372,6 +372,10 @@ fun EditorialReaderApp(
                 navController.navigate(ReaderRoute.article(record.liveTargetId, "comment:${record.liveSubjectId}"))
             record.isFollowedArticle ->
                 navController.navigate(ReaderRoute.article(record.liveTargetId))
+            // A new follower (077): the notice points at the follower, so
+            // it opens their public page.
+            record.isNewFollower ->
+                navController.navigate(ReaderRoute.publicProfile(record.liveTargetId))
             // The reader's own song went public, or the music nudge (072):
             // both land on the music page, where the song now plays.
             record.isMusicPublished || record.isReengageMusic ->
@@ -1110,6 +1114,7 @@ fun EditorialReaderApp(
                         navController.navigate(ReaderRoute.article(id, "comment:$commentId"))
                     },
                     onOpenArticleById = { id -> navController.navigate(ReaderRoute.article(id)) },
+                    onOpenUserProfile = { id -> navController.navigate(ReaderRoute.publicProfile(id)) },
                     onOpenForum = { navController.navigate(ReaderRoute.Forum) },
                     // First-time guide, shown only here on the dashboard itself.
                     dashboardTutorialComplete = readerPreferences.dashboardTutorialComplete,
@@ -1195,6 +1200,7 @@ fun EditorialReaderApp(
                         navController.navigate(ReaderRoute.article(id, "comment:$commentId"))
                     },
                     onOpenArticleById = { id -> navController.navigate(ReaderRoute.article(id)) },
+                    onOpenUserProfile = { id -> navController.navigate(ReaderRoute.publicProfile(id)) },
                     onOpenForum = { navController.navigate(ReaderRoute.Forum) },
                     // First-time guide, shown only here on the dashboard itself.
                     dashboardTutorialComplete = readerPreferences.dashboardTutorialComplete,

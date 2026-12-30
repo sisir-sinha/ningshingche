@@ -1035,6 +1035,31 @@ class SupabaseClient(
         }
 
     /**
+     * Who follows the signed-in reader (077): the `my_followers` RPC joins
+     * the follows to profiles, which a reader cannot read directly — the
+     * database answers with only the caller's own followers. Fail-open
+     * empty like its siblings.
+     */
+    suspend fun getMyFollowers(): Result<List<FollowerRecord>> = withContext(Dispatchers.IO) {
+        val jwt = sessionUserJwt() ?: return@withContext Result.success(emptyList())
+        try {
+            val request = createUserAuthedRequestBuilder(
+                "${SupabaseConfig.restBaseUrl}/rpc/my_followers", jwt
+            ).post("{}".toRequestBody(jsonMediaType)).build()
+            httpClient.newCall(request).execute().use { response ->
+                val body = response.body?.string().orEmpty()
+                if (!response.isSuccessful) return@withContext Result.success(emptyList())
+                val rows = JSONArray(body.ifBlank { "[]" })
+                Result.success(
+                    (0 until rows.length()).mapNotNull { FollowerRecord.fromJson(rows.getJSONObject(it)) }
+                )
+            }
+        } catch (e: Exception) {
+            Result.success(emptyList())
+        }
+    }
+
+    /**
      * The signed-in reader's saved articles (073): the account's own rows,
      * newest save first. Fail-open empty like [getMyFollows].
      */

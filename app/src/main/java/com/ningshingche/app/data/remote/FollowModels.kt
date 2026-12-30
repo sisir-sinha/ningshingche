@@ -26,3 +26,32 @@ data class UserFollowRecord(
         }
     }
 }
+
+/**
+ * One follower of the signed-in reader, as the `my_followers` RPC (077)
+ * hands it to the dashboard's follower list: who they are and when the
+ * follow began. The name falls back to blank when a profile carries
+ * neither a composed name nor the legacy one; the UI shows a generic
+ * reader word then.
+ */
+data class FollowerRecord(
+    val followerId: String,
+    val fullName: String = "",
+    val avatarUrl: String = "",
+    val designation: String = "",
+    val followedAt: String = ""
+) {
+    companion object {
+        fun fromJson(json: JSONObject): FollowerRecord? {
+            val id = json.optString("follower_id")
+            if (id.isBlank()) return null
+            return FollowerRecord(
+                followerId = id,
+                fullName = json.optString("full_name"),
+                avatarUrl = json.optString("avatar_url"),
+                designation = json.optString("designation"),
+                followedAt = json.optString("followed_at")
+            )
+        }
+    }
+}

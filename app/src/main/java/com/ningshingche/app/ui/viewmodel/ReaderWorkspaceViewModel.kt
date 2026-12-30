@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.ningshingche.app.NinghsingCheApp
 import com.ningshingche.app.data.auth.GoogleAuthRepository
 import com.ningshingche.app.data.remote.AdminMessageRecord
+import com.ningshingche.app.data.remote.FollowerRecord
 import com.ningshingche.app.data.remote.CommentRecord
 import com.ningshingche.app.data.remote.ImgBbUploader
 import com.ningshingche.app.data.remote.InboxSync
@@ -137,6 +138,10 @@ class ReaderWorkspaceViewModel(
     /** Followers of a user/author target (063), or null when it cannot be read. */
     suspend fun followerCount(targetType: String, targetId: String): Int? =
         supabaseClient.getFollowerCount(targetType, targetId).getOrNull()
+
+    /** The signed-in reader's own followers (077), for the dashboard list. */
+    suspend fun myFollowersList(): List<FollowerRecord> =
+        supabaseClient.getMyFollowers().getOrDefault(emptyList())
 
     private val _articles = MutableStateFlow<List<SubmittedBlogRecord>>(emptyList())
     val articles: StateFlow<List<SubmittedBlogRecord>> = _articles.asStateFlow()

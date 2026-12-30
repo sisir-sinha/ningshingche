@@ -133,6 +133,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
+import com.ningshingche.app.data.remote.FollowerRecord
 import com.ningshingche.app.data.remote.SupabaseClient
 import com.ningshingche.app.data.remote.AdminMessageRecord
 import com.ningshingche.app.data.remote.CommentRecord
@@ -162,6 +163,7 @@ import com.ningshingche.app.ui.components.spotlightAnchor
 import com.ningshingche.app.ui.reader.RichHtmlArticleBody
 import com.ningshingche.app.ui.theme.textSize
 import com.ningshingche.app.ui.theme.leading
+import androidx.compose.material3.CircularProgressIndicator
 import com.ningshingche.app.ui.theme.Kalpurush
 import com.ningshingche.app.ui.viewmodel.ReaderMetrics
 import com.ningshingche.app.ui.viewmodel.ReaderWorkspaceViewModel
@@ -202,6 +204,8 @@ fun UserDashboardScreen(
     onOpenArticleComment: (String, String) -> Unit = { _, _ -> },
     /** A followed-article notice opens the article itself (063). */
     onOpenArticleById: (String) -> Unit = {},
+    /** A new-follower notice (077), or a row of the follower list, opens that reader's page. */
+    onOpenUserProfile: (String) -> Unit = {},
     onOpenForum: () -> Unit = {},
     initialTab: Int = 0,
     focusMessageId: String = "",
@@ -213,6 +217,25 @@ fun UserDashboardScreen(
 ) {
     val user by viewModel.currentUser.collectAsStateWithLifecycle()
     var followerCount by remember(user?.id) { mutableStateOf<Int?>(null) }
+    // The follower list behind the "{n} অনুসারী" text (077): null until the
+    // modal first opens, then the RPC's answer (fail-open empty).
+    var showFollowers by remember(user?.id) { mutableStateOf(false) }
+    var followersList by remember(user?.id) { mutableStateOf<List<FollowerRecord>?>(null) }
+    LaunchedEffect(showFollowers) {
+        if (showFollowers && followersList == null) {
+            followersList = viewModel.myFollowersList()
+        }
+    }
+    if (showFollowers) {
+        FollowerListDialog(
+            followers = followersList,
+            onDismiss = { showFollowers = false },
+            onOpenFollower = { id ->
+                showFollowers = false
+                onOpenUserProfile(id)
+            }
+        )
+    }
     LaunchedEffect(user?.id) {
         followerCount = user?.id?.let { viewModel.followerCount("user", it) }
     }
@@ -317,6 +340,9 @@ fun UserDashboardScreen(
             onOpenArticleComment(notice.liveTargetId, notice.liveSubjectId)
         } else if (notice.isFollowedArticle && notice.liveTargetId.isNotBlank()) {
             onOpenArticleById(notice.liveTargetId)
+        } else if (notice.isNewFollower && notice.liveTargetId.isNotBlank()) {
+            // A new follower (077): the notice points at the follower.
+            onOpenUserProfile(notice.liveTargetId)
         } else {
         val targetTab = when {
             notice.isAdminMessage || notice.kind == "staff_notice" -> TAB_MESSAGES
@@ -505,6 +531,7 @@ fun UserDashboardScreen(
                     TAB_HOME -> HomePane(
                         user = user,
                         followerCount = followerCount,
+                        onFollowersClick = { showFollowers = true },
                         metrics = metrics,
                         loading = loading,
                         contributorScore = contributorScore,
@@ -893,6 +920,7 @@ private fun ArticleAnalyticsList(
 private fun HomePane(
     user: UserProfile?,
     followerCount: Int? = null,
+    onFollowersClick: () -> Unit,
     metrics: ReaderMetrics,
     loading: Boolean,
     contributorScore: ContributorScore?,
@@ -921,7 +949,12 @@ private fun HomePane(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Box(Modifier.spotlightAnchor("profile", guideTargets, guideActive)) {
-            UserInfoCard(user = user, onEditProfile = onEditProfile, followerCount = followerCount)
+            UserInfoCard(
+                user = user,
+                onEditProfile = onEditProfile,
+                followerCount = followerCount,
+                onFollowersClick = onFollowersClick
+            )
         }
         if (user?.isProfileComplete != true) {
             Surface(
@@ -1789,11 +1822,138 @@ private fun ChatBubble(item: AdminMessageRecord, onOpenImage: (String) -> Unit) 
     }
 }
 
+/**
+ * Everyone who follows the signed-in reader (077), opened from the
+ * "{n} অনুসারী" text on the dashboard header. `followers` is null while
+ * the first read is in flight; a row opens that reader's public page.
+ */
+@Composable
+private fun FollowerListDialog(
+    followers: List<FollowerRecord>?,
+    onDismiss: () -> Unit,
+    onOpenFollower: (String) -> Unit
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            tonalElevation = 4.dp,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(max = 520.dp)
+                .testTag("follower_list_modal")
+        ) {
+            Column(modifier = Modifier.padding(20.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = if (followers == null) {
+                            t("অনুসারীগণ")
+                        } else {
+                            tNow("{1} অনুসারী", toBengaliNumeral(followers.size))
+                        },
+                        fontFamily = Kalpurush,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = textSize(18),
+                        lineHeight = leading(18)
+                    )
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Default.Close, contentDescription = t("বন্ধ করুন"))
+                    }
+                }
+                when {
+                    followers == null -> {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 32.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator()
+                        }
+                    }
+                    followers.isEmpty() -> {
+                        Text(
+                            text = t("এখনো কোনো অনুসারী নেই"),
+                            fontFamily = Kalpurush,
+                            fontSize = textSize(14),
+                            lineHeight = leading(14),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 24.dp)
+                        )
+                    }
+                    else -> {
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(max = 420.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            items(followers, key = { it.followerId }) { follower ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .clickable { onOpenFollower(follower.followerId) }
+                                        .padding(8.dp)
+                                        .testTag("follower_row"),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Surface(shape = CircleShape, modifier = Modifier.size(44.dp)) {
+                                        if (follower.avatarUrl.isNotBlank()) {
+                                            AsyncImage(
+                                                model = follower.avatarUrl,
+                                                contentDescription = null,
+                                                contentScale = ContentScale.Crop,
+                                                modifier = Modifier.fillMaxSize().clip(CircleShape)
+                                            )
+                                        } else {
+                                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                                Icon(Icons.Default.Person, contentDescription = null, modifier = Modifier.size(22.dp))
+                                            }
+                                        }
+                                    }
+                                    Column(Modifier.weight(1f)) {
+                                        Text(
+                                            text = follower.fullName.ifBlank { tNow("পাঠক") },
+                                            fontFamily = Kalpurush,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = textSize(15),
+                                            lineHeight = leading(15),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        if (follower.designation.isNotBlank()) {
+                                            Text(
+                                                text = follower.designation,
+                                                fontFamily = Kalpurush,
+                                                fontSize = textSize(12),
+                                                lineHeight = leading(12),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun UserInfoCard(
     user: UserProfile?,
     onEditProfile: () -> Unit,
-    followerCount: Int? = null
+    followerCount: Int? = null,
+    onFollowersClick: () -> Unit
 ) {
     val name = user?.composedFullName().orEmpty().ifBlank { tNow("পাঠক") }
     val designation = user?.designation.orEmpty().ifBlank { "—" }
@@ -1840,7 +2000,10 @@ private fun UserInfoCard(
                         fontSize = textSize(12),
                         lineHeight = leading(12),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.testTag("dashboard_followers")
+                        // Tapping the count opens the follower list (077).
+                        modifier = Modifier
+                            .testTag("dashboard_followers")
+                            .clickable { onFollowersClick() }
                     )
                 }
             }
@@ -2109,6 +2272,7 @@ private fun NotificationCard(
                         notice.isForumLive -> t("ফোরাম")
                         notice.isArticleLive -> t("মন্তব্য")
                         notice.isFollowedArticle -> t("প্রবন্ধ")
+                        notice.isNewFollower -> t("অনুসারী")
                         notice.isForumReply -> t("ফোরাম · উত্তর")
                         notice.isForumThread -> t("ফোরাম · আলোচনা")
                         notice.isComment -> t("মন্তব্য")

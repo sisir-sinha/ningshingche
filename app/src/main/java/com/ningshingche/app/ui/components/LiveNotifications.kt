@@ -122,7 +122,7 @@ class LiveNotificationCenter(
             knownIds.addAll(visible.map { it.id })
             if (arrivals.isNotEmpty()) {
                 val live = arrivals.filter {
-                    it.isForumLive || it.isArticleLive || it.isFollowedArticle
+                    it.isForumLive || it.isArticleLive || it.isFollowedArticle || it.isNewFollower
                 }
                 if (live.isNotEmpty()) {
                     // The tray sees every arrival at once, in front or away;

@@ -21,6 +21,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 {1} {2} {3}  নিংশিং চে,{1} {2} {3}  Ningshing Che
 {1} অক্ষর,{1} characters
 {1} অনুসারী,{1} followers
+{1} আপনাকে অনুসরণ করতে শুরু করেছেন,{1} started following you
 {1} আপনার আলোচনায় উত্তর দিয়েছেন,{1} replied in your discussion
 {1} আপনার উত্তরে {2} প্রতিক্রিয়া দিয়েছেন,{1} gave a {2} reaction to your answer
 {1} আপনার উত্তরে জবাব দিয়েছেন,{1} replied to your answer
@@ -59,6 +60,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 {1}টি মন্তব্যের খবর,{1} comment updates
 {1}টি মিল,{1} matches
 {1}টি লেখা সংরক্ষিত,{1} texts saved
+{n} অনুসারী,{n} followers
 © ২০২৬ {1} | সাইট উন্নয়ন,© 2026 {1} | site development
 «{1}» — এই শব্দে কোনো আলোচনা নেই।,«{1}» — no discussion with this word.
 · {1}টি গান,· {1} songs
@@ -86,6 +88,8 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 অনুসরণ করা হয়েছে,Following
 অনুসরণ করুন,Follow
 অনুসরণ বাতিল করা হয়েছে,Unfollowed
+অনুসারী,Follower
+অনুসারীগণ,Followers
 অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।,Too many attempts. Try again in a little while.
 অন্তত {1} অক্ষর,At least {1} characters
 "অন্তত দুই অক্ষর লিখুন। শিরোনাম, উপশিরোনাম, লেখক, ট্যাগ ও লেখার ভেতরে খোঁজা হয়।","Type at least two letters. Titles, subtitles, authors, tags and the writing itself are searched."
@@ -312,6 +316,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 এই মাসের পয়েন্ট,This month's points
 এই লেখককে ব্লক করুন,Block this author
 এক পাতায় একটি পৃষ্ঠা। বাঁদিকে/ডানদিকে সোয়াইপ করলে পাতা উল্টে।,One page at a time. Swipe left or right to turn the page.
+একজন নতুন পাঠক আপনাকে অনুসরণ করতে শুরু করেছেন,A new reader started following you
 একটি আলোচনা খুলুন,Open a discussion
 একটি আলোচনায় সর্বোচ্চ {1}টি ফাইল যুক্ত করা যাবে।,At most {1} files can be added to one discussion.
 একটি উত্তর সম্পাদনা করা হয়েছে,A reply was edited
@@ -323,6 +328,7 @@ ningshingche.com ওয়েবসাইটে যান,Go to the ningshingche
 এখন নয়,Not now
 এখন বাজছে,Playing now
 এখনো কেউ উত্তর দেয়নি। আপনিই প্রথম উত্তর দিন।,Nobody has answered yet. Be the first to answer.
+এখনো কোনো অনুসারী নেই,No followers yet
 এখনো কোনো আলোচনা হয়নি। প্রথম আলোচনাটি আপনিই শুরু করুন।,No discussion yet. Start the first one yourself.
 এখনো কোনো আলোচনায় উত্তর আসেনি।,No answer has come in any discussion yet.
 এখনো কোনো গান জমা দেননি।,No song has been submitted yet.

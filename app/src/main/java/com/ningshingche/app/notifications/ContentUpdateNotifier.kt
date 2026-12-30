@@ -143,10 +143,11 @@ class ContentUpdateNotifier(
      * it is read back — one seen-store for both, so neither repeats the other.
      */
     private fun liveNotices(records: List<UserNotificationRecord>): List<ContentNotice> =
-        records.filter { it.isForumLive || it.isArticleLive || it.isFollowedArticle }.map { item ->
+        records.filter { it.isForumLive || it.isArticleLive || it.isFollowedArticle || it.isNewFollower }.map { item ->
             ContentNotice(
                 kind = when {
                     item.isForumLive -> NotificationKind.DISCUSSION
+                    item.isNewFollower -> NotificationKind.MESSAGE
                     item.isFollowedArticle -> NotificationKind.ARTICLE
                     else -> NotificationKind.COMMENT
                 },
