@@ -9,7 +9,6 @@ const sql = read('backend/supabase/migrations/042_ugc_consent_reporting_audit.sq
 const dialog = read('app/src/main/java/com/ningshingche/app/ui/components/TermsConsentDialog.kt');
 const client = read('app/src/main/java/com/ningshingche/app/data/remote/SupabaseClient.kt');
 const host = read('app/src/main/java/com/ningshingche/app/ui/reader/ReaderNavHost.kt');
-const queue = read('backend/assets/js/reports.js');
 test('acceptance is bound to the version actually displayed', () => {
   const version = /const val TERMS_VERSION = "([^"]+)"/.exec(dialog)[1];
   assert.match(sql, new RegExp(`select '${version}'::text`));
@@ -32,7 +31,6 @@ test('moderation records are server-attributed and private', () => {
   assert.match(sql, /moderator uuid := public\.dashboard_current_user_id\(\)/);
   assert.match(sql, /new\.handled_by := moderator::text/);
   assert.match(sql, /Report details are immutable/);
-  assert.match(queue, /content_type === 'article'.*canAccess\('blogs'\)/);
 });
 test('terms route is a standalone page without a made-up response SLA', () => {
   const page = read('backend/terms-of-use/index.html');

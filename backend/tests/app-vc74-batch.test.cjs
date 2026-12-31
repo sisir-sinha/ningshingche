@@ -127,22 +127,3 @@ test('the app reads the live banks with the CSV contract and a cache', () => {
   assert.match(quizScreen, /getManipuriQuizQuestions\(\)/, 'and refreshes from Supabase');
   assert.match(quizScreen, /remember\(userId\)/, 'the dealt game is not redrawn by a refresh');
 });
-
-test('the dashboard edits both datasets under the games permission', () => {
-  const games = read('backend/assets/js/games.js');
-  assert.match(games, /gameWords/, 'the words dataset is wired');
-  assert.match(games, /gameQuiz/, 'the quiz dataset is wired');
-  assert.match(games, /is_active/, 'rows can be taken offline');
-
-  const config = read('backend/assets/js/config.js');
-  assert.match(config, /gameWords: 'word_tangle_words'/, 'the config maps the words key');
-  assert.match(config, /gameQuiz: 'manipuri_quiz_questions'/, 'the config maps the quiz key');
-  assert.match(config, /\{ id: 'games',/, 'the sidebar carries Game Datasets');
-
-  const index = read('backend/index.html');
-  assert.match(index, /assets\/js\/games\.js/, 'the page script is loaded');
-
-  const setup = read('backend/setup.html');
-  assert.match(setup, /'gameWords', 'word_tangle_words'/, 'the setup check lists the words table');
-  assert.match(setup, /'gameQuiz', 'manipuri_quiz_questions'/, 'and the quiz table');
-});

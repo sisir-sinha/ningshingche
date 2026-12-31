@@ -528,13 +528,6 @@ test('the picker’s own previews are built from the palette, not from literals'
 // The repaint stays repainted
 // ---------------------------------------------------------------------------
 
-test('the dashboard keeps its violet — the palettes are the app’s', () => {
-  // The scope of this task was the app. The CMS has its own stylesheet and its own accent.
-  const dashboard = fs.readFileSync(path.join(ROOT, 'backend', 'assets', 'js', 'dashboard.js'), 'utf8');
-  assert.match(dashboard, /--violet|#7C3AED|violet/i, 'the dashboard still paints itself');
-  assert.ok(!/appPalette|EditorialPalettes/.test(dashboard), 'the dashboard does not read the app’s palette');
-});
-
 test('no value from a previous palette survives anywhere in the app', () => {
   const retired = [
     '7A2E1E', 'F2E4DE', // the maroon masthead

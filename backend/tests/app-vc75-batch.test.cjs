@@ -106,28 +106,6 @@ test('the app posts announcement pushes and opens the popup on tap', () => {
   assert.match(models, /optBoolean\("auto_popup", true\)/, 'read from the row');
 });
 
-test('the dashboard can set and publish announcements', () => {
-  const page = read('backend/assets/js/announcements.js');
-  assert.match(page, /NC\.views\.announcements/, 'the view registers');
-  assert.match(page, /auto_popup/, 'the auto-popup switch is in the form');
-  assert.match(page, /push_on_publish/, 'the push switch is in the form');
-  assert.match(page, /mountImageUploader/, 'the image rides the media uploader');
-  assert.match(page, /NC\.crud\.save\('announcements'/, 'saves go through the crud layer');
-  assert.match(page, /Publish now/, 'publishing is one tap from the list');
-  assert.match(page, /name="html"/, 'the advanced HTML field exists');
-
-  const config = read('backend/assets/js/config.js');
-  assert.match(config, /announcements: 'app_announcements'/, 'the config maps the table key');
-  assert.match(config, /\{ id: 'announcements',/, 'the sidebar carries Announcements');
-  assert.match(config, /announcements: '076_announcement_auto_push\.sql'/, 'the menu migration is named');
-
-  const index = read('backend/index.html');
-  assert.match(index, /assets\/js\/announcements\.js/, 'the page script loads');
-
-  const setup = read('backend/setup.html');
-  assert.match(setup, /'announcements', 'app_announcements'/, 'the setup check lists the table');
-});
-
 test('the startup modal is dressed up but keeps its contract', () => {
   const dialog = read(KT + '/ui/components/StartupAnnouncementDialog.kt');
   assert.match(dialog, /startup_announcement_modal/, 'the test tag stays');

@@ -4,16 +4,13 @@
     python3 schema/build_database_map.py            # write the map
     python3 schema/build_database_map.py --check    # fail if it is stale
 
-Why a generated file instead of a live query: the dashboard is a static GitHub
-Pages site holding a publishable key, and PostgREST only serves tables — it has
-no information_schema endpoint. So the field-by-field architecture view is
-compiled from the DDL that the project keeps under version control and shipped
-as an asset. `schema.js` then compares that map with the columns each table
-actually answers with, which turns "a field exists only in the live database"
-from a surprise into a row on screen.
+Why a generated file instead of a live query: PostgREST only serves tables and
+has no information_schema endpoint. The field-by-field architecture map is
+compiled from the DDL kept under version control. It is a validation artifact
+for the login-only editorial frontend, not a published dashboard page.
 
 Inputs:  backend/supabase/schema.sql, backend/supabase/migrations/*.sql
-Output:  backend/assets/js/schema-catalog.js
+Output:  schema/generated/schema-catalog.js (validation only; not deployed)
 
 The interesting part is RLS. Most policies in this project are created from
 inside `do $$ ... $$` blocks with `execute format('create policy ...')`, so a
@@ -35,9 +32,8 @@ import sys
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCHEMA_FILE = os.path.join("backend", "supabase", "schema.sql")
 MIGRATION_DIR = os.path.join("backend", "supabase", "migrations")
-DASHBOARD_DIR = os.path.join("backend", "assets", "js")
 APP_DIR = os.path.join("app", "src", "main")
-OUTPUT = os.path.join("backend", "assets", "js", "schema-catalog.js")
+OUTPUT = os.path.join("schema", "generated", "schema-catalog.js")
 
 SCHEMA_PREFIX = r"(?:public|auth|storage)"
 CONSTRAINT_STARTS = ("primary", "foreign", "unique", "check", "exclude", "constraint", "like")
@@ -100,10 +96,6 @@ DOMAIN_RULES = [
     (("profile", "user", "account", "terms", "reader"), "identity"),
     (("setting", "site", "config"), "system"),
 ]
-
-# Files that touch everything: they are references, not the screen that owns a table.
-CROSS_CUTTING = {"api.js", "app.js", "config.js", "utils.js", "components.js", "crud.js",
-                 "dashboard.js", "backup.js", "importer.js", "editor.js", "media.js", "schema.js"}
 
 # Words a `status` comparison also picks up from non-domain code (promise states,
 # filter defaults), which must not be presented as a table's vocabulary.
@@ -897,39 +889,10 @@ def fold_managed(state):
             } for cname, ctype, cflag, cdoc in cols]
 
 
-def config_table_map():
-    """route key -> table name, straight out of the dashboard's own config.js."""
-    path = os.path.join(REPO, DASHBOARD_DIR, "config.js")
-    mapping = {}
-    if not os.path.isfile(path):
-        return mapping
-    text = open(path, encoding="utf-8").read()
-    block = re.search(r"tables:\s*Object\.freeze\(\{(.*?)\}\s*\)", text, re.DOTALL)
-    if block:
-        for key, table in re.findall(r"([a-zA-Z_][\w]*)\s*:\s*'([^']+)'", block.group(1)):
-            mapping[table] = key
-    routes = re.findall(r"id:\s*'([a-z-]+)'[^\n]*", text)
-    return {"tables": mapping, "routes": routes}
-
-
 def usage(state, sql_texts=None):
-    dash_dir = os.path.join(REPO, DASHBOARD_DIR)
-    keys = config_table_map()
+    # The editorial frontend is login-only. Shared auth helpers are not table
+    # views, so only the Android app and SQL contribute usage metadata.
     dash, app, texts = {}, {}, {}
-    if os.path.isdir(dash_dir):
-        for fname in sorted(os.listdir(dash_dir)):
-            # The map's own files mention every table; counting them would make
-            # the map claim that schema.js is a screen that edits profiles.
-            if not fname.endswith(".js") or fname in ("schema-catalog.js", "schema-access.js", "schema.js"):
-                continue
-            text = open(os.path.join(dash_dir, fname), encoding="utf-8").read()
-            texts[f"assets/js/{fname}"] = text
-            for name in state["tables"]:
-                if re.search(r"['\"`]" + re.escape(name) + r"['\"`]", text):
-                    dash.setdefault(name, set()).add(f"assets/js/{fname}")
-                key = keys["tables"].get(name)
-                if key and re.search(r"['\"]" + re.escape(key) + r"['\"]", text):
-                    dash.setdefault(name, set()).add(f"assets/js/{fname}")
     for rel, text in (sql_texts or {}).items():
         texts[rel] = text
     if os.path.isdir(os.path.join(REPO, APP_DIR)):
@@ -947,14 +910,9 @@ def usage(state, sql_texts=None):
     for name, rec in state["tables"].items():
         rec["dashboard"] = sorted(dash.get(name, []))[:8]
         rec["app"] = sorted(app.get(name, []))[:8]
-        # Which dashboard screen owns this table, inferred from the view file that
-        # references it: assets/js/forum.js renders route "forum".
-        owned = [file for file in rec["dashboard"] if os.path.basename(file) not in CROSS_CUTTING]
-        rec["screens"] = sorted({route for file in owned
-                                 for route in keys["routes"]
-                                 if file == f"assets/js/{route}.js"})
-        rec["cross_cutting"] = sorted({os.path.basename(file) for file in rec["dashboard"]
-                                       if os.path.basename(file) in CROSS_CUTTING})
+        # The login-only frontend deliberately produces no screen entries.
+        rec["screens"] = []
+        rec["cross_cutting"] = []
         # A `status` column with no CHECK constraint still has a vocabulary: it is
         # whatever the dashboard and the app assign. That difference is the answer
         # to "is a deleted reply really deleted?", so it is recorded apart from what
@@ -972,19 +930,16 @@ def usage(state, sql_texts=None):
             comment_line = re.compile(r"^\s*(?://|\*|--|#(?!!))\s*(.*)$")
             for file in mentions:
                 text = texts[file]
-                # Only assignments written near the table's own name: a dashboard file
-                # touches several tables, and "status = 'Unpublish'" for one is not a
-                # rule for the others.
-                # The dashboard usually names a table through NC_CONFIG.tables.<key>
-                # rather than the literal, so both spellings count as a mention.
-                spellings = [name] + ([keys["tables"][name]] if name in keys["tables"] else [])
+                # Only assignments written near the table's own name count as a
+                # mention; shared login helpers do not define table vocabularies.
+                spellings = [name]
                 windows = [m.start() for word in spellings for m in re.finditer(r"\b" + re.escape(word) + r"\b", text)]
                 for pattern in (assignment, in_list):
                     for match in pattern.finditer(text):
                         if any(abs(match.start() - spot) < 700 for spot in windows) or not windows:
                             observed.update(v.strip().strip("'").strip('"') for v in match.group(1).split(","))
-                # A rule written only in a comment is still the rule: forum.js states
-                # "Hiding is `status = 'Unpublish'`" in its header, far from the call.
+                # A rule written only in a source comment still counts when it
+                # appears near the table's own name.
                 for line in text.split("\n"):
                     stated = comment_line.match(line)
                     if not stated:

@@ -181,7 +181,7 @@ The old hard-coded `PortalNavigation` menu (`years` 2025 → 2014, 16 hand-writt
 longer exists. Those lists now come from the API: the Explore tabs load through `ExploreViewModel`
 (`ReaderViewModels.kt`) → `PortalRepository` (`categories`, `authors`, `facets`, `issues`,
 `specialArticles`, `featuredArticles`, `latestArticles`). Bengali-vs-ASCII spellings of one annual
-issue are collapsed by `data/portal/IssueTags.kt`, the Kotlin twin of `backend/assets/js/tags.js`.
+issue are collapsed by `data/portal/IssueTags.kt`; the former browser CMS helper has been removed.
 
 ---
 

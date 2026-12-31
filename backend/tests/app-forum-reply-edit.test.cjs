@@ -85,7 +85,6 @@ const PORTAL_API = read('data', 'portal', 'PortalApi.kt');
 const PORTAL_REPOSITORY = read('data', 'portal', 'PortalRepository.kt');
 const NAV_HOST = read('ui', 'reader', 'ReaderNavHost.kt');
 const MIGRATION = readBackend('supabase', 'migrations', '034_forum_reply_edit.sql');
-const API_JS = readBackend('assets', 'js', 'api.js');
 
 /** A function's body, from its opening brace to the one that closes it. */
 function bodyOf(source, name) {
@@ -200,13 +199,6 @@ test('an answer belongs to the reader who wrote it', async (t) => {
       'and the answer says how many moved');
     assert.match(MIGRATION, /create or replace function public\.forum_delete_reply\(p_id uuid\)/,
       'one argument: which answer');
-  });
-
-  await t.test('the dashboard is told to run it', () => {
-    assert.match(API_JS, /forum: \['backend\/supabase\/migrations\/029_forum\.sql', 'backend\/supabase\/migrations\/030_forum_answers\.sql', 'backend\/supabase\/migrations\/032_forum_editorial\.sql', 'backend\/supabase\/migrations\/034_forum_reply_edit\.sql'\]/,
-      'the forum probe carries the file that adds the two marks');
-    assert.equal((API_JS.match(/034_forum_reply_edit\.sql/g) || []).length, 2,
-      'and so does the replies probe');
   });
 });
 

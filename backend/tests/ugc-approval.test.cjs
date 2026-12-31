@@ -44,9 +44,6 @@ test('new forum discussions remain Draft until a forum moderator publishes them'
   assert.match(forum, /new\.status := 'Draft'/);
   assert.match(forum, /values\s*\(category\.id, auth\.uid\(\), clean_title, clean_body, 'Draft'/);
   assert.match(forum, /forum_discussions_approval_status_check/);
-  const dashboard = read('backend/assets/js/forum.js');
-  assert.match(dashboard, /Approve & publish/);
-  assert.match(dashboard, /Awaiting approval/);
   assert.match(forum, /forum_notify_new_discussion_on_approval/);
   assert.match(forum, /old\.status = 'Draft' and new\.status = 'Publish'/);
 });

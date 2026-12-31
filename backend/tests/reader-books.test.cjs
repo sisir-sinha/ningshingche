@@ -42,8 +42,4 @@ test('only a permitted reviewer publishes pending submissions atomically', () =>
   assert.match(sql, /insert into public.pdf_books/);
   assert.match(sql, /item.status <> 'Pending'/);
   assert.match(sql, /grant execute on function public.submit_reader_book\([^;]+\) to authenticated/);
-  const panel = read('backend/assets/js/books.js');
-  assert.match(panel, /dashboard_book_submissions/);
-  assert.match(panel, /dashboard_review_book/);
-  assert.match(panel, /escapeHTML\(r.title\)/);
 });

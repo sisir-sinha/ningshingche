@@ -7,7 +7,6 @@ const root = path.resolve(__dirname, '../..');
 const read = p => fs.readFileSync(path.join(root,p),'utf8');
 const sql = read('backend/supabase/migrations/044_account_moderation_and_ugc_guards.sql');
 const evidence = read('backend/supabase/migrations/045_report_evidence.sql');
-const reports = read('backend/assets/js/reports.js');
 const nav = read('app/src/main/java/com/ningshingche/app/ui/reader/ReaderNavHost.kt');
 const article = read('app/src/main/java/com/ningshingche/app/ui/reader/ArticleScreen.kt');
 const forum = read('app/src/main/java/com/ningshingche/app/ui/screens/ForumScreens.kt');
@@ -40,6 +39,4 @@ test('verified snapshot excludes AI, is bounded, and is shown as text', () => {
   assert.match(evidence,/new\.content_type='ai_output' then return new/);
   assert.match(evidence,/left\(coalesce\(excerpt,''\),2000\)/);
   assert.match(evidence,/dashboard_has_permission\('forum'\)/);
-  assert.match(reports,/evidenceHost\.textContent/);
-  assert.match(reports,/window\.confirm/);
 });

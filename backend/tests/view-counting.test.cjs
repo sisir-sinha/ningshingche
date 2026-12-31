@@ -32,7 +32,6 @@ const VIEWS_025 = fs.readFileSync(
 const MUSIC_CONTROLLER = read('playback', 'MusicController.kt');
 const PORTAL_REPO = read('data', 'portal', 'PortalRepository.kt');
 const PORTAL_API = read('data', 'portal', 'PortalApi.kt');
-const DASHBOARD = fs.readFileSync(path.join(ROOT, 'backend', 'assets', 'js', 'dashboard.js'), 'utf8');
 
 /** The body of a `create or replace function` in the migration, by dollar quoting. */
 function functionBody(text, name) {
@@ -227,15 +226,6 @@ test('the recorder is wired to the player and the dashboard shows who read', () 
   for (const label of ['আলোচনা ভিউ', 'পাঠক', 'নিবন্ধিত ভিউ', 'অতিথি ভিউ', 'শোনা মিনিট']) {
     assert.ok(screen.includes(label), `${label} is on the reader's dashboard`);
   }
-  // The dashboard's Readers panel asks the two read functions, and says which file
-  // to run when the database has not heard of them.
-  assert.match(DASHBOARD, /NC\.api\.rpc\('view_summary', \{ p_days: 30 \}\)/);
-  assert.match(DASHBOARD, /NC\.api\.rpc\('view_overview', \{ p_days: 30 \}\)/);
-  assert.match(DASHBOARD, /036_view_logic\.sql/);
-  assert.match(DASHBOARD, /logical/ === '' ? /x/ : /isRpcMissing/);
-  // …and it never tells an editor to run schema.sql for a function that is missing.
-  const panel = DASHBOARD.slice(DASHBOARD.indexOf('function readersMissing'), DASHBOARD.indexOf('function readerStat'));
-  assert.ok(!/schema\.sql/.test(panel), 'the panel names the migration, not the base schema');
 });
 
 test('the reader-facing strings the split needs are in the inventory', () => {
